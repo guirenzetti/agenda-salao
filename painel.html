@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Painel — Ju Rosa</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="style.css" />
+
+  <!-- Impede que robôs de busca indexem o painel -->
+  <meta name="robots" content="noindex, nofollow" />
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════════════════
+       TELA DE LOGIN
+       ═══════════════════════════════════════════════ -->
+  <div id="tela-login" class="tela-login">
+    <div class="login-card">
+
+      <div class="login-logo">Ju <span>Rosa</span></div>
+      <p class="login-sub">Acesso ao Painel</p>
+
+      <!-- Mensagem de erro de senha -->
+      <div id="erro-login" class="erro-login"></div>
+
+      <form id="form-login">
+        <div class="form-group">
+          <label for="senha-login">Senha</label>
+          <input
+            type="password"
+            id="senha-login"
+            placeholder="Digite sua senha"
+            required
+            autocomplete="current-password"
+          />
+        </div>
+
+        <button type="submit" class="btn-primario" style="width:100%">
+          Entrar
+        </button>
+      </form>
+
+      <p style="margin-top:1.5rem; text-align:center;">
+        <a href="index.html" style="font-size:0.82rem; color:var(--text-muted);">
+          ← Voltar ao site
+        </a>
+      </p>
+    </div>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════════════
+       PAINEL PRINCIPAL (visível após o login)
+       ═══════════════════════════════════════════════ -->
+  <div id="painel-principal" class="hidden">
+
+    <!-- Cabeçalho do painel -->
+    <header class="painel-header">
+      <div class="container">
+        <div class="painel-header-inner">
+          <div class="painel-logo">
+            <div class="painel-logo-nome">Ju Rosa</div>
+            <span class="painel-tag">Painel</span>
+          </div>
+          <button id="btn-logout" class="btn-logout">Sair</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Abas de navegação -->
+    <nav class="painel-tabs">
+      <button class="tab-btn ativo" data-tab="agendamentos">
+        📅 Agendamentos
+      </button>
+      <button class="tab-btn" data-tab="bloquear">
+        🔒 Bloquear Horários
+      </button>
+    </nav>
+
+    <!-- ─── ABA: AGENDAMENTOS ─── -->
+    <div id="aba-agendamentos" class="conteudo-aba painel-conteudo">
+
+      <!-- Navegação por data -->
+      <div class="nav-data">
+        <button id="btn-data-anterior" class="btn-nav-data" title="Dia anterior">‹</button>
+        <div style="display:flex; flex-direction:column; align-items:center; gap:4px;">
+          <span id="titulo-data" class="nav-data-titulo">—</span>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <button id="btn-hoje" class="btn-hoje">Hoje</button>
+          <button id="btn-data-proxima" class="btn-nav-data" title="Próximo dia">›</button>
+        </div>
+      </div>
+
+      <!-- Lista de agendamentos do dia -->
+      <div id="lista-agendamentos">
+        <div class="carregando">Carregando agendamentos...</div>
+      </div>
+
+    </div>
+
+    <!-- ─── ABA: BLOQUEAR HORÁRIOS ─── -->
+    <div id="aba-bloquear" class="conteudo-aba painel-conteudo hidden">
+
+      <h2 class="aba-titulo">Bloquear Horários</h2>
+      <p style="color:var(--text-muted); margin-bottom:1.5rem; font-size:0.92rem;">
+        Use esta seção para bloquear horários de folga, almoço, feriados, etc.<br>
+        Os horários bloqueados não aparecerão para as clientes.
+      </p>
+
+      <div class="bloquear-layout">
+
+        <!-- Formulário para adicionar novo bloqueio -->
+        <div class="bloquear-form-card">
+          <h3 class="card-titulo">Adicionar Bloqueio</h3>
+
+          <form id="form-bloquear">
+            <div class="form-group">
+              <label for="bloquear-data">Data</label>
+              <input type="date" id="bloquear-data" required />
+            </div>
+
+            <!-- Opção de bloquear o dia inteiro -->
+            <div class="checkbox-group" style="margin-bottom:1rem;">
+              <input type="checkbox" id="bloquear-dia-inteiro" />
+              <label for="bloquear-dia-inteiro">Bloquear o dia inteiro</label>
+            </div>
+
+            <!-- Campo de horário (oculto quando "dia inteiro" está marcado) -->
+            <div id="campo-horario-bloquear" class="form-group">
+              <label for="bloquear-horario">Horário específico</label>
+              <select id="bloquear-horario">
+                <option value="">Selecione um horário</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="bloquear-motivo">Motivo (opcional)</label>
+              <input
+                type="text"
+                id="bloquear-motivo"
+                placeholder="Ex: Almoço, Consulta médica, Folga..."
+              />
+            </div>
+
+            <button type="submit" class="btn-primario" style="width:100%">
+              Bloquear Horário
+            </button>
+          </form>
+        </div>
+
+        <!-- Lista de bloqueios já existentes para a data selecionada -->
+        <div class="bloquear-lista-card">
+          <h3 class="card-titulo">Bloqueios Existentes</h3>
+          <div id="lista-bloqueios">
+            <p class="sem-dados-pequeno">Selecione uma data para ver os bloqueios.</p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div><!-- /painel-principal -->
+
+
+  <!-- Biblioteca Supabase (CDN) -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <!-- Configuração do banco de dados -->
+  <script src="supabase.js"></script>
+
+  <!-- Lógica do painel -->
+  <script src="painel.js"></script>
+
+</body>
+</html>

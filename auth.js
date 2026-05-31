@@ -1,0 +1,138 @@
+// ============================================================
+// auth.js — Autenticação de clientes (login e cadastro)
+// ============================================================
+
+// Se já estiver logada, vai direto para o site
+document.addEventListener('DOMContentLoaded', async () => {
+  const { data: { session } } = await db.auth.getSession();
+  if (session) {
+    window.location.href = sessionStorage.getItem('auth_redirect') || 'index.html';
+  }
+});
+
+// ─── Navegação entre abas ─────────────────────────────────────
+
+function trocarAba(aba) {
+  document.querySelectorAll('.auth-tab').forEach(btn =>
+    btn.classList.toggle('ativo', btn.dataset.aba === aba)
+  );
+  document.getElementById('campos-login').classList.toggle('hidden',    aba !== 'login');
+  document.getElementById('campos-registro').classList.toggle('hidden', aba !== 'registro');
+  esconderMensagem();
+}
+
+// ─── Login ───────────────────────────────────────────────────
+
+async function handleLogin(e) {
+  e.preventDefault();
+  const btn   = document.getElementById('btn-login');
+  const email = document.getElementById('login-email').value.trim();
+  const senha = document.getElementById('login-senha').value;
+
+  btn.disabled = true;
+  btn.textContent = 'Entrando...';
+  esconderMensagem();
+
+  try {
+    const { error } = await db.auth.signInWithPassword({ email, password: senha });
+    if (error) throw error;
+
+    const redirect = sessionStorage.getItem('auth_redirect') || 'index.html';
+    sessionStorage.removeItem('auth_redirect');
+    window.location.href = redirect;
+  } catch (err) {
+    mostrarMensagem(traduzirErro(err.message), 'erro');
+    btn.disabled = false;
+    btn.textContent = 'Entrar';
+  }
+}
+
+// ─── Cadastro ────────────────────────────────────────────────
+
+async function handleRegistro(e) {
+  e.preventDefault();
+  const btn = document.getElementById('btn-registro');
+
+  const nome      = document.getElementById('reg-nome').value.trim().replace(/\b\w/g, c => c.toUpperCase());
+  const whatsapp  = document.getElementById('reg-whatsapp').value.trim();
+  const email     = document.getElementById('reg-email').value.trim();
+  const senha     = document.getElementById('reg-senha').value;
+  const confirmar = document.getElementById('reg-confirmar').value;
+
+  if (senha !== confirmar) {
+    return mostrarMensagem('As senhas não coincidem.', 'erro');
+  }
+
+  btn.disabled = true;
+  btn.textContent = 'Criando conta...';
+  esconderMensagem();
+
+  try {
+    // Cria a conta no Supabase Auth
+    const { data, error: errAuth } = await db.auth.signUp({ email, password: senha });
+    if (errAuth) throw errAuth;
+
+    // Detecta e-mail já cadastrado (identities vazia = usuário duplicado)
+    if (data.user?.identities?.length === 0) {
+      throw new Error('User already registered');
+    }
+
+    // Salva o perfil na tabela clientes
+    const { error: errPerfil } = await db
+      .from('clientes')
+      .insert([{ id: data.user.id, nome, whatsapp }]);
+    if (errPerfil) throw errPerfil;
+
+    if (data.session) {
+      // Confirmação de e-mail desabilitada — já está logada
+      const redirect = sessionStorage.getItem('auth_redirect') || 'index.html';
+      sessionStorage.removeItem('auth_redirect');
+      window.location.href = redirect;
+    } else {
+      // Confirmação de e-mail habilitada — pede para verificar a caixa de entrada
+      mostrarMensagem(
+        'Conta criada! Verifique seu e-mail para ativar sua conta antes de entrar.',
+        'sucesso'
+      );
+      btn.disabled = false;
+      btn.textContent = 'Criar conta';
+    }
+  } catch (err) {
+    mostrarMensagem(traduzirErro(err.message), 'erro');
+    btn.disabled = false;
+    btn.textContent = 'Criar conta';
+  }
+}
+
+// ─── Utilitários ─────────────────────────────────────────────
+
+function mostrarMensagem(msg, tipo) {
+  const el = document.getElementById('auth-mensagem');
+  el.textContent = msg;
+  el.style.display = 'block';
+  el.className = tipo === 'sucesso' ? 'erro-login auth-sucesso' : 'erro-login';
+}
+
+function esconderMensagem() {
+  const el = document.getElementById('auth-mensagem');
+  el.style.display = 'none';
+}
+
+// Aplica máscara (19) 99999-9999 no campo de WhatsApp
+function aplicarMascaraWA(input) {
+  let v = input.value.replace(/\D/g, '').substring(0, 11);
+  if (v.length <= 2)      v = v;
+  else if (v.length <= 7) v = `(${v.substring(0,2)}) ${v.substring(2)}`;
+  else                    v = `(${v.substring(0,2)}) ${v.substring(2,7)}-${v.substring(7)}`;
+  input.value = v;
+}
+
+// Traduz mensagens de erro do Supabase para português
+function traduzirErro(msg) {
+  if (msg.includes('Invalid login credentials')) return 'E-mail ou senha incorretos.';
+  if (msg.includes('Email not confirmed'))        return 'Confirme seu e-mail antes de entrar.';
+  if (msg.includes('User already registered'))    return 'Este e-mail já possui conta. Tente fazer login.';
+  if (msg.includes('Password should be'))         return 'A senha deve ter pelo menos 6 caracteres.';
+  if (msg.includes('Unable to validate'))         return 'Endereço de e-mail inválido.';
+  return 'Ocorreu um erro. Tente novamente.';
+}

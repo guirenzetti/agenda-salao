@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Agende seu horário no Ju Rosa Salão de Beleza em Hortolândia - SP. Mechas, coloração, corte e muito mais." />
+  <title>Ju Rosa — Salão de Beleza</title>
+
+  <!-- Google Fonts: Cormorant Garamond (elegante serif) + Jost (sans limpo) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Jost:wght@300;400;500;600&family=Nunito:ital,wght@1,300;1,400&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ─── Cabeçalho ─── -->
+  <header class="site-header">
+    <div class="container">
+      <div class="header-inner">
+        <a href="index.html" style="text-decoration:none;" class="logo">
+          <div class="logo-nome">Ju <span>Rosa</span></div>
+          <div class="logo-sub">Salão de Beleza · Hortolândia</div>
+        </a>
+        <nav>
+          <ul class="header-nav">
+            <li><a href="index.html">Início</a></li>
+            <li><a href="#servicos">Serviços</a></li>
+            <li><a href="#agendar">Agendar</a></li>
+            <li><a href="#sobre">Sobre</a></li>
+          </ul>
+        </nav>
+        <!-- Estado de autenticação — preenchido dinamicamente por app.js -->
+        <div id="header-auth" class="header-auth"></div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- ─── Seção Hero ─── -->
+    <section class="hero">
+      <div class="container">
+        <p class="hero-pre">✦ Salão de Beleza em Hortolândia</p>
+        <h1 class="hero-titulo">
+          Beleza que cuida,<br>
+          resultado que transforma
+        </h1>
+        <p class="hero-subtitulo">
+          Agende seu horário de forma rápida e simples, direto pelo site.
+        </p>
+        <a href="#agendar" class="btn-primario">Agendar Horário</a>
+      </div>
+    </section>
+
+    <!-- ─── Seção de Serviços ─── -->
+    <section id="servicos" class="secao-servicos">
+      <div class="container">
+        <h2 class="section-title">Nossos Serviços</h2>
+        <p class="section-subtitle">Escolha o serviço ideal para você</p>
+        <div class="divisor">✦</div>
+
+        <!-- Cards carregados dinamicamente por app.js -->
+        <div id="servicos-grid" class="servicos-grid">
+          <!-- Estado de carregamento inicial -->
+          <div class="carregando" style="grid-column: 1 / -1">Carregando serviços...</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── Seção de Agendamento ─── -->
+    <section id="agendar" class="secao-agendamento">
+      <div class="container">
+        <h2 class="section-title">Agendar Horário</h2>
+        <p class="section-subtitle">Preencha os dados abaixo para reservar seu horário</p>
+        <div class="divisor">✦</div>
+
+        <!-- Formulário de agendamento (oculto após confirmação) -->
+        <!-- Prompt de login (exibido quando a cliente não está autenticada) -->
+        <div id="prompt-login" class="hidden">
+          <div class="login-prompt-card">
+            <div class="login-prompt-icone">🌸</div>
+            <h3 class="login-prompt-titulo">Faça login para agendar</h3>
+            <p class="login-prompt-texto">
+              Crie sua conta gratuitamente ou entre para reservar seu horário
+              e gerenciar seus agendamentos.
+            </p>
+            <a href="auth.html" class="btn-primario">Entrar / Criar conta</a>
+          </div>
+        </div>
+
+        <!-- Formulário de agendamento (exibido após o login) -->
+        <div id="secao-form" class="hidden">
+          <div class="form-agendamento-card">
+            <form id="form-agendamento" novalidate>
+
+              <!-- Dados pessoais -->
+              <div class="form-dados-pessoais">
+                <div class="form-group">
+                  <label for="nome">Nome completo</label>
+                  <input type="text" id="nome" name="nome"
+                    placeholder="Seu nome completo" required autocomplete="name" />
+                </div>
+                <div class="form-group">
+                  <label for="whatsapp">WhatsApp</label>
+                  <input type="tel" id="whatsapp" name="whatsapp"
+                    placeholder="(19) 99999-9999" required autocomplete="tel" />
+                </div>
+              </div>
+
+              <div class="passo-ag-divisor"></div>
+
+              <!-- Passo 1: Serviço -->
+              <div class="passo-ag" id="passo-servico">
+                <div class="passo-ag-header">
+                  <span class="passo-num">01</span>
+                  <span class="passo-texto">Qual serviço você deseja?</span>
+                </div>
+                <div class="form-group">
+                  <select id="servico" name="servico" required>
+                    <option value="" disabled selected>Carregando serviços...</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Passo 2: Data (oculto até serviço ser escolhido) -->
+              <div class="passo-ag oculto-passo" id="passo-data">
+                <div class="passo-ag-header">
+                  <span class="passo-num">02</span>
+                  <span class="passo-texto">Quando você quer vir?</span>
+                </div>
+                <div class="form-group">
+                  <input type="date" id="data" name="data" required />
+                </div>
+              </div>
+
+              <!-- Horários + Botão (gerenciados pelo app.js) -->
+              <div class="form-group">
+                <div id="horario-container"></div>
+                <input type="hidden" id="horario-selecionado" name="horario" />
+              </div>
+
+              <button type="submit" id="btn-agendar" class="btn-primario" style="width:100%">
+                Confirmar Agendamento
+              </button>
+
+            </form>
+          </div>
+        </div>
+
+        <!-- Tela de confirmação (exibida após o agendamento) -->
+        <div id="confirmacao" class="hidden">
+          <div class="confirmacao-wrap">
+            <!-- Preenchido dinamicamente por app.js -->
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ─── Seção Sobre ─── -->
+    <section id="sobre" class="secao-sobre">
+      <div class="container">
+        <h2 class="section-title">Sobre</h2>
+        <div class="divisor">✦</div>
+        <!-- Adicione o conteúdo aqui -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ─── Rodapé ─── -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-inner">
+        <div class="footer-logo">Ju Rosa</div>
+        <div class="footer-info" style="font-size:1.1rem;">
+          Hortolândia · São Paulo
+        </div>
+        <div class="footer-info">
+          Rua Marcelina Ramos Meira, 204 — Sala 2
+        </div>
+        <div class="footer-instagram">
+          <a href="https://www.instagram.com/jurosahair/" target="_blank" rel="noopener noreferrer">
+            @jurosahair
+          </a>
+        </div>
+        <div class="footer-copy">
+          &copy; 2025 Ju Rosa Salão de Beleza. Todos os direitos reservados.
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Biblioteca Supabase (CDN) — deve vir antes dos scripts do site -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <!-- Configuração do banco de dados -->
+  <script src="supabase.js"></script>
+
+  <!-- Lógica da página pública -->
+  <script src="app.js"></script>
+  <script src="anim.js"></script>
+
+</body>
+</html>
