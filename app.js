@@ -17,24 +17,31 @@ const DIAS_SEMANA = [
 
 // Serviços com duração em minutos — edite aqui para adicionar ou remover
 const SERVICOS = [
-  { nome: 'Teste de Mechas',                  duracao: 30,  horarioLimite: null  },
-  { nome: 'Mechas/Reflexo/Luzes',             duracao: 330, horarioLimite: '14:00' },
-  { nome: 'Mechas/Reflexo/Luzes Meia Cabeça', duracao: 210, horarioLimite: '15:00' },
-  { nome: 'Coloração',                        duracao: 120, horarioLimite: null  },
-  { nome: 'Hidratação',                       duracao: 90,  horarioLimite: null  },
-  { nome: 'Corte',                            duracao: 60,  horarioLimite: null  },
-  { nome: 'Escova Temporária',                duracao: 180, horarioLimite: null  },
-  { nome: 'Corte Bordado',                    duracao: 90,  horarioLimite: null  },
+  { nome: 'Teste de Mechas',                  duracao: 30,  horarioLimite: null,    preco: 'Gratuito'           },
+  { nome: 'Mechas/Reflexo/Luzes',             duracao: 330, horarioLimite: '14:00', preco: 'A partir de R$600'  },
+  { nome: 'Mechas/Reflexo/Luzes Meia Cabeça', duracao: 210, horarioLimite: '15:00', preco: 'A partir de R$300'  },
+  { nome: 'Coloração',                        duracao: 120, horarioLimite: null,    preco: 'R$160'              },
+  { nome: 'Hidratação',                       duracao: 90,  horarioLimite: null,    preco: 'A partir de R$90'   },
+  { nome: 'Corte',                            duracao: 60,  horarioLimite: null,    preco: 'R$85'               },
+  { nome: 'Escova Temporária',                duracao: 180, horarioLimite: null,    preco: 'A partir de R$290'  },
+  { nome: 'Corte Bordado',                    duracao: 90,  horarioLimite: null,    preco: 'R$85'               },
 ];
 
-// ID da cliente autenticada (preenchido em verificarAuth)
+// ID e perfil da cliente autenticada (preenchidos em verificarAuth)
 let _clienteId = null;
+let _perfil    = null;
+
+// ─── Estado do calendário ─────────────────────────────────────
+const MESES_CAL = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+const DIAS_CAL  = ['D','S','T','Q','Q','S','S'];
+let _calAno, _calMes, _dataSelecionada = null;
 
 // ─── Inicialização ───────────────────────────────────────────
 
 document.addEventListener('DOMContentLoaded', async () => {
   renderizarCards();
-  preencherDropdown();
+  renderizarBotoesServico();
+  iniciarCalendario();
   await verificarAuth();
   configurarFormulario();
 });
@@ -61,19 +68,15 @@ async function verificarAuth() {
     .eq('id', _clienteId)
     .single();
 
-  // Preenche os campos do perfil e os oculta — cliente não precisa redigitar
-  if (perfil) {
-    document.getElementById('nome').value    = perfil.nome;
-    document.getElementById('whatsapp').value = perfil.whatsapp;
-    document.getElementById('nome').closest('.form-group').style.display    = 'none';
-    document.getElementById('whatsapp').closest('.form-group').style.display = 'none';
-  }
+  if (perfil?.nome) perfil.nome = perfil.nome.toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
+  _perfil = perfil;
 
   // Esconde o prompt e mostra o formulário
   document.getElementById('prompt-login').classList.add('hidden');
   document.getElementById('secao-form').classList.remove('hidden');
 
   atualizarHeaderLogado(perfil);
+  atualizarIconeDropdown();
 }
 
 // Header quando deslogada: botão "Entrar"
@@ -99,18 +102,26 @@ function atualizarHeaderLogado(perfil) {
       <div class="user-dropdown-menu hidden" id="user-dropdown-menu">
         <div class="user-dropdown-header">
           <div class="user-dropdown-header-avatar">${escaparHTML(inicial)}</div>
-          <div>
+          <div class="user-dropdown-header-info">
             <div class="user-dropdown-header-nome">${escaparHTML(primeiroNome)}</div>
             <div class="user-dropdown-header-sub">Bem-vinda de volta ✦</div>
           </div>
+          <button class="user-dropdown-fechar" onclick="event.stopPropagation();toggleDropdown(event)" title="Fechar">✕</button>
         </div>
+        <button class="user-dropdown-item" onclick="abrirModalPerfil()">
+          Editar informações
+        </button>
         <a href="meus-agendamentos.html" class="user-dropdown-item">
-          <span class="user-dropdown-item-icon">🗓</span>
           Meus agendamentos
         </a>
+        <div class="user-dropdown-item user-dropdown-tema">
+          <span>Modo escuro</span>
+          <button class="toggle-tema" id="toggle-tema" onclick="event.stopPropagation();alternarTema();atualizarIconeDropdown()" aria-label="Alternar modo escuro">
+            <span class="toggle-tema-bolinha"></span>
+          </button>
+        </div>
         <div class="user-dropdown-divider"></div>
         <button class="user-dropdown-item sair" onclick="sairConta()">
-          <span class="user-dropdown-item-icon">↩</span>
           Sair
         </button>
       </div>
@@ -133,6 +144,53 @@ document.addEventListener('click', () => {
   if (btn)  { btn.classList.remove('aberto'); }
 });
 
+function atualizarIconeDropdown() {
+  const escuro  = document.documentElement.getAttribute('data-theme') === 'dark';
+  const toggle  = document.getElementById('toggle-tema');
+  if (toggle) toggle.classList.toggle('ativo', escuro);
+}
+
+function abrirModalPerfil() {
+  document.getElementById('perfil-nome').value      = _perfil?.nome     || '';
+  document.getElementById('perfil-whatsapp').value  = _perfil?.whatsapp || '';
+  document.getElementById('perfil-erro').style.display = 'none';
+  document.getElementById('modal-perfil').classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+}
+
+function fecharModalPerfil() {
+  document.getElementById('modal-perfil').classList.add('hidden');
+  document.body.style.overflow = '';
+}
+
+async function salvarPerfil() {
+  const nome     = document.getElementById('perfil-nome').value.trim().toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
+  const whatsapp = document.getElementById('perfil-whatsapp').value.trim();
+  const erroEl   = document.getElementById('perfil-erro');
+  const btn      = document.getElementById('btn-salvar-perfil');
+
+  if (!nome) { erroEl.textContent = 'Por favor, informe seu nome.'; erroEl.style.display = 'block'; return; }
+
+  btn.disabled = true;
+  btn.textContent = 'Salvando...';
+
+  const { error } = await db.from('clientes').update({ nome, whatsapp }).eq('id', _clienteId);
+
+  if (error) {
+    erroEl.textContent = 'Erro ao salvar. Tente novamente.';
+    erroEl.style.display = 'block';
+    btn.disabled = false;
+    btn.textContent = 'Salvar';
+    return;
+  }
+
+  _perfil.nome     = nome;
+  _perfil.whatsapp = whatsapp;
+  fecharModalPerfil();
+  btn.disabled = false;
+  btn.textContent = 'Salvar';
+}
+
 // Desloga e recarrega a página
 async function sairConta() {
   await db.auth.signOut();
@@ -144,22 +202,78 @@ async function sairConta() {
 function renderizarCards() {
   const grid = document.getElementById('servicos-grid');
   grid.innerHTML = SERVICOS.map((s, i) => `
-    <div class="card-servico animar" style="animation-delay:${i * 0.08}s">
+    <div class="card-servico animar" style="animation-delay:${i * 0.08}s" onclick="selecionarServicoEAgendar('${escaparHTML(s.nome)}')">
       <div class="card-servico-icone">✦</div>
       <h3 class="card-servico-nome">${escaparHTML(s.nome)}</h3>
       <div class="card-servico-duracao">${formatarDuracao(s.duracao)}</div>
-      <div class="card-servico-preco">Consulte</div>
+      <div class="card-servico-preco">${escaparHTML(s.preco)}</div>
     </div>
   `).join('');
 }
 
-function preencherDropdown() {
-  const sel = document.getElementById('servico');
-  sel.innerHTML =
-    '<option value="" disabled selected>Selecione um serviço</option>' +
-    SERVICOS.map(s =>
-      `<option value="${escaparAttr(s.nome)}">${escaparHTML(s.nome)}</option>`
-    ).join('');
+function selecionarServicoEAgendar(nomeServico) {
+  const el = document.getElementById('agendar');
+  window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY + 120, behavior: 'smooth' });
+  setTimeout(() => {
+    // Desmarca todos os serviços selecionados
+    document.querySelectorAll('.btn-servico.selecionado').forEach(b => b.classList.remove('selecionado'));
+
+    // Seleciona apenas o clicado
+    const btn = [...document.querySelectorAll('.btn-servico')].find(
+      b => b.querySelector('.btn-servico-nome')?.textContent === nomeServico
+    );
+    if (btn) {
+      btn.classList.add('selecionado');
+      document.getElementById('servico').value = nomeServico;
+      document.getElementById('servico').dispatchEvent(new Event('change'));
+      atualizarResumoServicos([nomeServico]);
+    }
+  }, 600);
+}
+
+function renderizarBotoesServico() {
+  const container = document.getElementById('servicos-botoes');
+  container.innerHTML = '';
+  SERVICOS.forEach(s => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn-servico';
+    btn.innerHTML = `<span class="btn-servico-nome">${escaparHTML(s.nome)}</span><span class="btn-servico-duracao">${formatarDuracao(s.duracao)}</span>`;
+    btn.addEventListener('click', () => {
+      const EXCLUSIVOS = ['Mechas/Reflexo/Luzes', 'Mechas/Reflexo/Luzes Meia Cabeça'];
+      const esteNome = s.nome;
+
+      // Se este botão é exclusivo e vai ser selecionado, remove o outro exclusivo
+      if (EXCLUSIVOS.includes(esteNome) && !btn.classList.contains('selecionado')) {
+        const outro = EXCLUSIVOS.find(n => n !== esteNome);
+        [...document.querySelectorAll('.btn-servico.selecionado')].forEach(b => {
+          if (b.querySelector('.btn-servico-nome').textContent === outro)
+            b.classList.remove('selecionado');
+        });
+      }
+
+      btn.classList.toggle('selecionado');
+      const selecionados = [...document.querySelectorAll('.btn-servico.selecionado')]
+        .map(b => b.querySelector('.btn-servico-nome').textContent);
+      document.getElementById('servico').value = selecionados.join(' + ');
+      document.getElementById('servico').dispatchEvent(new Event('change'));
+      atualizarResumoServicos(selecionados);
+    });
+    container.appendChild(btn);
+  });
+}
+
+function atualizarResumoServicos(selecionados) {
+  let resumo = document.getElementById('resumo-servicos');
+  if (!resumo) {
+    resumo = document.createElement('div');
+    resumo.id = 'resumo-servicos';
+    resumo.className = 'resumo-servicos';
+    document.getElementById('servicos-botoes').after(resumo);
+  }
+  if (selecionados.length < 2) { resumo.innerHTML = ''; return; }
+  const duracaoTotal = selecionados.reduce((t, nome) => t + (SERVICOS.find(s => s.nome === nome)?.duracao ?? 30), 0);
+  resumo.innerHTML = `<span class="resumo-servicos-texto">⏱ Tempo total: <strong>${formatarDuracao(duracaoTotal)}</strong></span>`;
 }
 
 // ─── Formulário ──────────────────────────────────────────────
@@ -189,11 +303,16 @@ function configurarFormulario() {
 // ─── Cálculo de disponibilidade ──────────────────────────────
 
 function getDuracao(servicoNome) {
-  return SERVICOS.find(s => s.nome === servicoNome)?.duracao ?? 30;
+  const nomes = servicoNome.split(' + ').map(n => n.trim());
+  return nomes.reduce((total, nome) => total + (SERVICOS.find(s => s.nome === nome)?.duracao ?? 30), 0);
 }
 
 function getHorarioLimite(servicoNome) {
-  return SERVICOS.find(s => s.nome === servicoNome)?.horarioLimite ?? null;
+  const limites = servicoNome.split(' + ')
+    .map(nome => SERVICOS.find(s => s.nome === nome.trim())?.horarioLimite)
+    .filter(Boolean);
+  if (limites.length === 0) return null;
+  return limites.sort()[0]; // mais restritivo (mais cedo)
 }
 
 function horaParaMinutos(hora) {
@@ -338,7 +457,32 @@ function selecionarHorario(btn) {
 
 // ─── Agendamento ─────────────────────────────────────────────
 
-async function submeterAgendamento() {
+function submeterAgendamento() {
+  const servicoNome = document.getElementById('servico').value;
+  const data        = document.getElementById('data').value;
+  const horario     = document.getElementById('horario-selecionado').value;
+
+  if (!servicoNome) return mostrarErro('Por favor, selecione um serviço.');
+  if (!data)        return mostrarErro('Por favor, selecione uma data.');
+  if (!horario)     return mostrarErro('Por favor, selecione um horário disponível.');
+
+  const [y, m, d] = data.split('-');
+  const dataFmt = `${d} de ${MESES_CAL[parseInt(m)-1]} de ${y}`;
+
+  document.getElementById('conf-servico').textContent  = servicoNome;
+  document.getElementById('conf-data').textContent     = dataFmt;
+  document.getElementById('conf-horario').textContent  = horario;
+
+  document.getElementById('modal-confirmar-ag').classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+}
+
+function fecharModalConfirmar() {
+  document.getElementById('modal-confirmar-ag').classList.add('hidden');
+  document.body.style.overflow = '';
+}
+
+async function confirmarAgendamentoFinal() {
   // Revalida a sessão (pode ter expirado)
   const { data: { session } } = await db.auth.getSession();
   if (!session) {
@@ -347,25 +491,17 @@ async function submeterAgendamento() {
     return;
   }
 
-  const btn = document.getElementById('btn-agendar');
+  fecharModalConfirmar();
 
-  const nome        = document.getElementById('nome').value.trim();
-  const whatsapp    = document.getElementById('whatsapp').value.trim();
+  const btn = document.getElementById('btn-agendar');
+  btn.disabled = true;
+  btn.textContent = 'Aguarde...';
+
+  const nome        = _perfil?.nome     || '';
+  const whatsapp    = _perfil?.whatsapp || '';
   const servicoNome = document.getElementById('servico').value;
   const data        = document.getElementById('data').value;
   const horario     = document.getElementById('horario-selecionado').value;
-
-  if (!nome)        return mostrarErro('Por favor, informe seu nome completo.');
-  if (!whatsapp)    return mostrarErro('Por favor, informe seu número de WhatsApp.');
-  if (!servicoNome) return mostrarErro('Por favor, selecione um serviço.');
-  if (!data)        return mostrarErro('Por favor, selecione uma data.');
-  if (!horario)     return mostrarErro('Por favor, selecione um horário disponível.');
-
-  if (!DIAS_FUNCIONAMENTO.includes(new Date(data + 'T12:00:00').getDay()))
-    return mostrarErro('Data inválida. O salão atende de terça a sábado.');
-
-  btn.disabled = true;
-  btn.textContent = 'Aguarde...';
 
   try {
     const { error } = await db
@@ -419,10 +555,6 @@ function exibirConfirmacao(dados) {
         <span class="detalhe-valor">${escaparHTML(dados.servico)}</span>
       </div>
       <div class="detalhe-item">
-        <span class="detalhe-label">Duração estimada</span>
-        <span class="detalhe-valor">${formatarDuracao(getDuracao(dados.servico))}</span>
-      </div>
-      <div class="detalhe-item">
         <span class="detalhe-label">Data</span>
         <span class="detalhe-valor">${formatarDataExibicao(dados.data)}</span>
       </div>
@@ -448,7 +580,11 @@ function exibirConfirmacao(dados) {
 
 function resetarFormulario() {
   document.getElementById('servico').value = '';
+  document.querySelectorAll('.btn-servico').forEach(b => b.classList.remove('selecionado'));
+  atualizarResumoServicos([]);
   document.getElementById('data').value = '';
+  _dataSelecionada = null;
+  renderizarCalendario();
   document.getElementById('horario-container').innerHTML = '';
   document.getElementById('horario-selecionado').value = '';
   document.querySelector('.alerta-erro')?.remove();
@@ -461,6 +597,65 @@ function resetarFormulario() {
   const secao = document.getElementById('secao-form');
   secao.classList.remove('hidden');
   secao.scrollIntoView({ behavior: 'smooth' });
+}
+
+// ─── Calendário customizado ──────────────────────────────────
+
+function iniciarCalendario() {
+  const hoje = new Date();
+  _calAno = hoje.getFullYear();
+  _calMes = hoje.getMonth();
+  renderizarCalendario();
+}
+
+function renderizarCalendario() {
+  const hoje = new Date(); hoje.setHours(0,0,0,0);
+  const hojeISO = obterDataISO(hoje);
+  const primeiroDia = new Date(_calAno, _calMes, 1).getDay();
+  const diasNoMes   = new Date(_calAno, _calMes + 1, 0).getDate();
+  const podeVoltar  = new Date(_calAno, _calMes, 1) > new Date(hoje.getFullYear(), hoje.getMonth(), 1);
+
+  let html = `
+    <div class="cal-nav-header">
+      <button class="cal-btn-nav" type="button" onclick="event.stopPropagation();calNavMes(-1)" ${!podeVoltar ? 'disabled' : ''}>‹</button>
+      <span class="cal-mes-label">${MESES_CAL[_calMes]} ${_calAno}</span>
+      <button class="cal-btn-nav" type="button" onclick="event.stopPropagation();calNavMes(1)">›</button>
+    </div>
+    <div class="cal-grid">
+      ${DIAS_CAL.map(d => `<div class="cal-dia-label">${d}</div>`).join('')}
+  `;
+
+  for (let i = 0; i < primeiroDia; i++) html += `<div class="cal-dia vazio"></div>`;
+
+  for (let d = 1; d <= diasNoMes; d++) {
+    const iso = `${_calAno}-${String(_calMes+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const passado   = iso < hojeISO;
+    const ehHoje    = iso === hojeISO;
+    const selecionado = iso === _dataSelecionada;
+    let cls = 'cal-dia';
+    if (passado)     cls += ' passado';
+    if (ehHoje && !selecionado) cls += ' hoje';
+    if (selecionado) cls += ' selecionado';
+    const click = passado ? '' : `onclick="selecionarDataCal('${iso}')"`;
+    html += `<div class="${cls}" ${click}>${d}</div>`;
+  }
+
+  html += `</div>`;
+  document.getElementById('calendario').innerHTML = html;
+}
+
+function calNavMes(dir) {
+  _calMes += dir;
+  if (_calMes < 0)  { _calMes = 11; _calAno--; }
+  if (_calMes > 11) { _calMes = 0;  _calAno++; }
+  renderizarCalendario();
+}
+
+function selecionarDataCal(iso) {
+  _dataSelecionada = iso;
+  document.getElementById('data').value = iso;
+  document.getElementById('data').dispatchEvent(new Event('change'));
+  renderizarCalendario();
 }
 
 function revelarPassoData() {

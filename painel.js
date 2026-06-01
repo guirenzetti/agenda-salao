@@ -2,9 +2,8 @@
 // painel.js — Lógica do painel administrativo da Ju Rosa
 // ============================================================
 
-// ─── Senha de acesso ─────────────────────────────────────────
-// Para alterar a senha, troque o valor desta constante:
-const SENHA_PAINEL = 'jurosa2024';
+// ─── Admin autorizado ────────────────────────────────────────
+const ADMIN_EMAIL = 'jrrenzetti@gmail.com';
 
 // ─── Constantes ──────────────────────────────────────────────
 const HORARIOS = [
@@ -23,9 +22,10 @@ document.addEventListener('DOMContentLoaded', () => {
   configurarEventos();
 });
 
-// Verifica se o usuário já estava logado (sessionStorage persiste enquanto a aba estiver aberta)
-function verificarSessao() {
-  if (sessionStorage.getItem('jurosa_logado') === 'true') {
+// Verifica sessão ativa do Supabase
+async function verificarSessao() {
+  const { data: { session } } = await db.auth.getSession();
+  if (session?.user?.email === ADMIN_EMAIL) {
     mostrarPainel();
   }
 }
@@ -35,7 +35,10 @@ function configurarEventos() {
   // Login
   document.getElementById('form-login').addEventListener('submit', e => {
     e.preventDefault();
-    fazerLogin(document.getElementById('senha-login').value);
+    fazerLogin(
+      document.getElementById('email-login').value,
+      document.getElementById('senha-login').value
+    );
   });
 
   // Logout
@@ -82,17 +85,27 @@ function configurarEventos() {
 // AUTENTICAÇÃO
 // ═══════════════════════════════════════════════════════════════
 
-function fazerLogin(senha) {
-  if (senha === SENHA_PAINEL) {
-    sessionStorage.setItem('jurosa_logado', 'true');
-    mostrarPainel();
-  } else {
-    const erroEl = document.getElementById('erro-login');
-    erroEl.textContent = 'Senha incorreta. Tente novamente.';
+async function fazerLogin(email, senha) {
+  const erroEl = document.getElementById('erro-login');
+  erroEl.style.display = 'none';
+
+  if (email !== ADMIN_EMAIL) {
+    erroEl.textContent = 'Acesso não autorizado.';
+    erroEl.style.display = 'block';
+    return;
+  }
+
+  const { error } = await db.auth.signInWithPassword({ email, password: senha });
+
+  if (error) {
+    erroEl.textContent = 'E-mail ou senha incorretos.';
     erroEl.style.display = 'block';
     document.getElementById('senha-login').value = '';
     document.getElementById('senha-login').focus();
+    return;
   }
+
+  mostrarPainel();
 }
 
 function mostrarPainel() {
@@ -101,11 +114,12 @@ function mostrarPainel() {
   trocarAba('agendamentos'); // Carrega a aba inicial
 }
 
-function sairPainel() {
-  sessionStorage.removeItem('jurosa_logado');
+async function sairPainel() {
+  await db.auth.signOut();
   document.getElementById('painel-principal').classList.add('hidden');
   document.getElementById('tela-login').classList.remove('hidden');
   document.getElementById('erro-login').style.display = 'none';
+  document.getElementById('email-login').value = '';
   document.getElementById('senha-login').value = '';
 }
 

@@ -53,7 +53,7 @@ async function handleRegistro(e) {
   e.preventDefault();
   const btn = document.getElementById('btn-registro');
 
-  const nome      = document.getElementById('reg-nome').value.trim().replace(/\b\w/g, c => c.toUpperCase());
+  const nome      = document.getElementById('reg-nome').value.trim().toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
   const whatsapp  = document.getElementById('reg-whatsapp').value.trim();
   const email     = document.getElementById('reg-email').value.trim();
   const senha     = document.getElementById('reg-senha').value;

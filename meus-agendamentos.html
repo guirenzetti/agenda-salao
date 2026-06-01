@@ -10,6 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600&family=Jost:wght@300;400;500;600&family=Nunito:ital,wght@1,300;1,400&display=swap" rel="stylesheet" />
 
   <link rel="stylesheet" href="style.css" />
+  <script src="theme.js"></script>
 </head>
 <body>
 
@@ -51,6 +52,112 @@
       </div>
     </div>
   </main>
+
+  <!-- ─── Modal Detalhes do Agendamento ─── -->
+  <div id="modal-detalhes-ag" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-titulo">Detalhes do agendamento</h3>
+        <button class="modal-fechar" onclick="fecharDetalhes()">✕</button>
+      </div>
+      <div class="modal-corpo">
+        <div class="modal-confirmar-itens">
+          <div class="modal-confirmar-item">
+            <span class="modal-confirmar-label">Serviço</span>
+            <span class="modal-confirmar-valor" id="det-servico"></span>
+          </div>
+          <div class="modal-confirmar-item">
+            <span class="modal-confirmar-label">Data</span>
+            <span class="modal-confirmar-valor" id="det-data"></span>
+          </div>
+          <div class="modal-confirmar-item">
+            <span class="modal-confirmar-label">Horário</span>
+            <span class="modal-confirmar-valor" id="det-horario"></span>
+          </div>
+          <div class="modal-confirmar-item">
+            <span class="modal-confirmar-label">Status</span>
+            <span class="modal-confirmar-valor" id="det-status"></span>
+          </div>
+        </div>
+      </div>
+      <div class="modal-acoes" id="det-acoes"></div>
+    </div>
+  </div>
+
+  <!-- ─── Modal Confirmar Cancelamento ─── -->
+  <div id="modal-cancelar" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-titulo">Cancelar agendamento</h3>
+      </div>
+      <div class="modal-corpo">
+        <p class="modal-cancelar-aviso">Tem certeza que deseja cancelar este agendamento? Esta ação não pode ser desfeita.</p>
+        <div class="modal-confirmar-itens">
+          <div class="modal-confirmar-item">
+            <span class="modal-confirmar-label">Serviço</span>
+            <span class="modal-confirmar-valor" id="canc-servico"></span>
+          </div>
+          <div class="modal-confirmar-item">
+            <span class="modal-confirmar-label">Data</span>
+            <span class="modal-confirmar-valor" id="canc-data"></span>
+          </div>
+          <div class="modal-confirmar-item">
+            <span class="modal-confirmar-label">Horário</span>
+            <span class="modal-confirmar-valor" id="canc-horario"></span>
+          </div>
+        </div>
+      </div>
+      <div class="modal-acoes">
+        <button class="btn-secundario" onclick="fecharModalCancelar()">Voltar</button>
+        <button class="btn-cancelar" id="btn-confirmar-cancelar" onclick="confirmarCancelamento()">Cancelar agendamento</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── Modal Editar Perfil ─── -->
+  <div id="modal-perfil" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-titulo">Editar informações</h3>
+        <button class="modal-fechar" onclick="fecharModalPerfil()">✕</button>
+      </div>
+      <div class="modal-corpo">
+        <div class="form-group">
+          <label for="perfil-nome">Nome</label>
+          <input type="text" id="perfil-nome" placeholder="Seu nome completo" />
+        </div>
+        <div class="form-group">
+          <label for="perfil-whatsapp">WhatsApp</label>
+          <input type="tel" id="perfil-whatsapp" placeholder="(19) 99999-9999" />
+        </div>
+        <div id="perfil-erro" class="alerta-erro" style="display:none"></div>
+      </div>
+      <div class="modal-acoes">
+        <button class="btn-secundario" onclick="fecharModalPerfil()">Cancelar</button>
+        <button class="btn-primario" id="btn-salvar-perfil" onclick="salvarPerfil()">Salvar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── Modal de Reagendamento ─── -->
+  <div id="modal-reagendamento" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-titulo">Reagendar horário</h3>
+        <button class="modal-fechar" onclick="fecharReagendamento()">✕</button>
+      </div>
+      <div id="modal-servico-nome" class="modal-servico-label"></div>
+      <div class="modal-corpo">
+        <p class="modal-secao-label">Nova data:</p>
+        <div id="cal-reag" class="calendario-inline"></div>
+        <div id="horarios-reag" class="modal-horarios"></div>
+      </div>
+      <div class="modal-acoes">
+        <button class="btn-secundario" onclick="fecharReagendamento()">Cancelar</button>
+        <button class="btn-primario" id="btn-confirmar-reag" onclick="confirmarReagendamento()" disabled>Confirmar</button>
+      </div>
+    </div>
+  </div>
 
   <!-- ─── Rodapé ─── -->
   <footer class="site-footer">

@@ -11,7 +11,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Jost:wght@300;400;500;600&family=Nunito:ital,wght@1,300;1,400&display=swap" rel="stylesheet" />
 
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css" />
   <link rel="stylesheet" href="style.css" />
+  <script src="theme.js"></script>
 </head>
 <body>
 
@@ -50,7 +52,11 @@
         <p class="hero-subtitulo">
           Agende seu horário de forma rápida e simples, direto pelo site.
         </p>
-        <a href="#agendar" class="btn-primario">Agendar Horário</a>
+        <div class="hero-acoes">
+          <a href="#agendar" class="btn-primario">Agendar Horário</a>
+          <span class="hero-ou">ou</span>
+          <a href="meus-agendamentos.html" class="btn-primario">Meus Agendamentos</a>
+        </div>
       </div>
     </section>
 
@@ -95,32 +101,15 @@
           <div class="form-agendamento-card">
             <form id="form-agendamento" novalidate>
 
-              <!-- Dados pessoais -->
-              <div class="form-dados-pessoais">
-                <div class="form-group">
-                  <label for="nome">Nome completo</label>
-                  <input type="text" id="nome" name="nome"
-                    placeholder="Seu nome completo" required autocomplete="name" />
-                </div>
-                <div class="form-group">
-                  <label for="whatsapp">WhatsApp</label>
-                  <input type="tel" id="whatsapp" name="whatsapp"
-                    placeholder="(19) 99999-9999" required autocomplete="tel" />
-                </div>
-              </div>
-
-              <div class="passo-ag-divisor"></div>
-
               <!-- Passo 1: Serviço -->
               <div class="passo-ag" id="passo-servico">
                 <div class="passo-ag-header">
                   <span class="passo-num">01</span>
-                  <span class="passo-texto">Qual serviço você deseja?</span>
+                  <span class="passo-texto">Quais serviços você deseja?</span>
                 </div>
                 <div class="form-group">
-                  <select id="servico" name="servico" required>
-                    <option value="" disabled selected>Carregando serviços...</option>
-                  </select>
+                  <div class="servico-botoes-grid" id="servicos-botoes"></div>
+                  <input type="hidden" id="servico" name="servico">
                 </div>
               </div>
 
@@ -131,7 +120,8 @@
                   <span class="passo-texto">Quando você quer vir?</span>
                 </div>
                 <div class="form-group">
-                  <input type="date" id="data" name="data" required />
+                  <div id="calendario" class="calendario-inline"></div>
+                  <input type="hidden" id="data" name="data">
                 </div>
               </div>
 
@@ -164,11 +154,107 @@
       <div class="container">
         <h2 class="section-title">Sobre</h2>
         <div class="divisor">✦</div>
-        <!-- Adicione o conteúdo aqui -->
+
+        <div class="sobre-grid">
+
+          <!-- Foto -->
+          <div class="sobre-foto-wrap">
+            <img src="assets/ju.jpeg" alt="Ju Rosa" class="sobre-foto">
+          </div>
+
+          <!-- Texto -->
+          <div class="sobre-conteudo">
+            <p class="sobre-pre">Conheça a profissional</p>
+            <h3 class="sobre-nome">Ju Rosa</h3>
+            <p class="sobre-texto">
+              Apaixonada por transformações, atuo há mais de 20 anos no mundo da beleza
+              com foco em coloração, mechas e cuidados capilares. Meu objetivo é fazer
+              cada cliente se sentir única e especial, com um atendimento personalizado
+              e cheio de carinho.
+            </p>
+
+            <ul class="sobre-diferenciais">
+              <li>
+                <span class="sobre-diff-icone">✦</span>
+                <span>Especialista em mechas, reflexos e coloração</span>
+              </li>
+              <li>
+                <span class="sobre-diff-icone">✦</span>
+                <span>Formada pela Academia Wella e Academia L'Oréal de São Paulo</span>
+              </li>
+              <li>
+                <span class="sobre-diff-icone">✦</span>
+                <span>Produtos de alta qualidade e tratamentos exclusivos</span>
+              </li>
+              <li>
+                <span class="sobre-diff-icone">✦</span>
+                <span>Atendimento individual e sem pressa</span>
+              </li>
+            </ul>
+
+            <a href="#agendar" class="btn-primario">Agendar horário</a>
+          </div>
+
+        </div>
       </div>
     </section>
 
   </main>
+
+  <!-- ─── Modal Confirmar Agendamento ─── -->
+  <div id="modal-confirmar-ag" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-titulo">Confirmar agendamento</h3>
+      </div>
+      <div class="modal-corpo">
+        <p class="modal-confirmar-desc">Revise os detalhes antes de confirmar:</p>
+        <div class="modal-confirmar-itens">
+          <div class="modal-confirmar-item">
+            <span class="modal-confirmar-label">Serviço</span>
+            <span class="modal-confirmar-valor" id="conf-servico"></span>
+          </div>
+          <div class="modal-confirmar-item">
+            <span class="modal-confirmar-label">Data</span>
+            <span class="modal-confirmar-valor" id="conf-data"></span>
+          </div>
+          <div class="modal-confirmar-item">
+            <span class="modal-confirmar-label">Horário</span>
+            <span class="modal-confirmar-valor" id="conf-horario"></span>
+          </div>
+        </div>
+      </div>
+      <div class="modal-acoes">
+        <button class="btn-secundario" onclick="fecharModalConfirmar()">Voltar</button>
+        <button class="btn-primario" id="btn-confirmar-final" onclick="confirmarAgendamentoFinal()">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── Modal Editar Perfil ─── -->
+  <div id="modal-perfil" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-titulo">Editar informações</h3>
+        <button class="modal-fechar" onclick="fecharModalPerfil()">✕</button>
+      </div>
+      <div class="modal-corpo">
+        <div class="form-group">
+          <label for="perfil-nome">Nome</label>
+          <input type="text" id="perfil-nome" placeholder="Seu nome completo" />
+        </div>
+        <div class="form-group">
+          <label for="perfil-whatsapp">WhatsApp</label>
+          <input type="tel" id="perfil-whatsapp" placeholder="(19) 99999-9999" />
+        </div>
+        <div id="perfil-erro" class="alerta-erro" style="display:none"></div>
+      </div>
+      <div class="modal-acoes">
+        <button class="btn-secundario" onclick="fecharModalPerfil()">Cancelar</button>
+        <button class="btn-primario" id="btn-salvar-perfil" onclick="salvarPerfil()">Salvar</button>
+      </div>
+    </div>
+  </div>
 
   <!-- ─── Rodapé ─── -->
   <footer class="site-footer">
@@ -183,7 +269,10 @@
         </div>
         <div class="footer-instagram">
           <a href="https://www.instagram.com/jurosahair/" target="_blank" rel="noopener noreferrer">
-            @jurosahair
+            Instagram
+          </a>
+          <a href="https://l.instagram.com/?u=https%3A%2F%2Fwa.me%2F5519996365809%3Futm_source%3Dig%26utm_medium%3Dsocial%26utm_content%3Dlink_in_bio%26fbclid%3DPAZXh0bgNhZW0CMTEAc3J0YwZhcHBfaWQPOTM2NjE5NzQzMzkyNDU5AAGnM7Muek3vi7aVtHv-sdG4MrFJg_dyyp7Pg5jJzf9Xa596AMEUGiQNrb8gUF4_aem_YWdncwCc8agH6H84fhoTa0IWVlZ5%26brid%3DYWdncwEJ7FwmB7TxAl3Z6fV12NQX&e=AUDO8L3j6F9bwnTKhNbvzMEXgpbTZ7ZrJcwxbMARRllJKtmCdVcg6C_acM5ZOCFkTWNkXUR1lKEzE2eDM6qZpMsRANsZRexS-mJ8Ukm9zrs6tSAOep1C9D_mWVVJDPVD1I-gjHPdtFNb0gg2IwpDV5I" target="_blank" rel="noopener noreferrer">
+            WhatsApp
           </a>
         </div>
         <div class="footer-copy">
