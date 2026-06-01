@@ -457,242 +457,7 @@ h1, h2, h3, h4 {
   background: #fff;
   padding: 4px 4px 8px;
 }
-.list-inner-custom { overflow-y: auto; max-height: 298px; }
-.option-custom { padding: 11px 16px; font-size: 14px; cursor: pointer; display: flex; align-items: center; gap: 10px; transition: background .15s; }
-.option-custom:hover { background: #F5D5E5; }
-.option-custom.selected { background: #F5D5E5; color: #C83870; font-weight: 500; }
 
-/* ─── Custom Select (legado) ─── */
-.custom-select-wrapper {
-  position: relative;
-}
-
-.custom-select-btn {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-  padding: 0.85rem 1.1rem;
-  background: var(--surface);
-  border: 1.5px solid var(--border);
-  border-radius: var(--radius-md);
-  font-family: var(--font-body);
-  font-size: 0.95rem;
-  color: var(--text);
-  cursor: pointer;
-  text-align: left;
-  transition: var(--transition);
-}
-.custom-select-btn:hover {
-  border-color: var(--primary);
-  box-shadow: 0 0 0 3px rgba(196,120,143,0.1);
-}
-.custom-select-btn.aberto {
-  border-color: var(--primary);
-  box-shadow: 0 0 0 3px rgba(196,120,143,0.1);
-}
-
-.custom-select-label {
-  flex: 1;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.custom-select-label.placeholder {
-  font-family: 'Nunito', var(--font-body), sans-serif;
-  font-style: italic;
-  font-weight: 400;
-  font-size: 0.97rem;
-  color: #c9a0b0;
-}
-
-.custom-select-arrow {
-  font-size: 0.6rem;
-  color: var(--primary);
-  opacity: 0.7;
-  flex-shrink: 0;
-  transition: transform 0.25s ease, opacity 0.25s ease;
-}
-.custom-select-btn.aberto .custom-select-arrow {
-  transform: rotate(180deg);
-  opacity: 1;
-}
-
-.custom-select-menu {
-  position: absolute;
-  top: calc(100% + 6px);
-  left: 0;
-  right: 0;
-  list-style: none;
-  background: #fff;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  box-shadow: 0 16px 40px rgba(160,80,100,0.13), 0 4px 12px rgba(0,0,0,0.05);
-  z-index: 300;
-  overflow-y: auto;
-  max-height: 260px;
-  animation: dropdownOpen 0.2s cubic-bezier(0.34,1.56,0.64,1) both;
-}
-
-.custom-select-option {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0.8rem 1.1rem;
-  font-family: var(--font-body);
-  font-size: 0.9rem;
-  color: var(--text);
-  cursor: pointer;
-  transition: background 0.18s ease, color 0.18s ease;
-  border-bottom: 1px solid transparent;
-}
-.custom-select-option:last-child { border-bottom: none; }
-.custom-select-option:hover {
-  background: var(--primary-light);
-  color: var(--primary-dark);
-}
-.custom-select-option.selecionado {
-  background: var(--primary-light);
-  color: var(--primary-dark);
-  font-weight: 500;
-}
-.custom-select-option.selecionado::after {
-  content: '✦';
-  font-size: 0.65rem;
-  color: var(--primary);
-}
-
-/* ─── Custom Calendar — Trigger ─── */
-.custom-calendar-wrapper { position: relative; }
-
-.custom-date-trigger {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  gap: 0.65rem;
-  padding: 0.85rem 1.1rem;
-  background: var(--surface);
-  border: 1.5px solid var(--border);
-  border-radius: var(--radius-md);
-  font-family: var(--font-body);
-  font-size: 0.95rem;
-  color: var(--text);
-  cursor: pointer;
-  transition: var(--transition);
-  user-select: none;
-}
-.custom-date-trigger:hover,
-.custom-date-trigger.aberto {
-  border-color: var(--primary);
-  box-shadow: 0 0 0 3px rgba(196,120,143,0.1);
-}
-.custom-date-icon {
-  color: var(--primary);
-  opacity: 0.6;
-  display: flex;
-  flex-shrink: 0;
-}
-.custom-date-texto {
-  flex: 1;
-}
-.custom-date-texto.placeholder {
-  font-family: 'Nunito', var(--font-body), sans-serif;
-  font-style: italic;
-  font-weight: 400;
-  font-size: 0.97rem;
-  color: #c9a0b0;
-}
-.custom-date-arrow {
-  font-size: 0.6rem;
-  color: var(--primary);
-  opacity: 0.7;
-  transition: transform 0.25s ease;
-}
-.custom-date-trigger.aberto .custom-date-arrow {
-  transform: rotate(180deg);
-  opacity: 1;
-}
-
-/* ─── Custom Calendar — Popup ─── */
-.custom-calendar-popup {
-  position: absolute;
-  top: calc(100% + 8px);
-  left: 0;
-  right: 0;
-  background: #fff;
-  border: 1px solid var(--border);
-  border-radius: 18px;
-  box-shadow: 0 20px 50px rgba(160,80,100,0.15), 0 4px 12px rgba(0,0,0,0.06);
-  z-index: 300;
-  overflow: hidden;
-  animation: dropdownOpen 0.22s cubic-bezier(0.34,1.56,0.64,1) both;
-  padding-bottom: 0.75rem;
-}
-
-.cal-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 1rem 1.2rem 0.8rem;
-  background: linear-gradient(135deg, var(--primary-light), #fde8f0);
-  border-bottom: 1px solid var(--border);
-}
-.cal-mes-ano {
-  font-family: var(--font-body);
-  font-size: 0.9rem;
-  color: var(--primary-dark);
-  letter-spacing: 0.02em;
-}
-.cal-mes-ano strong {
-  font-weight: 600;
-}
-.cal-nav {
-  background: none;
-  border: none;
-  font-size: 1.3rem;
-  color: var(--primary);
-  cursor: pointer;
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: background 0.2s ease, color 0.2s ease;
-  line-height: 1;
-}
-.cal-nav:hover:not(:disabled) {
-  background: var(--primary);
-  color: #fff;
-}
-.cal-nav:disabled {
-  opacity: 0.25;
-  cursor: default;
-}
-
-.cal-semana {
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  padding: 0.6rem 0.75rem 0.2rem;
-  gap: 2px;
-}
-.cal-semana span {
-  font-size: 0.7rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--primary);
-  text-align: center;
-  opacity: 0.7;
-}
-
-.cal-dias {
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  padding: 0 0.75rem;
-  gap: 3px;
-}
 .cal-dia {
   aspect-ratio: 1;
   display: flex;
@@ -841,42 +606,8 @@ h1, h2, h3, h4 {
   border-left-color: var(--success) !important;
 }
 
-/* ─── Botão de tema ─── */
-.btn-tema {
-  background: none;
-  border: 1.5px solid var(--border);
-  border-radius: var(--radius-full);
-  width: 36px;
-  height: 36px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  font-size: 1rem;
-  transition: var(--transition);
-  flex-shrink: 0;
-}
-.btn-tema:hover {
-  border-color: var(--primary);
-  background: var(--primary-light);
-  transform: rotate(15deg);
-}
-
-/* ─── Header direita (tema + auth) ─── */
-.header-direita {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
 /* ─── Header auth-aware ─── */
 .header-auth { display: flex; align-items: center; }
-
-.header-usuario {
-  display: flex;
-  align-items: center;
-  gap: var(--space-lg);
-}
 
 /* ─── Dropdown do usuário ─── */
 .user-dropdown { position: relative; }
@@ -1106,54 +837,6 @@ h1, h2, h3, h4 {
   margin: 0 1rem;
 }
 
-.header-link-conta {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  background: var(--primary-light);
-  border: 1.5px solid var(--border);
-  border-radius: var(--radius-full);
-  padding: 0.4rem 0.9rem 0.4rem 0.6rem;
-  color: var(--text);
-  text-decoration: none;
-  transition: var(--transition);
-  cursor: pointer;
-}
-.header-link-conta:hover {
-  background: var(--primary);
-  border-color: var(--primary);
-  color: #fff;
-  box-shadow: 0 4px 12px rgba(196,120,143,0.3);
-  transform: translateY(-1px);
-}
-
-.header-link-icone { font-size: 1rem; }
-
-.header-link-texto {
-  display: flex;
-  flex-direction: column;
-  line-height: 1.2;
-}
-
-.header-link-label {
-  font-size: 0.68rem;
-  font-weight: 500;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
-  opacity: 0.7;
-}
-
-.header-link-nome {
-  font-size: 0.95rem;
-  font-weight: 600;
-}
-
-.header-link-seta {
-  font-size: 1.1rem;
-  opacity: 0.5;
-  margin-left: 2px;
-}
-
 /* ─── Prompt de login (no lugar do formulário) ─── */
 .login-prompt-card {
   background: var(--surface);
@@ -1374,13 +1057,6 @@ h1, h2, h3, h4 {
   margin-bottom: var(--space-sm);
 }
 
-.card-servico-desc {
-  font-size: 0.88rem;
-  color: var(--text-muted);
-  margin-bottom: var(--space-md);
-  line-height: 1.5;
-}
-
 .card-servico-duracao {
   font-size: 0.78rem;
   font-weight: 500;
@@ -1520,23 +1196,6 @@ h1, h2, h3, h4 {
   margin-bottom: var(--space-lg);
 }
 
-/* ─── Dados pessoais (nome + whatsapp) ─── */
-.form-dados-pessoais {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--space-md);
-}
-@media (max-width: 500px) {
-  .form-dados-pessoais { grid-template-columns: 1fr; }
-}
-
-/* ─── Divisor entre dados e passos ─── */
-.passo-ag-divisor {
-  height: 1px;
-  background: linear-gradient(90deg, transparent, var(--border), transparent);
-  margin: var(--space-xl) 0;
-}
-
 /* ─── Passos de agendamento ─── */
 .passo-ag {
   margin-bottom: var(--space-lg);
@@ -1581,12 +1240,6 @@ h1, h2, h3, h4 {
 }
 /* Remove margem inferior do form-group dentro dos passos */
 .passo-ag .form-group { margin-bottom: 0; }
-
-.form-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--space-md);
-}
 
 /* Seletor de horários */
 .horarios-label {
@@ -2238,13 +1891,7 @@ h1, h2, h3, h4 {
   gap: var(--space-sm);
 }
 
-.botoes-acao {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-xs);
-}
-
-.btn-confirmar, .btn-cancelar, .btn-editar, .btn-remover {
+.btn-cancelar, .btn-remover {
   font-family: var(--font-body);
   font-size: 0.78rem;
   font-weight: 500;
@@ -2256,13 +1903,6 @@ h1, h2, h3, h4 {
   transition: var(--transition);
   white-space: nowrap;
 }
-
-.btn-confirmar {
-  color: var(--success);
-  border-color: var(--success);
-  background: var(--success-bg);
-}
-.btn-confirmar:hover { background: var(--success); color: #fff; }
 
 .btn-cancelar, .btn-remover {
   color: #fff;
@@ -2414,13 +2054,6 @@ h1, h2, h3, h4 {
   justify-content: flex-end;
 }
 
-.btn-editar {
-  color: var(--primary-dark);
-  border-color: var(--primary);
-  background: var(--primary-light);
-}
-.btn-editar:hover { background: var(--primary); color: #fff; }
-
 /* ─── Seção de bloqueio de horários ─── */
 .bloquear-layout {
   display: grid;
@@ -2502,96 +2135,6 @@ h1, h2, h3, h4 {
   padding: var(--space-md);
 }
 
-/* ─── Gerenciar serviços ─── */
-.servicos-painel-layout {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-lg);
-}
-
-.form-servico-card {
-  background: var(--primary-light);
-  border: 1.5px solid var(--primary);
-  border-radius: var(--radius-md);
-  padding: var(--space-lg);
-  animation: fadeUp 0.3s ease both;
-}
-
-.form-servico-titulo-h {
-  font-family: var(--font-display);
-  font-size: 1.3rem;
-  color: var(--text);
-  margin-bottom: var(--space-lg);
-}
-
-.form-servico-acoes {
-  display: flex;
-  gap: var(--space-sm);
-  justify-content: flex-end;
-  flex-wrap: wrap;
-}
-
-.item-servico {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  padding: var(--space-md) var(--space-lg);
-  display: flex;
-  align-items: center;
-  gap: var(--space-lg);
-  transition: var(--transition);
-  animation: fadeIn 0.3s ease both;
-}
-.item-servico:hover { box-shadow: var(--shadow-sm); }
-
-.servico-info { flex: 1; }
-
-.servico-nome {
-  display: block;
-  font-weight: 600;
-  color: var(--text);
-  margin-bottom: 2px;
-}
-
-.servico-preco {
-  display: block;
-  font-size: 0.88rem;
-  color: var(--primary-dark);
-}
-
-.servico-desc {
-  display: block;
-  font-size: 0.82rem;
-  color: var(--text-muted);
-  margin-top: 2px;
-}
-
-.servico-acoes {
-  display: flex;
-  gap: var(--space-sm);
-  flex-wrap: wrap;
-}
-
-.check-ativo {
-  display: flex;
-  align-items: center;
-  gap: var(--space-sm);
-}
-.check-ativo label {
-  font-size: 0.88rem;
-  color: var(--text);
-  cursor: pointer;
-  text-transform: none;
-  letter-spacing: 0;
-  font-weight: 400;
-}
-.check-ativo input[type="checkbox"] {
-  width: 18px;
-  height: 18px;
-  accent-color: var(--primary);
-  cursor: pointer;
-}
-
 
 /* ==============================================================
    RESPONSIVIDADE
@@ -2612,7 +2155,6 @@ h1, h2, h3, h4 {
 
   /* Form agendamento */
   .form-agendamento-card { padding: var(--space-lg); }
-  .form-row { grid-template-columns: 1fr; }
   .horarios-grid { grid-template-columns: repeat(3, 1fr); }
 
   /* Painel */
@@ -2622,14 +2164,9 @@ h1, h2, h3, h4 {
   /* Agendamentos */
   .card-agendamento { flex-wrap: wrap; }
   .ag-acoes { flex-direction: row; flex-wrap: wrap; align-items: center; width: 100%; }
-  .botoes-acao { flex-direction: row; }
 
   /* Bloqueio */
   .bloquear-layout { grid-template-columns: 1fr; }
-
-  /* Item serviço */
-  .item-servico { flex-wrap: wrap; }
-  .servico-acoes { width: 100%; justify-content: flex-end; }
 }
 
 @media (max-width: 480px) {

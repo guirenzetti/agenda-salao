@@ -725,6 +725,3 @@ function escaparHTML(str) {
     .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
-function escaparAttr(str) {
-  return String(str).replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-}

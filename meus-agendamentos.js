@@ -96,12 +96,6 @@ async function carregarAgendamentos() {
       return new Date(`${ag.data}T${ag.horario}`) > agora;
     });
 
-    // Histórico: passados OU cancelados
-    const historico = (todos || []).filter(ag => {
-      if (ag.status === 'cancelado') return true;
-      return new Date(`${ag.data}T${ag.horario}`) <= agora;
-    }).reverse(); // mais recentes primeiro
-
     _agendamentosCache = todos || [];
     renderizarLista('lista-proximos', proximos, true);
 
@@ -573,10 +567,6 @@ function escaparHTML(str) {
   return String(str)
     .replace(/&/g, '&amp;').replace(/</g, '&lt;')
     .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-}
-
-function escaparAttr(str) {
-  return String(str).replace(/'/g, '&#39;');
 }
 
 // ─── Header com dropdown do usuário ──────────────────────────
