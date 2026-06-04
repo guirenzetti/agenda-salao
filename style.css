@@ -2335,8 +2335,7 @@ h1, h2, h3, h4 {
 
 /* Horário já bloqueado no grid de bloqueio */
 /* Painel de bloqueio: branco = não selecionado, rosa escuro = selecionado */
-#horarios-bloquear .btn-horario.disponivel,
-#horarios-bloquear .btn-horario.disponivel:hover {
+#horarios-bloquear .btn-horario.disponivel {
   background: var(--surface);
   border-color: var(--border);
   color: var(--text);
