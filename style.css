@@ -2928,7 +2928,7 @@ h1, h2, h3, h4 {
   .container { padding: 0 var(--space-lg); }
 
   /* ── Header já empilhado desde 960px — ajustes adicionais ── */
-  .header-nav { gap: var(--space-md); }
+  .header-nav { gap: var(--space-xl); }
 
   /* ── Logo ── */
   .logo-nome { font-size: 1.5rem; }
@@ -3069,7 +3069,7 @@ h1, h2, h3, h4 {
   .container { padding: 0 var(--space-md); }
 
   /* Header */
-  .header-nav { gap: var(--space-sm); }
+  .header-nav { gap: var(--space-lg); }
   .header-nav a { font-size: 0.78rem; letter-spacing: 0.05em; }
 
   /* Serviços */
