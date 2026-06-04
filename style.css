@@ -3123,6 +3123,51 @@ h1, h2, h3, h4 {
   .receita-banner-valor { font-size: 1.4rem; }
 }
 
+/* ── iPhone 11 e telas similares (414px) ── */
+@media (max-width: 414px) {
+
+  /* Safe area: notch e barra home */
+  .painel-header { padding-top: max(1rem, env(safe-area-inset-top)); }
+  #painel-principal { padding-bottom: env(safe-area-inset-bottom); }
+
+  /* Header: altura mínima, padding interno garantido */
+  .painel-header-inner { min-height: 56px; padding: 0 16px; }
+  .painel-logo-nome { font-size: 1.2rem; }
+  .btn-logout { min-height: 44px; font-size: 0.78rem; padding: 0 0.9rem; display: inline-flex; align-items: center; }
+
+  /* Abas: legível e altura de toque */
+  .painel-tabs { padding: 0 4px; }
+  .tab-btn { font-size: 0.8rem; padding: 10px 10px; min-height: 48px; letter-spacing: 0.02em; }
+
+  /* Conteúdo: padding lateral fixo */
+  .painel-conteudo { padding: var(--space-md) 16px; }
+
+  /* Navegação de data: setas com área de toque 44×44 */
+  .nav-data { padding: 10px 12px; margin-bottom: var(--space-lg); }
+  .btn-nav-data { min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; padding: 0; font-size: 1.1rem; }
+  .nav-data-titulo { font-size: 0.95rem; }
+
+  /* Dropdown hoje: não transborda e fácil de tocar */
+  .hoje-dropdown { max-width: 90vw; right: 0; left: auto; }
+  .hoje-dropdown-item { font-size: 0.875rem; padding: 0.7rem 1rem; min-height: 44px; }
+
+  /* Cards de agendamento: textos mínimo 14px */
+  .ag-servico { font-size: 0.875rem; }
+  .ag-whatsapp a { font-size: 0.875rem; }
+  .btn-cancelar, .btn-remover, .btn-excluir { min-height: 48px; font-size: 0.875rem; padding: 0.5rem 1rem; }
+  .ag-acoes { gap: 8px; }
+
+  /* Título das abas Bloquear/Dados */
+  .aba-titulo { font-size: 1.5rem; margin-bottom: var(--space-lg); }
+
+  /* Modal: tamanho controlado, botões 48px */
+  .modal-card { max-width: 94vw; max-height: 82vh; }
+  .modal-acoes .btn-secundario,
+  .modal-acoes .btn-primario,
+  .modal-acoes .btn-cancelar,
+  .modal-acoes .btn-excluir { min-height: 48px; font-size: 0.875rem; }
+}
+
 /* ── Telas muito estreitas (360px e abaixo) ── */
 @media (max-width: 360px) {
   .servico-botoes-grid { gap: 4px; }
