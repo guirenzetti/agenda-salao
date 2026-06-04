@@ -51,7 +51,11 @@ async function handleLogin(e) {
     sessionStorage.removeItem('auth_redirect');
     window.location.href = redirect;
   } catch (err) {
-    mostrarMensagem(traduzirErro(err.message), 'erro');
+    if (err.message.includes('Invalid login credentials')) {
+      mostrarMensagemComCriacao(email);
+    } else {
+      mostrarMensagem(traduzirErro(err.message), 'erro');
+    }
     btn.disabled = false;
     btn.textContent = 'Entrar';
   }
@@ -166,6 +170,33 @@ function mostrarMensagem(msg, tipo) {
   el.textContent = msg;
   el.style.display = 'block';
   el.className = tipo === 'sucesso' ? 'erro-login auth-sucesso' : 'erro-login';
+}
+
+function mostrarMensagemComCriacao(email) {
+  const el = document.getElementById('auth-mensagem');
+  el.className = 'erro-login';
+  el.style.display = 'block';
+  el.innerHTML = '';
+
+  const linha1 = document.createElement('span');
+  linha1.textContent = 'E-mail ou senha incorretos.';
+  el.appendChild(linha1);
+
+  const linha2 = document.createElement('p');
+  linha2.style.cssText = 'margin-top:0.5rem;font-size:0.85rem;';
+  linha2.textContent = 'Não tem conta com este e-mail? ';
+
+  const link = document.createElement('button');
+  link.type = 'button';
+  link.className = 'auth-trocar-link';
+  link.textContent = 'Criar conta →';
+  link.onclick = () => {
+    trocarAbaManual('registro');
+    document.getElementById('reg-email').value = email;
+  };
+
+  linha2.appendChild(link);
+  el.appendChild(linha2);
 }
 
 function esconderMensagem() {
