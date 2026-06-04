@@ -2866,8 +2866,13 @@ h1, h2, h3, h4 {
   .header-nav a { font-size: 0.82rem; letter-spacing: 0.04em; }
 }
 @media (max-width: 960px) {
-  .header-nav { gap: 1.2rem; }
+  /* Header passa a empilhar verticalmente a partir daqui */
+  .site-header { padding: var(--space-md) var(--space-lg); }
+  .header-inner { flex-direction: column; gap: var(--space-sm); text-align: center; }
+  .header-inner nav { position: static; transform: none; }
+  .header-nav { gap: 1.2rem; flex-wrap: wrap; justify-content: center; }
   .header-nav a { font-size: 0.78rem; letter-spacing: 0.03em; }
+  .header-auth { justify-content: center; }
   /* Botões de serviço: 2 colunas já em 960px */
   .servico-botoes-grid { grid-template-columns: repeat(2, 1fr); }
   .btn-servico { padding: 11px 12px; }
@@ -2879,12 +2884,8 @@ h1, h2, h3, h4 {
   /* ── Layout geral ── */
   .container { padding: 0 var(--space-lg); }
 
-  /* ── Header público ── */
-  .site-header { padding: var(--space-md) var(--space-lg); }
-  .header-inner { flex-direction: column; gap: var(--space-sm); text-align: center; }
-  .header-inner nav { position: static; transform: none; }
-  .header-nav { gap: var(--space-md); flex-wrap: wrap; justify-content: center; }
-  .header-auth { justify-content: center; }
+  /* ── Header já empilhado desde 960px — ajustes adicionais ── */
+  .header-nav { gap: var(--space-md); }
 
   /* ── Logo ── */
   .logo-nome { font-size: 1.5rem; }
@@ -3012,10 +3013,13 @@ h1, h2, h3, h4 {
     max-width: 88vw;
     animation: dropdownOpenMobile 0.2s ease both;
   }
-  .user-dropdown-item {
-    padding: 0.65rem 1rem;
-    font-size: 0.85rem;
-  }
+  .user-dropdown-header { padding: 0.9rem 1rem 0.75rem; gap: 0.6rem; }
+  .user-dropdown-header-avatar { width: 34px; height: 34px; font-size: 0.8rem; }
+  .user-dropdown-header-nome { font-size: 0.95rem; }
+  .user-dropdown-header-sub { font-size: 0.65rem; }
+  .user-dropdown-fechar { font-size: 0.85rem; }
+  .user-dropdown-item { padding: 0.6rem 1rem; font-size: 0.82rem; gap: 0.55rem; }
+  .user-dropdown-item-icon { width: 24px; height: 24px; font-size: 0.85rem; }
 
   /* ── Meus Agendamentos ── */
   .card-meu-ag { flex-wrap: wrap; padding: var(--space-md); gap: var(--space-md); }
