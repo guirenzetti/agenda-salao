@@ -596,7 +596,6 @@ async function confirmarAgendamentoFinal() {
   const nome        = _perfil?.nome     || '';
   const whatsapp    = _perfil?.whatsapp || '';
   const servicoNome = document.getElementById('servico').value;
-  const data        = document.getElementById('data').value;
   const horario     = document.getElementById('horario-selecionado').value;
 
   try {
