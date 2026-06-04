@@ -2895,6 +2895,9 @@ h1, h2, h3, h4 {
   /* ── Formulário de agendamento ── */
   .form-agendamento-card { padding: var(--space-lg); }
   .servico-botoes-grid { grid-template-columns: repeat(2, 1fr); }
+  .btn-servico { padding: 10px 10px; min-height: 44px; }
+  .btn-servico-nome { font-size: 0.78rem; }
+  .btn-servico-duracao { font-size: 0.68rem; }
   .horarios-grid { grid-template-columns: repeat(3, 1fr); }
 
   /* Inputs com fonte mínima 16px para evitar zoom no iOS */
@@ -2985,7 +2988,10 @@ h1, h2, h3, h4 {
   .card-servico-preco { font-size: 0.7rem; }
 
   /* Serviços botões no agendamento */
-  .servico-botoes-grid { grid-template-columns: 1fr 1fr; }
+  .servico-botoes-grid { grid-template-columns: 1fr 1fr; gap: 6px; }
+  .btn-servico { padding: 8px 8px; min-height: 44px; }
+  .btn-servico-nome { font-size: 0.72rem; }
+  .btn-servico-duracao { font-size: 0.62rem; }
 
   /* Horários: 4 colunas no mobile pequeno */
   .horarios-grid { grid-template-columns: repeat(4, 1fr); gap: 6px; }
