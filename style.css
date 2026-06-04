@@ -2334,7 +2334,16 @@ h1, h2, h3, h4 {
 }
 
 /* Horário já bloqueado no grid de bloqueio */
-/* No painel de bloqueio, selecionado = âmbar (vai ser bloqueado), não rosa */
+/* No painel de bloqueio: hover neutro, sem rosa claro */
+#horarios-bloquear .btn-horario.disponivel:hover {
+  border-color: var(--text-muted);
+  color: var(--text);
+  background: var(--bg-alt);
+  transform: translateY(-1px);
+  box-shadow: none;
+}
+
+/* No painel de bloqueio, selecionado = rosa escuro */
 #horarios-bloquear .btn-horario.selecionado {
   background: linear-gradient(135deg, var(--primary-dark), #7a2e48);
   border-color: var(--primary-dark);
