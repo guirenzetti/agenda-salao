@@ -254,6 +254,22 @@
     </div>
   </div>
 
+  <!-- ─── Modal Confirmar Bloqueio ─── -->
+  <div id="modal-confirmar-bloqueio" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-titulo">Confirmar bloqueio</h3>
+      </div>
+      <div class="modal-corpo">
+        <div class="modal-confirmar-itens" id="confirm-bloqueio-detalhes"></div>
+      </div>
+      <div class="modal-acoes">
+        <button class="btn-secundario" onclick="fecharConfirmarBloqueio()">Cancelar</button>
+        <button class="btn-primario" onclick="confirmarBloqueio()">Bloquear</button>
+      </div>
+    </div>
+  </div>
+
   <!-- ─── Modal Confirmar Remoção de Todos os Bloqueios ─── -->
   <div id="modal-confirmar-remover-todos" class="modal-overlay hidden">
     <div class="modal-card">

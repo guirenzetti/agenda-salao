@@ -70,10 +70,10 @@ function configurarEventos() {
     document.getElementById('hoje-dropdown')?.classList.add('hidden');
   });
 
-  // Formulário de bloqueio de horário
-  document.getElementById('form-bloquear').addEventListener('submit', async e => {
+  // Formulário de bloqueio de horário — abre confirmação antes de salvar
+  document.getElementById('form-bloquear').addEventListener('submit', e => {
     e.preventDefault();
-    await adicionarBloqueio();
+    abrirConfirmarBloqueio();
   });
 
   // Toggle: bloquear dia inteiro oculta o campo de horário
@@ -662,6 +662,36 @@ async function desfazerBloqueioInteiro() {
   } catch (err) {
     mostrarToast('Erro ao desfazer. Tente novamente.', 'erro');
   }
+}
+
+function abrirConfirmarBloqueio() {
+  const data       = document.getElementById('bloquear-data').value;
+  const diaInteiro = document.getElementById('bloquear-dia-inteiro').checked;
+  const horarios   = [..._horariosSelecionados];
+
+  if (!data) return mostrarToast('Selecione uma data.', 'erro');
+  if (!diaInteiro && horarios.length === 0) return mostrarToast('Selecione pelo menos um horário.', 'erro');
+
+  document.getElementById('confirm-bloqueio-detalhes').innerHTML = `
+    <div class="modal-confirmar-item">
+      <span class="modal-confirmar-label">Data</span>
+      <span class="modal-confirmar-valor">${formatarDataBR(data)}</span>
+    </div>
+    <div class="modal-confirmar-item">
+      <span class="modal-confirmar-label">Horários</span>
+      <span class="modal-confirmar-valor">${diaInteiro ? 'Dia inteiro' : horarios.join(', ')}</span>
+    </div>
+  `;
+  document.getElementById('modal-confirmar-bloqueio').classList.remove('hidden');
+}
+
+function fecharConfirmarBloqueio() {
+  document.getElementById('modal-confirmar-bloqueio').classList.add('hidden');
+}
+
+async function confirmarBloqueio() {
+  fecharConfirmarBloqueio();
+  await adicionarBloqueio();
 }
 
 // Adiciona um novo bloqueio de horário no banco
