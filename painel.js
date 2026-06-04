@@ -97,7 +97,9 @@ function filtrarPeriodo(periodo) {
   periodoAtual = periodo;
   dataAtual = obterDataISO(new Date());
   document.getElementById('hoje-dropdown').classList.add('hidden');
-  document.getElementById('btn-hoje').innerHTML =
+  const btnHoje = document.getElementById('btn-hoje');
+  btnHoje.dataset.periodo = periodo;
+  btnHoje.innerHTML =
     `${_labelsPeriodo[periodo]} <i class="ti ti-chevron-down" style="font-size:0.65rem;margin-left:2px;"></i>`;
   carregarAgendamentos();
 }
