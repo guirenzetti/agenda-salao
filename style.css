@@ -3072,9 +3072,7 @@ h1, h2, h3, h4 {
   }
 
   /* Navegação de data */
-  .nav-data { flex-direction: column; gap: var(--space-sm); }
-  .nav-data > div:first-child,
-  .nav-data > div:last-child { width: 100%; justify-content: center; }
+  .nav-data { display: grid; grid-template-columns: 40px 1fr auto; align-items: center; gap: 8px; padding: var(--space-md); }
   .nav-data-titulo { font-size: 1rem; }
 
   /* Painel tabs */
