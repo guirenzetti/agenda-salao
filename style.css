@@ -775,6 +775,10 @@ h1, h2, h3, h4 {
   from { opacity: 0; transform: translateY(-8px) scale(0.97); }
   to   { opacity: 1; transform: translateY(0)  scale(1); }
 }
+@keyframes dropdownOpenMobile {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
 
 .user-dropdown-header {
   padding: 1.4rem 1.3rem 1.1rem;
@@ -2860,9 +2864,11 @@ h1, h2, h3, h4 {
   .header-nav { gap: 2.5rem; }
 }
 @media (max-width: 960px) {
-  .header-nav { gap: 1.5rem; }
-  .header-nav a { font-size: 0.8rem; letter-spacing: 0.04em; }
-  /* Botões de serviço: 2 colunas já em 960px, antes de chegar no 768px */
+  /* Nav: remove position absolute antes do 768px para não engolir logo/botão */
+  .header-inner nav { position: static; transform: none; }
+  .header-nav { gap: 1.2rem; flex-wrap: wrap; justify-content: center; }
+  .header-nav a { font-size: 0.78rem; letter-spacing: 0.03em; }
+  /* Botões de serviço: 2 colunas já em 960px */
   .servico-botoes-grid { grid-template-columns: repeat(2, 1fr); }
   .btn-servico { padding: 11px 12px; }
   .btn-servico-nome { font-size: 0.83rem; }
@@ -2911,8 +2917,10 @@ h1, h2, h3, h4 {
 
   /* ── Formulário de agendamento ── */
   .form-agendamento-card { padding: var(--space-lg); }
-  .servico-botoes-grid { grid-template-columns: repeat(2, 1fr); }
-  .btn-servico { padding: 10px 10px; min-height: 44px; }
+  .servico-botoes-grid { grid-template-columns: repeat(2, 1fr); gap: 7px; }
+  .btn-servico { padding: 9px 8px; min-height: 44px; }
+  .btn-servico-nome { font-size: 0.76rem; }
+  .btn-servico-duracao { font-size: 0.66rem; }
   .btn-servico-nome { font-size: 0.78rem; }
   .btn-servico-duracao { font-size: 0.68rem; }
   .horarios-grid { grid-template-columns: repeat(3, 1fr); }
@@ -2999,8 +3007,11 @@ h1, h2, h3, h4 {
     right: auto;
     left: 50%;
     transform: translateX(-50%);
+    min-width: auto;
     width: 260px;
     max-width: 90vw;
+    /* Substitui a animação que usava transform e cancelava o translateX(-50%) */
+    animation: dropdownOpenMobile 0.2s ease both;
   }
   .user-dropdown-item {
     padding: 0.65rem 1rem;
@@ -3036,10 +3047,10 @@ h1, h2, h3, h4 {
   .card-servico-preco { font-size: 0.7rem; }
 
   /* Serviços botões no agendamento */
-  .servico-botoes-grid { grid-template-columns: 1fr 1fr; gap: 6px; }
-  .btn-servico { padding: 8px 8px; min-height: 44px; }
-  .btn-servico-nome { font-size: 0.72rem; }
-  .btn-servico-duracao { font-size: 0.62rem; }
+  .servico-botoes-grid { grid-template-columns: 1fr 1fr; gap: 5px; }
+  .btn-servico { padding: 7px 6px; min-height: 44px; }
+  .btn-servico-nome { font-size: 0.68rem; }
+  .btn-servico-duracao { font-size: 0.58rem; }
 
   /* Horários: 4 colunas no mobile pequeno */
   .horarios-grid { grid-template-columns: repeat(4, 1fr); gap: 6px; }
