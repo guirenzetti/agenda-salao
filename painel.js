@@ -699,6 +699,34 @@ async function adicionarBloqueio() {
   }
 }
 
+// Remove TODOS os bloqueios de horário
+function confirmarRemoverTodosBloqueios() {
+  document.getElementById('modal-confirmar-remover-todos').classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+}
+
+function fecharConfirmarRemoverTodos() {
+  document.getElementById('modal-confirmar-remover-todos').classList.add('hidden');
+  document.body.style.overflow = '';
+}
+
+async function executarRemoverTodosBloqueios() {
+  fecharConfirmarRemoverTodos();
+  try {
+    const { error } = await db.from('horarios_bloqueados').delete().neq('id', '00000000-0000-0000-0000-000000000000');
+    if (error) throw error;
+    mostrarToast('Todos os bloqueios foram removidos.', 'sucesso');
+    if (_dataBloqSelecionada) {
+      await carregarBloqueiosDia(_dataBloqSelecionada);
+    } else {
+      document.getElementById('lista-bloqueios').innerHTML = '<p class="sem-dados-pequeno">Nenhum bloqueio neste dia.</p>';
+    }
+  } catch (err) {
+    console.error('Erro ao remover todos os bloqueios:', err);
+    mostrarToast('Erro ao remover. Tente novamente.', 'erro');
+  }
+}
+
 // Remove um bloqueio de horário existente
 let _bloqueioParaRemover = null;
 

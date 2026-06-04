@@ -187,7 +187,12 @@
 
         <!-- Lista de bloqueios já existentes para a data selecionada -->
         <div class="bloquear-lista-card">
-          <h3 class="card-titulo">Bloqueios Existentes</h3>
+          <div class="bloquear-lista-header">
+            <h3 class="card-titulo" style="margin-bottom:0; border-bottom:none;">Bloqueios Existentes</h3>
+            <button type="button" class="btn-remover-todos" onclick="confirmarRemoverTodosBloqueios()">
+              <i class="ti ti-trash"></i> Remover todos
+            </button>
+          </div>
           <div id="lista-bloqueios">
             <p class="sem-dados-pequeno">Selecione uma data para ver os bloqueios.</p>
           </div>
@@ -250,6 +255,27 @@
       </div>
       <div class="modal-acoes">
         <button class="btn-primario" onclick="fecharPosCancelar()">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── Modal Confirmar Remoção de Todos os Bloqueios ─── -->
+  <div id="modal-confirmar-remover-todos" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-titulo">Remover todos os bloqueios</h3>
+      </div>
+      <div class="modal-corpo">
+        <p style="color:var(--text);font-size:1rem;font-weight:500;margin-bottom:0.5rem;">
+          Tem certeza que deseja remover <strong>todos</strong> os bloqueios de horário?
+        </p>
+        <p style="color:var(--text-muted);font-size:0.92rem;margin-top:0.5rem;">
+          Esta ação não pode ser desfeita. Todos os horários bloqueados serão liberados para agendamento.
+        </p>
+      </div>
+      <div class="modal-acoes">
+        <button class="btn-secundario" onclick="fecharConfirmarRemoverTodos()">Cancelar</button>
+        <button class="btn-cancelar" onclick="executarRemoverTodosBloqueios()">Sim, remover todos</button>
       </div>
     </div>
   </div>

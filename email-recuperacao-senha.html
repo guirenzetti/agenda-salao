@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Redefinir senha — Ju Rosa</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600&family=Jost:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    /* Reset básico para clientes de email */
+    body, table, td, a { -webkit-text-size-adjust: 100%; -ms-text-size-adjust: 100%; }
+    table, td { mso-table-lspace: 0pt; mso-table-rspace: 0pt; }
+    img { -ms-interpolation-mode: bicubic; border: 0; display: block; max-width: 100%; }
+    * { box-sizing: border-box; }
+  </style>
+</head>
+<body style="margin:0; padding:0; background-color:#F5E8F0; font-family:'Jost','Helvetica Neue',Arial,sans-serif; -webkit-font-smoothing:antialiased;">
+
+  <!-- Wrapper externo -->
+  <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%" style="background-color:#F5E8F0; padding:40px 16px;">
+    <tr>
+      <td align="center">
+
+        <!-- Card principal -->
+        <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%" style="max-width:600px; background:#ffffff; border-radius:20px; overflow:hidden; box-shadow:0 8px 40px rgba(160,80,100,0.14), 0 2px 8px rgba(0,0,0,0.05); border:1px solid #D8BACA;">
+
+          <!-- Cabeçalho decorativo -->
+          <tr>
+            <td style="background:linear-gradient(140deg,#E899AE 0%,#C05275 55%,#9C4063 100%); padding:40px 40px 32px; text-align:center; position:relative;">
+              <!-- Ornamentos decorativos -->
+              <p style="margin:0 0 8px; font-size:11px; letter-spacing:0.28em; text-transform:uppercase; color:rgba(255,255,255,0.55); font-family:'Jost','Helvetica Neue',Arial,sans-serif;">
+                ✦ &nbsp; ✦ &nbsp; ✦
+              </p>
+              <h1 style="margin:0; font-family:'Cormorant Garamond',Georgia,serif; font-size:42px; font-weight:400; color:#ffffff; letter-spacing:0.04em; line-height:1.1; text-shadow:0 2px 16px rgba(0,0,0,0.15);">
+                Ju <span style="font-weight:600;">Rosa</span>
+              </h1>
+              <p style="margin:6px 0 0; font-family:'Jost','Helvetica Neue',Arial,sans-serif; font-size:12px; letter-spacing:0.18em; text-transform:uppercase; color:rgba(255,255,255,0.65);">
+                Salão de Beleza · Hortolândia
+              </p>
+            </td>
+          </tr>
+
+          <!-- Corpo da mensagem -->
+          <tr>
+            <td style="padding:40px 40px 32px; background:#ffffff;">
+
+              <!-- Ícone / título -->
+              <div style="text-align:center; margin-bottom:28px;">
+                <div style="display:inline-block; width:64px; height:64px; border-radius:50%; background:linear-gradient(135deg,#F2CCDC,#C05275); margin-bottom:16px;">
+                  <p style="margin:0; line-height:64px; font-size:28px;">🔑</p>
+                </div>
+                <h2 style="margin:0; font-family:'Cormorant Garamond',Georgia,serif; font-size:30px; font-weight:400; color:#1C191A; letter-spacing:0.01em; line-height:1.2;">
+                  Redefinição de senha
+                </h2>
+              </div>
+
+              <!-- Mensagem acolhedora -->
+              <p style="margin:0 0 16px; font-family:'Jost','Helvetica Neue',Arial,sans-serif; font-size:15px; color:#6A4E59; line-height:1.75; text-align:center;">
+                Olá! Recebemos uma solicitação para redefinir a senha da sua conta no Ju Rosa. Não se preocupe — acontece com a gente!
+              </p>
+
+              <p style="margin:0 0 32px; font-family:'Jost','Helvetica Neue',Arial,sans-serif; font-size:15px; color:#6A4E59; line-height:1.75; text-align:center;">
+                Clique no botão abaixo para criar uma nova senha e voltar a agendar seus horários com a gente. 🌸
+              </p>
+
+              <!-- Botão de ação -->
+              <div style="text-align:center; margin-bottom:32px;">
+                <a href="{{ .ConfirmationURL }}"
+                   style="display:inline-block; background:linear-gradient(135deg,#C05275,#9C4063); color:#ffffff; font-family:'Jost','Helvetica Neue',Arial,sans-serif; font-size:14px; font-weight:500; letter-spacing:0.1em; text-transform:uppercase; text-decoration:none; padding:16px 40px; border-radius:999px; box-shadow:0 6px 20px rgba(192,82,117,0.38); transition:all 0.25s ease;">
+                  Redefinir minha senha
+                </a>
+              </div>
+
+              <!-- Aviso de validade -->
+              <div style="background:#FBF0F4; border:1px solid #F2CCDC; border-radius:12px; padding:16px 20px; margin-bottom:24px; text-align:center;">
+                <p style="margin:0; font-family:'Jost','Helvetica Neue',Arial,sans-serif; font-size:13px; color:#9C4063; line-height:1.6;">
+                  ⚠️ &nbsp;Este link é válido por <strong>1 hora</strong>. Após esse prazo, será necessário solicitar um novo e-mail de recuperação.
+                </p>
+              </div>
+
+              <!-- Aviso de segurança -->
+              <p style="margin:0; font-family:'Jost','Helvetica Neue',Arial,sans-serif; font-size:13px; color:#B08898; line-height:1.65; text-align:center;">
+                Se você não solicitou a redefinição de senha, pode ignorar este e-mail com segurança. Sua conta permanece protegida.
+              </p>
+
+            </td>
+          </tr>
+
+          <!-- Separador -->
+          <tr>
+            <td style="padding:0 40px;">
+              <hr style="border:none; border-top:1px solid #EDD8E6; margin:0;" />
+            </td>
+          </tr>
+
+          <!-- Rodapé -->
+          <tr>
+            <td style="padding:24px 40px 32px; background:#FDFAFC; text-align:center;">
+              <p style="margin:0 0 6px; font-family:'Cormorant Garamond',Georgia,serif; font-size:20px; font-weight:400; color:#C05275; letter-spacing:0.06em;">
+                Ju Rosa
+              </p>
+              <p style="margin:0 0 4px; font-family:'Jost','Helvetica Neue',Arial,sans-serif; font-size:12px; color:#B08898; letter-spacing:0.06em;">
+                Rua Marcelina Ramos Meira, 204 — Sala 2 · Hortolândia, SP
+              </p>
+              <p style="margin:0; font-family:'Jost','Helvetica Neue',Arial,sans-serif; font-size:11px; color:#C7ADBA; letter-spacing:0.04em;">
+                © 2025 Ju Rosa Salão de Beleza. Todos os direitos reservados.
+              </p>
+            </td>
+          </tr>
+
+        </table>
+        <!-- /Card principal -->
+
+        <!-- Nota fora do card -->
+        <p style="margin:20px 0 0; font-family:'Jost','Helvetica Neue',Arial,sans-serif; font-size:12px; color:#B08898; text-align:center; line-height:1.6;">
+          Se o botão não funcionar, copie e cole este link no seu navegador:<br />
+          <span style="color:#9C4063; word-break:break-all;">{{ .ConfirmationURL }}</span>
+        </p>
+
+      </td>
+    </tr>
+  </table>
+
+</body>
+</html>

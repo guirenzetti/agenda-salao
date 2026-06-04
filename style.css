@@ -2812,49 +2812,210 @@ h1, h2, h3, h4 {
   padding: var(--space-md);
 }
 
+/* ─── Header da lista de bloqueios (título + botão remover todos) ─── */
+.bloquear-lista-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  margin-bottom: var(--space-lg);
+  padding-bottom: var(--space-md);
+  border-bottom: 1px solid var(--border);
+}
+
+.btn-remover-todos {
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--error);
+  background: var(--error-bg);
+  border: 1.5px solid var(--error);
+  border-radius: var(--radius-full);
+  padding: 0.35rem 0.85rem;
+  cursor: pointer;
+  transition: var(--transition);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.btn-remover-todos:hover {
+  background: var(--error);
+  color: #fff;
+}
+
 
 /* ==============================================================
    RESPONSIVIDADE
    ============================================================== */
 
 @media (max-width: 768px) {
+  /* ── Layout geral ── */
   .container { padding: 0 var(--space-lg); }
 
-  /* Header público */
+  /* ── Header público ── */
+  .site-header { padding: var(--space-md) var(--space-lg); }
   .header-inner { flex-direction: column; gap: var(--space-sm); text-align: center; }
-  .header-nav { gap: var(--space-lg); }
+  .header-inner nav { position: static; transform: none; }
+  .header-nav { gap: var(--space-md); flex-wrap: wrap; justify-content: center; }
+  .header-auth { justify-content: center; }
 
-  /* Hero */
+  /* ── Logo ── */
+  .logo-nome { font-size: 1.5rem; }
+  .logo-sub { font-size: 0.68rem; }
+
+  /* ── Hero ── */
   .hero { padding: var(--space-2xl) 0; }
+  .hero-acoes { flex-direction: column; align-items: stretch; gap: var(--space-md); padding: 0 var(--space-xl); }
+  .hero-acoes .btn-primario { text-align: center; }
+  .hero-ou { text-align: center; }
 
-  /* Serviços */
+  /* ── Seção Sobre ── */
+  .sobre-grid {
+    grid-template-columns: 1fr;
+    gap: var(--space-2xl);
+  }
+  .sobre-foto {
+    aspect-ratio: 4 / 3;
+    max-width: 400px;
+    margin: 0 auto;
+  }
+
+  /* ── Serviços ── */
   .servicos-grid { grid-template-columns: 1fr 1fr; }
 
-  /* Form agendamento */
+  /* ── Formulário de agendamento ── */
   .form-agendamento-card { padding: var(--space-lg); }
   .servico-botoes-grid { grid-template-columns: repeat(2, 1fr); }
   .horarios-grid { grid-template-columns: repeat(3, 1fr); }
 
-  /* Painel */
-  .tab-btn { padding: var(--space-md) var(--space-lg); font-size: 0.78rem; }
-  .painel-conteudo { padding: var(--space-lg); }
+  /* Inputs com fonte mínima 16px para evitar zoom no iOS */
+  .form-group input[type="text"],
+  .form-group input[type="tel"],
+  .form-group input[type="date"],
+  .form-group input[type="email"],
+  .form-group input[type="password"],
+  .form-group select,
+  .form-group textarea {
+    font-size: 16px;
+  }
 
-  /* Agendamentos */
-  .card-agendamento { flex-wrap: wrap; }
-  .ag-acoes { flex-direction: row; flex-wrap: wrap; align-items: center; width: 100%; }
+  /* Botão confirmar agendamento: largura total e altura mínima */
+  #btn-agendar,
+  .form-agendamento-card .btn-primario[type="submit"] {
+    width: 100%;
+    min-height: 48px;
+  }
 
-  /* Bloqueio */
+  /* ── Painel — abas ── */
+  .painel-tabs { justify-content: flex-start; padding: 0 var(--space-md); }
+  .tab-btn { padding: var(--space-md) var(--space-md); font-size: 0.76rem; }
+  .painel-conteudo { padding: var(--space-lg) var(--space-md); }
+
+  /* ── Painel — navegação de data ── */
+  .nav-data { flex-wrap: wrap; justify-content: center; gap: var(--space-sm); padding: var(--space-md); }
+  .nav-data-titulo { font-size: 1.1rem; text-align: center; }
+
+  /* ── Painel — cards de agendamento ── */
+  .card-agendamento { flex-wrap: wrap; gap: var(--space-sm); }
+  .ag-horario { font-size: 1.2rem; padding: 0.4rem 0.7rem; min-width: 60px; }
+  .ag-info { flex: 1 1 calc(100% - 80px); }
+  .ag-acoes { flex-direction: row; flex-wrap: wrap; align-items: center; width: 100%; justify-content: flex-end; }
+  .card-ag-destaque { padding: var(--space-lg); }
+  .card-ag-destaque .ag-horario { font-size: 1.5rem; min-width: 72px; }
+
+  /* ── Painel — bloqueio de horários ── */
   .bloquear-layout { grid-template-columns: 1fr; }
+  .bloquear-lista-header { flex-wrap: wrap; gap: var(--space-sm); }
+  .btn-remover-todos { width: 100%; justify-content: center; }
+
+  /* ── Dados ── */
+  .dados-hero { flex-direction: column; align-items: flex-start; padding: var(--space-lg); }
+  .dados-hero-stats { width: 100%; justify-content: space-around; }
+  .dados-grid--destaques { grid-template-columns: 1fr; }
+  .dados-mes-grupos { grid-template-columns: 1fr; }
+  .receita-banner { flex-direction: column; align-items: flex-start; }
+
+  /* ── Modal ── */
+  .modal-overlay { padding: var(--space-md); align-items: flex-end; }
+  .modal-card {
+    max-height: 92vh;
+    border-radius: 20px 20px 0 0;
+    border-top-width: 4px;
+  }
+  .modal-acoes { flex-wrap: wrap; justify-content: stretch; }
+  .modal-acoes .btn-secundario,
+  .modal-acoes .btn-primario,
+  .modal-acoes .btn-cancelar { flex: 1; min-height: 44px; text-align: center; }
+
+  /* ── Meus Agendamentos ── */
+  .card-meu-ag { flex-wrap: wrap; padding: var(--space-md); gap: var(--space-md); }
+  .meu-ag-acoes { flex-direction: row; flex-wrap: wrap; width: 100%; justify-content: flex-end; }
+
+  /* ── Login ── */
+  .login-card { padding: var(--space-xl) var(--space-lg); }
+
+  /* ── Footer ── */
+  .site-footer { padding: var(--space-xl) 0; }
 }
 
+/* ── Telas muito pequenas (480px e abaixo) ── */
 @media (max-width: 480px) {
-  .servicos-grid { grid-template-columns: 1fr; }
-  .horarios-grid { grid-template-columns: repeat(3, 1fr); }
-  .nav-data      { flex-wrap: wrap; justify-content: center; }
-}
+  /* Layout */
+  .container { padding: 0 var(--space-md); }
 
-@media (max-width: 768px) {
-  .horarios-grid { grid-template-columns: repeat(3, 1fr); }
+  /* Header */
+  .header-nav { gap: var(--space-sm); }
+  .header-nav a { font-size: 0.78rem; letter-spacing: 0.05em; }
+
+  /* Serviços */
+  .servicos-grid { grid-template-columns: 1fr; }
+
+  /* Serviços botões no agendamento */
+  .servico-botoes-grid { grid-template-columns: 1fr 1fr; }
+
+  /* Horários: 4 colunas no mobile pequeno */
+  .horarios-grid { grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .btn-horario { font-size: 0.78rem; padding: 0.55rem 0.2rem; }
+
+  /* Botão confirmar agendamento */
+  #btn-agendar,
+  .form-agendamento-card .btn-primario[type="submit"] {
+    width: 100%;
+    min-height: 52px;
+    font-size: 0.85rem;
+  }
+
+  /* Navegação de data */
+  .nav-data { flex-direction: column; gap: var(--space-sm); }
+  .nav-data > div:first-child,
+  .nav-data > div:last-child { width: 100%; justify-content: center; }
+  .nav-data-titulo { font-size: 1rem; }
+
+  /* Painel tabs */
+  .painel-tabs { padding: 0 var(--space-sm); gap: 0; }
+  .tab-btn { padding: var(--space-sm) var(--space-sm); font-size: 0.7rem; letter-spacing: 0.04em; }
+
+  /* Cards agendamento */
+  .card-agendamento { padding: var(--space-md); }
+  .ag-nome { font-size: 0.95rem; }
+
+  /* Modal */
+  .modal-titulo { font-size: 1.3rem; }
+  .modal-corpo { padding: var(--space-md); }
+  .modal-header { padding: var(--space-md); }
+  .modal-acoes { padding: var(--space-md); flex-direction: column; }
+  .modal-acoes .btn-secundario,
+  .modal-acoes .btn-primario,
+  .modal-acoes .btn-cancelar { width: 100%; }
+
+  /* Dados hero */
+  .dados-hero-num { font-size: 1.5rem; }
+  .dados-hero-titulo { font-size: 1.2rem; }
+  .receita-banner-valor { font-size: 1.4rem; }
 }
 
 /* ════════════════════════════════════════════════════════════════
