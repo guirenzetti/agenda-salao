@@ -1864,14 +1864,18 @@ h1, h2, h3, h4 {
   display: flex;
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
-  padding: 0 var(--space-xl);
-  gap: var(--space-sm);
-  justify-content: center;
+  padding: 0;
+  gap: 0;
 }
 
 .tab-btn {
   flex: 1;
-  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  white-space: nowrap;
   font-family: var(--font-body);
   font-size: 0.82rem;
   font-weight: 600;
@@ -1881,10 +1885,11 @@ h1, h2, h3, h4 {
   background: none;
   border: none;
   border-bottom: 3px solid transparent;
-  padding: var(--space-md) var(--space-lg);
+  padding: var(--space-md) var(--space-sm);
   cursor: pointer;
   transition: var(--transition);
   margin-bottom: -2px;
+  min-width: 0;
 }
 .tab-btn:hover { color: var(--primary); }
 .tab-btn.ativo {
@@ -2988,8 +2993,7 @@ h1, h2, h3, h4 {
   }
 
   /* ── Painel — abas ── */
-  .painel-tabs { justify-content: flex-start; padding: 0 var(--space-md); }
-  .tab-btn { padding: var(--space-md) var(--space-md); font-size: 0.76rem; }
+  .tab-btn { font-size: 0.76rem; }
   .painel-conteudo { padding: var(--space-lg) var(--space-md); }
 
   /* ── Painel — navegação de data ── */
@@ -3104,8 +3108,7 @@ h1, h2, h3, h4 {
   .nav-data-titulo { font-size: 1rem; }
 
   /* Painel tabs */
-  .painel-tabs { padding: 0 var(--space-sm); gap: 0; }
-  .tab-btn { padding: var(--space-sm) var(--space-sm); font-size: 0.7rem; letter-spacing: 0.04em; }
+  .tab-btn { font-size: 0.7rem; letter-spacing: 0.04em; }
 
   /* Cards agendamento */
   .card-agendamento { padding: var(--space-sm) var(--space-md); gap: 8px; }
@@ -3160,8 +3163,7 @@ h1, h2, h3, h4 {
   .btn-logout { min-height: 44px; font-size: 0.78rem; padding: 0 0.9rem; display: inline-flex; align-items: center; }
 
   /* Abas: legível e altura de toque */
-  .painel-tabs { padding: 0 4px; }
-  .tab-btn { font-size: 0.8rem; padding: 10px 10px; min-height: 48px; letter-spacing: 0.02em; }
+  .tab-btn { font-size: 0.8rem; min-height: 48px; letter-spacing: 0.02em; }
 
   /* Conteúdo: padding lateral fixo */
   .painel-conteudo { padding: var(--space-md) 16px; }
