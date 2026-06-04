@@ -2973,9 +2973,14 @@ h1, h2, h3, h4 {
   .nav-data-titulo { font-size: 1.1rem; text-align: center; }
 
   /* ── Painel — cards de agendamento ── */
-  .card-agendamento { flex-wrap: wrap; gap: var(--space-sm); }
-  .ag-horario { font-size: 1.2rem; padding: 0.4rem 0.7rem; min-width: 60px; }
-  .ag-info { flex: 1 1 calc(100% - 80px); }
+  .card-agendamento { flex-wrap: wrap; gap: var(--space-sm); padding: var(--space-md); }
+  .ag-horario { font-size: 1.2rem; padding: 0.4rem 0.7rem; min-width: 60px; flex-shrink: 0; }
+  .ag-info { flex: 1 1 calc(100% - 80px); min-width: 0; }
+  .ag-acoes { flex: 1 1 100%; flex-direction: row; justify-content: flex-end; align-items: center; gap: var(--space-sm); border-top: 1px solid var(--border); padding-top: var(--space-sm); margin-top: 2px; }
+  .btn-cancelar, .btn-remover, .btn-excluir { min-height: 40px; padding: 0.45rem 1rem; font-size: 0.8rem; }
+  .ag-nome { font-size: 0.97rem; }
+  .ag-servico { font-size: 0.85rem; }
+  .ag-whatsapp a { font-size: 0.82rem; }
   .ag-acoes { flex-direction: row; flex-wrap: wrap; align-items: center; width: 100%; justify-content: flex-end; }
   .card-ag-destaque { padding: var(--space-lg); }
   .card-ag-destaque .ag-horario { font-size: 1.5rem; min-width: 72px; }
@@ -3077,8 +3082,15 @@ h1, h2, h3, h4 {
   .tab-btn { padding: var(--space-sm) var(--space-sm); font-size: 0.7rem; letter-spacing: 0.04em; }
 
   /* Cards agendamento */
-  .card-agendamento { padding: var(--space-md); }
-  .ag-nome { font-size: 0.95rem; }
+  .card-agendamento { padding: var(--space-sm) var(--space-md); gap: 8px; }
+  .ag-horario { font-size: 1.1rem; padding: 0.35rem 0.6rem; min-width: 54px; }
+  .ag-nome { font-size: 0.9rem; }
+  .ag-servico { font-size: 0.8rem; }
+  .ag-acoes { gap: 6px; }
+  .btn-cancelar, .btn-remover, .btn-excluir { padding: 0.4rem 0.85rem; font-size: 0.76rem; }
+  .card-ag-destaque { padding: var(--space-md); }
+  .card-ag-destaque .ag-horario { font-size: 1.3rem; min-width: 64px; }
+  .grupo-dia-header { font-size: 0.95rem; padding: var(--space-sm) var(--space-md); }
 
   /* Modal */
   .modal-card {
