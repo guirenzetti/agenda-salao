@@ -149,6 +149,9 @@
   border-color: var(--border) !important;
 }
 
+/* ─── Fix global: previne scroll horizontal em qualquer viewport ─── */
+html, body { overflow-x: hidden; max-width: 100%; }
+
 /* ─── Reset e Base ─── */
 *, *::before, *::after {
   box-sizing: border-box;
@@ -2948,16 +2951,57 @@ h1, h2, h3, h4 {
   .receita-banner { flex-direction: column; align-items: flex-start; }
 
   /* ── Modal ── */
-  .modal-overlay { padding: var(--space-md); align-items: flex-end; }
+  .modal-overlay {
+    padding: var(--space-md);
+    align-items: center;
+    justify-content: center;
+  }
   .modal-card {
-    max-height: 92vh;
-    border-radius: 20px 20px 0 0;
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    max-width: 90vw;
+    max-height: 80vh;
+    overflow-y: auto;
+    padding: 0;
+    border-radius: 20px;
     border-top-width: 4px;
   }
-  .modal-acoes { flex-wrap: wrap; justify-content: stretch; }
+  .modal-titulo { font-size: 1.35rem; }
+  .modal-corpo { padding: var(--space-md) var(--space-lg); font-size: 0.92rem; }
+  .modal-acoes {
+    padding: var(--space-md) var(--space-lg);
+    flex-wrap: wrap;
+    justify-content: stretch;
+    flex-direction: column;
+    gap: var(--space-sm);
+  }
   .modal-acoes .btn-secundario,
   .modal-acoes .btn-primario,
-  .modal-acoes .btn-cancelar { flex: 1; min-height: 44px; text-align: center; }
+  .modal-acoes .btn-cancelar {
+    flex: 1;
+    width: 100%;
+    min-height: 44px;
+    padding: 0.7rem 1rem;
+    font-size: 0.85rem;
+    text-align: center;
+  }
+
+  /* ── Dropdown do usuário ── */
+  .user-dropdown-menu {
+    position: fixed;
+    top: auto;
+    right: auto;
+    left: 50%;
+    transform: translateX(-50%);
+    max-width: 90vw;
+    width: 280px;
+  }
+  .user-dropdown-item {
+    padding: 0.7rem 1rem;
+    font-size: 0.85rem;
+  }
 
   /* ── Meus Agendamentos ── */
   .card-meu-ag { flex-wrap: wrap; padding: var(--space-md); gap: var(--space-md); }
@@ -3020,13 +3064,26 @@ h1, h2, h3, h4 {
   .ag-nome { font-size: 0.95rem; }
 
   /* Modal */
-  .modal-titulo { font-size: 1.3rem; }
-  .modal-corpo { padding: var(--space-md); }
-  .modal-header { padding: var(--space-md); }
-  .modal-acoes { padding: var(--space-md); flex-direction: column; }
+  .modal-card {
+    max-width: 90vw;
+    max-height: 80vh;
+    overflow-y: auto;
+  }
+  .modal-titulo { font-size: 1.2rem; }
+  .modal-corpo { padding: var(--space-sm) var(--space-md); font-size: 0.88rem; }
+  .modal-header { padding: var(--space-sm) var(--space-md); }
+  .modal-acoes {
+    padding: var(--space-sm) var(--space-md);
+    flex-direction: column;
+    gap: var(--space-sm);
+  }
   .modal-acoes .btn-secundario,
   .modal-acoes .btn-primario,
-  .modal-acoes .btn-cancelar { width: 100%; }
+  .modal-acoes .btn-cancelar {
+    width: 100%;
+    padding: 0.65rem 0.75rem;
+    font-size: 0.82rem;
+  }
 
   /* Dados hero */
   .dados-hero-num { font-size: 1.5rem; }
