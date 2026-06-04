@@ -209,10 +209,10 @@ function toggleSenha(inputId, btn) {
   const icone = btn.querySelector('i');
   if (input.type === 'password') {
     input.type = 'text';
-    icone.className = 'ti ti-eye-off';
+    icone.className = 'ti ti-eye';
   } else {
     input.type = 'password';
-    icone.className = 'ti ti-eye';
+    icone.className = 'ti ti-eye-off';
   }
 }
 
