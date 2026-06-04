@@ -2885,7 +2885,12 @@ h1, h2, h3, h4 {
   }
 
   /* ── Serviços ── */
-  .servicos-grid { grid-template-columns: 1fr 1fr; }
+  .servicos-grid { grid-template-columns: 1fr 1fr; gap: var(--space-sm); }
+  .card-servico { padding: var(--space-md) var(--space-sm); }
+  .card-servico-icone { font-size: 0.95rem; margin-bottom: var(--space-sm); }
+  .card-servico-nome { font-size: 1.1rem; margin-bottom: 4px; }
+  .card-servico-duracao { font-size: 0.7rem; margin-bottom: 4px; }
+  .card-servico-preco { font-size: 0.75rem; }
 
   /* ── Formulário de agendamento ── */
   .form-agendamento-card { padding: var(--space-lg); }
@@ -2972,7 +2977,12 @@ h1, h2, h3, h4 {
   .header-nav a { font-size: 0.78rem; letter-spacing: 0.05em; }
 
   /* Serviços */
-  .servicos-grid { grid-template-columns: 1fr; }
+  .servicos-grid { grid-template-columns: 1fr 1fr; gap: var(--space-xs); }
+  .card-servico { padding: 10px 8px; }
+  .card-servico-icone { font-size: 0.85rem; margin-bottom: 6px; }
+  .card-servico-nome { font-size: 0.95rem; margin-bottom: 2px; }
+  .card-servico-duracao { font-size: 0.65rem; margin-bottom: 2px; }
+  .card-servico-preco { font-size: 0.7rem; }
 
   /* Serviços botões no agendamento */
   .servico-botoes-grid { grid-template-columns: 1fr 1fr; }
