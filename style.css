@@ -2870,8 +2870,8 @@ h1, h2, h3, h4 {
   .site-header { padding: var(--space-md) var(--space-lg); }
   .header-inner { flex-direction: column; gap: var(--space-sm); text-align: center; }
   .header-inner nav { position: static; transform: none; }
-  .header-nav { gap: 1.2rem; flex-wrap: wrap; justify-content: center; }
-  .header-nav a { font-size: 0.78rem; letter-spacing: 0.03em; }
+  .header-nav { gap: 2rem; flex-wrap: wrap; justify-content: center; }
+  .header-nav a { font-size: 0.8rem; letter-spacing: 0.06em; }
   .header-auth { justify-content: center; }
   /* Botões de serviço: 2 colunas já em 960px */
   .servico-botoes-grid { grid-template-columns: repeat(2, 1fr); }
