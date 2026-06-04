@@ -204,6 +204,18 @@ function esconderMensagem() {
   el.style.display = 'none';
 }
 
+function toggleSenha(inputId, btn) {
+  const input = document.getElementById(inputId);
+  const icone = btn.querySelector('i');
+  if (input.type === 'password') {
+    input.type = 'text';
+    icone.className = 'ti ti-eye-off';
+  } else {
+    input.type = 'password';
+    icone.className = 'ti ti-eye';
+  }
+}
+
 // Aplica máscara (19) 99999-9999 no campo de WhatsApp
 function aplicarMascaraWA(input) {
   let v = input.value.replace(/\D/g, '').substring(0, 11);

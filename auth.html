@@ -9,6 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600&family=Jost:wght@300;400;500;600&family=Nunito:ital,wght@1,300;1,400&display=swap" rel="stylesheet" />
 
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css" />
   <link rel="stylesheet" href="style.css" />
   <script src="theme.js"></script>
 </head>
@@ -39,8 +40,13 @@
           </div>
           <div class="form-group">
             <label for="login-senha">Senha</label>
-            <input type="password" id="login-senha" placeholder="Sua senha"
-                   required autocomplete="current-password" maxlength="20" />
+            <div class="input-senha-wrapper">
+              <input type="password" id="login-senha" placeholder="Sua senha"
+                     required autocomplete="current-password" maxlength="20" />
+              <button type="button" class="btn-ver-senha" onclick="toggleSenha('login-senha', this)" tabindex="-1" aria-label="Mostrar senha">
+                <i class="ti ti-eye"></i>
+              </button>
+            </div>
           </div>
           <button type="submit" id="btn-login" class="btn-primario" style="width:100%">
             Entrar
@@ -71,14 +77,24 @@
           </div>
           <div class="form-group">
             <label for="reg-senha">Senha</label>
-            <input type="password" id="reg-senha" placeholder="Crie uma senha"
-                   required minlength="6" maxlength="20" autocomplete="new-password" />
+            <div class="input-senha-wrapper">
+              <input type="password" id="reg-senha" placeholder="Crie uma senha"
+                     required minlength="6" maxlength="20" autocomplete="new-password" />
+              <button type="button" class="btn-ver-senha" onclick="toggleSenha('reg-senha', this)" tabindex="-1" aria-label="Mostrar senha">
+                <i class="ti ti-eye"></i>
+              </button>
+            </div>
             <span class="input-dica">Mínimo de 6 dígitos</span>
           </div>
           <div class="form-group">
             <label for="reg-confirmar">Confirmar senha</label>
-            <input type="password" id="reg-confirmar" placeholder="Repita a senha"
-                   required maxlength="20" autocomplete="new-password" />
+            <div class="input-senha-wrapper">
+              <input type="password" id="reg-confirmar" placeholder="Repita a senha"
+                     required maxlength="20" autocomplete="new-password" />
+              <button type="button" class="btn-ver-senha" onclick="toggleSenha('reg-confirmar', this)" tabindex="-1" aria-label="Mostrar senha">
+                <i class="ti ti-eye"></i>
+              </button>
+            </div>
           </div>
           <button type="submit" id="btn-registro" class="btn-primario" style="width:100%">
             Criar conta

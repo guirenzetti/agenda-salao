@@ -663,6 +663,29 @@ h1, h2, h3, h4 {
   margin-top: 0.35rem;
 }
 
+.input-senha-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.input-senha-wrapper input {
+  flex: 1;
+  padding-right: 2.8rem;
+}
+.btn-ver-senha {
+  position: absolute;
+  right: 0.75rem;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--text-muted);
+  font-size: 1rem;
+  padding: 0;
+  line-height: 1;
+  transition: color 0.2s;
+}
+.btn-ver-senha:hover { color: var(--primary); }
+
 .auth-esqueci-desc {
   font-size: 0.88rem;
   color: var(--text-muted);
