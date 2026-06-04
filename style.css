@@ -2971,7 +2971,6 @@ h1, h2, h3, h4 {
   /* ── Painel — navegação de data ── */
   .nav-data { flex-wrap: wrap; justify-content: center; gap: var(--space-sm); padding: var(--space-md); }
   .nav-data-titulo { font-size: 1.1rem; text-align: center; }
-  .btn-hoje { font-size: 0.7rem; padding: 0.35rem 0.75rem; }
   .hoje-dropdown-item { padding: 0.55rem 0.9rem; font-size: 0.82rem; }
 
   /* ── Painel — cards de agendamento ── */
