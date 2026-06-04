@@ -2334,22 +2334,22 @@ h1, h2, h3, h4 {
 }
 
 /* Horário já bloqueado no grid de bloqueio */
-/* No painel de bloqueio: hover neutro, sem rosa claro */
+/* Painel de bloqueio: branco = não selecionado, rosa escuro = selecionado */
+#horarios-bloquear .btn-horario.disponivel,
 #horarios-bloquear .btn-horario.disponivel:hover {
-  border-color: var(--text-muted);
+  background: var(--surface);
+  border-color: var(--border);
   color: var(--text);
-  background: var(--bg-alt);
-  transform: translateY(-1px);
+  transform: none;
   box-shadow: none;
 }
 
-/* No painel de bloqueio, selecionado = rosa escuro */
 #horarios-bloquear .btn-horario.selecionado {
-  background: linear-gradient(135deg, var(--primary-dark), #7a2e48);
+  background: var(--primary-dark);
   border-color: var(--primary-dark);
   color: #fff;
-  box-shadow: 0 4px 16px rgba(156,64,99,0.42);
-  transform: scale(1.05);
+  transform: none;
+  box-shadow: none;
 }
 
 .btn-horario-bloqueado {
