@@ -669,7 +669,7 @@ async function adicionarBloqueio() {
   const data      = document.getElementById('bloquear-data').value;
   const diaInteiro = document.getElementById('bloquear-dia-inteiro').checked;
   const horario   = document.getElementById('bloquear-horario-valor').value;
-  const motivo    = document.getElementById('bloquear-motivo').value.trim();
+  const motivo    = '';
 
   const horarios = [..._horariosSelecionados];
 
@@ -692,7 +692,6 @@ async function adicionarBloqueio() {
 
     document.getElementById('bloquear-dia-inteiro').checked = false;
     document.getElementById('campo-horario-bloquear').style.display = 'block';
-    document.getElementById('bloquear-motivo').value = '';
 
     await carregarBloqueiosDia(data);
   } catch (err) {
