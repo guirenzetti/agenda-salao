@@ -8,13 +8,31 @@ Site profissional de agendamento online para o Salão Ju Rosa, Hortolândia - SP
 
 ```
 agenda-salao/
-├── index.html    → Página pública (para as clientes agendarem)
-├── painel.html   → Painel administrativo (para a Ju gerenciar)
-├── style.css     → Estilos visuais (ambas as páginas)
-├── app.js        → Lógica da página pública
-├── painel.js     → Lógica do painel
-├── supabase.js   → Configuração da conexão com o banco de dados
-└── README.md     → Este arquivo
+├── index.html              → Página pública (agendamento)
+├── auth.html               → Login e cadastro de clientes
+├── meus-agendamentos.html  → Área da cliente (ver, cancelar, reagendar)
+├── redefinir-senha.html    → Redefinição de senha por e-mail
+├── painel.html             → Painel administrativo da Ju
+│
+├── app.js                  → Lógica da página pública
+├── auth.js                 → Lógica de login e cadastro
+├── meus-agendamentos.js    → Lógica da área da cliente
+├── redefinir-senha.js      → Lógica de redefinição de senha
+├── painel.js               → Lógica do painel
+├── supabase.js             → Configuração da conexão com o banco
+├── theme.js                → Alternância de modo escuro
+├── anim.js                 → Animações de entrada
+├── style.css               → Estilos visuais (todas as páginas)
+│
+├── tests/                  → Testes automatizados (Playwright)
+│   ├── auth.spec.js
+│   ├── agendamento.spec.js
+│   ├── cancelamento.spec.js
+│   ├── admin.spec.js
+│   └── seguranca.spec.js
+├── playwright.config.js    → Configuração dos testes
+├── package.json
+└── README.md
 ```
 
 ---
@@ -32,44 +50,49 @@ agenda-salao/
 
 ### 1.2 Desativar confirmação de e-mail (recomendado)
 
-Para que as clientes consigam entrar imediatamente após se cadastrar, sem precisar clicar num link de e-mail:
+Para que as clientes entrem imediatamente após se cadastrar:
 
 1. No painel do Supabase, vá em **Authentication → Providers → Email**
-2. Desative a opção **"Confirm email"**
+2. Desative **"Confirm email"**
 3. Clique em **Save**
-
-> Se preferir manter a confirmação de e-mail, as clientes precisarão clicar no link enviado antes de conseguir fazer login.
 
 ### 1.3 Criar as tabelas
 
-No painel do Supabase, vá em **SQL Editor** e execute os comandos abaixo:
+No **SQL Editor**, execute:
 
 ```sql
--- Perfis das clientes (vinculado ao sistema de login do Supabase)
+-- Perfis das clientes
 CREATE TABLE clientes (
-  id        UUID REFERENCES auth.users(id) ON DELETE CASCADE PRIMARY KEY,
-  nome      TEXT NOT NULL,
-  whatsapp  TEXT NOT NULL,
+  id         UUID REFERENCES auth.users(id) ON DELETE CASCADE PRIMARY KEY,
+  nome       TEXT NOT NULL,
+  whatsapp   TEXT NOT NULL,
   created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
--- Tabela de agendamentos (criados pelas clientes)
+-- Agendamentos
 CREATE TABLE agendamentos (
-  id           UUID DEFAULT gen_random_uuid() PRIMARY KEY,
-  cliente_id   UUID REFERENCES clientes(id),
-  nome_cliente TEXT NOT NULL,
-  whatsapp     TEXT NOT NULL,
-  servico_nome TEXT NOT NULL,
-  data         DATE NOT NULL,
-  horario      TIME NOT NULL,
-  status       TEXT DEFAULT 'pendente'
-                 CHECK (status IN ('pendente', 'confirmado', 'cancelado')),
-  observacoes  TEXT,
-  created_at   TIMESTAMPTZ DEFAULT NOW(),
-  UNIQUE (data, horario)  -- impede dois agendamentos no mesmo horário
+  id              UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+  cliente_id      UUID REFERENCES clientes(id),
+  nome_cliente    TEXT NOT NULL,
+  whatsapp        TEXT NOT NULL,
+  servico_nome    TEXT NOT NULL,
+  data            DATE NOT NULL,
+  horario         TIME NOT NULL,
+  status          TEXT DEFAULT 'confirmado'
+                    CHECK (status IN ('confirmado', 'cancelado')),
+  observacoes     TEXT,
+  data_original   DATE,    -- preenchido apenas quando o agendamento é reagendado
+  horario_original TIME,   -- preenchido apenas quando o agendamento é reagendado
+  created_at      TIMESTAMPTZ DEFAULT NOW()
 );
 
--- Tabela de horários bloqueados (folgas, almoço, feriados, etc.)
+-- Índice único parcial — impede duplo agendamento no mesmo horário,
+-- mas permite criar novo agendamento em horário de agendamento cancelado
+CREATE UNIQUE INDEX agendamentos_horario_unico
+  ON agendamentos (data, horario)
+  WHERE status != 'cancelado';
+
+-- Horários bloqueados (folgas, almoço, feriados)
 CREATE TABLE horarios_bloqueados (
   id          UUID DEFAULT gen_random_uuid() PRIMARY KEY,
   data        DATE NOT NULL,
@@ -80,194 +103,227 @@ CREATE TABLE horarios_bloqueados (
 );
 ```
 
-### 1.4 Configurar as permissões (RLS)
+### 1.4 Configurar permissões (RLS)
 
 Execute também no SQL Editor:
 
 ```sql
--- Ativa a segurança por linha em todas as tabelas
+-- Ativa segurança por linha
 ALTER TABLE clientes            ENABLE ROW LEVEL SECURITY;
 ALTER TABLE agendamentos        ENABLE ROW LEVEL SECURITY;
 ALTER TABLE horarios_bloqueados ENABLE ROW LEVEL SECURITY;
 
--- ── Clientes ──
--- Cada cliente vê e edita apenas o próprio perfil
+-- Clientes: cada uma vê e edita apenas o próprio perfil
 CREATE POLICY "cliente_ver_perfil" ON clientes
   FOR SELECT USING (auth.uid() = id);
 CREATE POLICY "cliente_criar_perfil" ON clientes
   FOR INSERT WITH CHECK (auth.uid() = id);
+CREATE POLICY "cliente_atualizar_perfil" ON clientes
+  FOR UPDATE USING (auth.uid() = id);
 
--- ── Agendamentos ──
--- Qualquer um pode ver agendamentos (necessário para checar disponibilidade)
+-- Agendamentos: leitura pública (checar disponibilidade)
 CREATE POLICY "publico_ver_agendamentos" ON agendamentos
   FOR SELECT USING (true);
 
--- Apenas clientes logadas podem criar agendamento (com o próprio ID)
+-- Inserção: apenas a própria cliente autenticada
 CREATE POLICY "cliente_criar_agendamento" ON agendamentos
   FOR INSERT WITH CHECK (auth.uid() = cliente_id);
 
--- Painel (anon) pode atualizar qualquer agendamento;
--- cliente logada só pode atualizar o próprio
-CREATE POLICY "atualizar_agendamento" ON agendamentos
-  FOR UPDATE USING (
-    auth.uid() IS NULL        -- painel (senha frontend, sem Supabase Auth)
-    OR auth.uid() = cliente_id -- cliente cancelando o próprio agendamento
-  );
+-- Atualização: cliente altera apenas o próprio agendamento
+CREATE POLICY "cliente_atualizar_agendamento" ON agendamentos
+  FOR UPDATE USING (auth.uid() = cliente_id);
 
--- ── Horários bloqueados ──
--- Qualquer um pode ver (para checar disponibilidade)
+-- Horários bloqueados: leitura pública, escrita livre (gerenciada pelo painel)
 CREATE POLICY "publico_ver_bloqueios" ON horarios_bloqueados
   FOR SELECT USING (true);
-
--- Painel pode gerenciar bloqueios (anon, sem Supabase Auth)
 CREATE POLICY "admin_gerenciar_bloqueios" ON horarios_bloqueados
   FOR ALL USING (true) WITH CHECK (true);
 ```
 
-### 1.5 Copiar as credenciais
+### 1.5 Criar a conta admin no Supabase
 
-1. No painel do Supabase, vá em **Settings → API**
-2. Copie a **Project URL** (ex: `https://abcxyz.supabase.co`)
-3. Copie a chave **anon public**
-4. Abra o arquivo `supabase.js` e substitua:
+O painel usa autenticação via **Supabase Auth** (não tem senha local no código).
+
+1. No Supabase, vá em **Authentication → Users → Add user**
+2. Cadastre o e-mail e senha da Ju (ex: `ju@jurosa.com.br`)
+3. Abra o arquivo `painel.js` e atualize a constante com o e-mail cadastrado:
+   ```js
+   const ADMIN_EMAIL = 'ju@jurosa.com.br'; // troque pelo e-mail da Ju
+   ```
+4. Execute o SQL abaixo para criar o perfil admin na tabela `clientes`:
+   ```sql
+   INSERT INTO clientes (id, nome, whatsapp)
+   SELECT id, 'Ju Rosa', '5519999999999'
+   FROM auth.users
+   WHERE email = 'ju@jurosa.com.br'
+   ON CONFLICT (id) DO NOTHING;
+   ```
+
+### 1.6 Copiar as credenciais
+
+1. No Supabase, vá em **Settings → API**
+2. Copie a **Project URL** e a chave **anon public**
+3. Abra `supabase.js` e substitua:
 
 ```js
-const SUPABASE_URL = 'https://SEU_PROJETO.supabase.co';     // ← cole aqui
-const SUPABASE_ANON_KEY = 'SUA_CHAVE_PUBLICA_ANON_AQUI';   // ← cole aqui
+const SUPABASE_URL      = 'https://SEU_PROJETO.supabase.co';
+const SUPABASE_ANON_KEY = 'SUA_CHAVE_PUBLICA_ANON_AQUI';
 ```
+
+### 1.7 Configurar URL de redefinição de senha
+
+Quando o site estiver publicado com domínio:
+
+1. No Supabase, vá em **Authentication → URL Configuration**
+2. Em **Redirect URLs**, adicione:
+   ```
+   https://SEU_DOMINIO/redefinir-senha.html
+   ```
+3. Clique em **Save**
 
 ---
 
 ## 2. Publicar no Netlify
 
-### Opção A: arrastar e soltar (mais fácil)
+### Opção A: arrastar e soltar
 
-1. Acesse [https://app.netlify.com](https://app.netlify.com) e faça login
-2. Na página inicial, procure a seção **"Deploy manually"**
-3. Arraste a pasta `agenda-salao` inteira para a área indicada
-4. Aguarde o deploy terminar — você receberá um link como `https://xyz.netlify.app`
+1. Acesse [https://app.netlify.com](https://app.netlify.com)
+2. Na página inicial, arraste a pasta `agenda-salao` para a área de deploy
+3. Aguarde — você receberá um link como `https://xyz.netlify.app`
 
-### Opção B: via GitHub (recomendado para atualizações futuras)
+### Opção B: via GitHub (recomendado)
 
-1. Crie um repositório no GitHub e envie os arquivos
-2. No Netlify, clique em **Add new site → Import an existing project**
-3. Conecte ao GitHub e selecione o repositório
-4. Deixe as configurações padrão e clique em **Deploy site**
-5. A cada atualização enviada ao GitHub, o site atualiza automaticamente
+1. Envie o repositório para o GitHub
+2. No Netlify: **Add new site → Import an existing project**
+3. Conecte ao GitHub, selecione o repositório e clique em **Deploy site**
+4. A cada `git push`, o site atualiza automaticamente
 
-### Domínio personalizado (opcional)
+### Domínio personalizado
 
-No Netlify, vá em **Domain settings** e configure um domínio próprio como `jurosa.com.br`.
+No Netlify, vá em **Domain settings** para configurar um domínio próprio como `jurosa.com.br`.
 
 ---
 
-## 3. Alterar a senha do painel
+## 3. Configurar notificações no WhatsApp
 
-A senha do painel está no arquivo `painel.js`, na linha:
+Quando uma cliente agenda, o site envia automaticamente uma mensagem para a Ju via **CallMeBot** (gratuito).
 
-```js
-const SENHA_PAINEL = 'jurosa2024';
-```
+### 3.1 Ativar o CallMeBot
 
-Troque `jurosa2024` pela senha que preferir e republique o site.
-
----
-
-## 4. Configurar notificações no WhatsApp
-
-Quando uma cliente faz um agendamento, o site pode enviar automaticamente uma mensagem de WhatsApp para a Ju avisando.
-
-Isso funciona através do **CallMeBot**, um serviço gratuito.
-
-### 4.1 Ativar o CallMeBot
-
-1. No WhatsApp da Ju, envie a mensagem abaixo para o número **+34 644 66 77 30**:
+1. No WhatsApp da Ju, envie para **+34 644 66 77 30**:
    ```
    I allow callmebot to send me messages
    ```
-2. Aguarde a resposta — ela virá com uma **API Key** (ex: `1234567`)
+2. Aguarde a resposta com a **API Key** (ex: `1234567`)
 
-### 4.2 Configurar no site
+### 3.2 Configurar no site
 
-Abra o arquivo `supabase.js` e preencha:
+Abra `supabase.js` e preencha:
 
 ```js
-const WA_NUMERO_JU        = '5519999999999'; // número da Ju com código do país (sem o +)
-const WA_CALLMEBOT_APIKEY = '1234567';       // API Key recebida no passo anterior
+const WA_NUMERO_JU        = '5519999999999'; // número da Ju (sem o +)
+const WA_CALLMEBOT_APIKEY = '1234567';       // API Key recebida
 ```
 
-Pronto! A Ju receberá uma mensagem assim a cada agendamento:
-
-```
-🌸 Novo agendamento!
-
-👤 Maria Silva
-📱 (19) 99999-9999
-✂️ Coloração (2h)
-📅 Terça-feira, 03/06/2025
-🕐 14:00
-```
-
-> Para desativar as notificações, basta deixar os campos com `''` (string vazia).
+> Para desativar, deixe os campos com `''`.
 
 ---
 
-## 5. Adicionar ou remover serviços
+## 4. Adicionar ou remover serviços
 
-Os serviços estão definidos no arquivo `app.js`, no array `SERVICOS`. Cada item tem nome e duração em minutos:
+Os serviços estão em `app.js`, no array `SERVICOS`:
 
 ```js
 const SERVICOS = [
-  { nome: 'Corte',       duracao: 60  },
-  { nome: 'Hidratação',  duracao: 90  },
-  { nome: 'Coloração',   duracao: 120 },
+  { nome: 'Corte', duracao: 60, horarioLimite: null, preco: 'R$85', descricao: '...' },
   // ...
 ];
 ```
 
-Para **adicionar**: inclua uma nova linha com `{ nome: '...', duracao: N }`.  
-Para **remover**: apague a linha correspondente.  
-Após qualquer alteração, republique o site no Netlify.
+| Campo | Descrição |
+|---|---|
+| `nome` | Nome exibido para a cliente |
+| `duracao` | Duração em minutos (bloqueio automático de slots) |
+| `horarioLimite` | Horário máximo de início (ex: `'14:00'` para mechas). `null` = sem limite |
+| `preco` | Exibido no modal de descrição |
+| `descricao` | Texto do modal de descrição do serviço |
 
 ---
 
-## 6. Configurações do site
+## 5. Referência rápida
 
-| O que mudar | Onde mudar |
+| O que mudar | Onde |
 |---|---|
-| Senha do painel | `painel.js` — constante `SENHA_PAINEL` |
+| E-mail do admin | `painel.js` — constante `ADMIN_EMAIL` |
 | URL e chave do banco | `supabase.js` |
-| Número e API key do WhatsApp | `supabase.js` |
+| WhatsApp (número e API key) | `supabase.js` |
 | Lista de serviços | `app.js` — array `SERVICOS` |
-| Instagram do rodapé | `index.html` — elemento `.footer-instagram` |
 | Horários de atendimento | `app.js` — array `HORARIOS` |
 | Dias de atendimento | `app.js` — array `DIAS_FUNCIONAMENTO` |
 | Cores e tipografia | `style.css` — bloco `:root { }` |
+| Instagram do rodapé | `index.html` — elemento `.footer-instagram` |
 
 ---
 
-## 7. Páginas do site
+## 6. Páginas do site
 
 | Página | URL | Para quem |
 |---|---|---|
 | Site principal | `/index.html` | Clientes — agendar |
 | Login / Cadastro | `/auth.html` | Clientes — criar conta ou entrar |
-| Meus agendamentos | `/meus-agendamentos.html` | Clientes — ver e cancelar agendamentos |
+| Meus agendamentos | `/meus-agendamentos.html` | Clientes — ver, cancelar, reagendar |
+| Redefinir senha | `/redefinir-senha.html` | Clientes — nova senha via link de e-mail |
 | Painel | `/painel.html` | Ju — gerenciar agendamentos e bloqueios |
 
-**Senha padrão do painel:** `jurosa2024`
-
-No painel a Ju pode:
-- Ver agendamentos do dia (navegar por datas com as setas)
-- Cancelar agendamentos com um clique
-- Bloquear horários específicos ou o dia inteiro (folga, feriados, etc.)
+O painel usa login com **e-mail e senha** (configurados no Supabase Auth). Não há senha hardcoded no código.
 
 ---
 
-## 8. Como funciona
+## 7. O que a Ju pode fazer no painel
 
-1. A cliente seleciona o serviço e a data — o site mostra apenas horários com espaço suficiente para aquele serviço
-2. Ao confirmar, o agendamento é **instantaneamente confirmado** (status `confirmado`)
-3. A Ju recebe uma notificação no WhatsApp (se configurado)
-4. Os slots ocupados pelo serviço + 30min de intervalo ficam automaticamente bloqueados
-5. A Ju pode cancelar qualquer agendamento ou bloquear horários pelo painel
+- **Aba Agendamentos:** navegar por dia, semana, mês ou ano; ver detalhes de cada agendamento; cancelar agendamentos; excluir agendamentos cancelados
+- **Aba Bloquear Horários:** bloquear horários específicos ou o dia inteiro (folga, feriados); ver e remover bloqueios existentes
+- **Aba Dados:** estatísticas do mês (agendamentos realizados, a vir, receita estimada); próximo agendamento em destaque
+
+---
+
+## 8. Como funciona o agendamento
+
+1. A cliente seleciona o serviço — o site calcula automaticamente os slots necessários conforme a duração
+2. Ela escolhe a data e o horário disponível
+3. Ao confirmar, o agendamento fica com status `confirmado` imediatamente
+4. A Ju recebe notificação no WhatsApp (se configurado)
+5. Os slots do serviço + 30 min de intervalo ficam automaticamente bloqueados para novas reservas
+6. A cliente pode **reagendar** pela área "Meus Agendamentos" — a data original fica registrada no histórico
+
+---
+
+## 9. Testes automatizados
+
+O projeto inclui uma suite de testes com **Playwright** cobrindo 32 cenários: autenticação, fluxo de agendamento, cancelamento, segurança do painel e XSS.
+
+### Pré-requisitos
+
+1. Criar usuário de teste no Supabase Auth: `testecliente@exemplo.com` / `senha123`
+2. Executar o SQL para adicionar à tabela `clientes`:
+   ```sql
+   INSERT INTO clientes (id, nome, whatsapp)
+   SELECT id, 'Cliente Teste', '(19) 99999-9999'
+   FROM auth.users
+   WHERE email = 'testecliente@exemplo.com'
+   ON CONFLICT (id) DO NOTHING;
+   ```
+
+### Rodar os testes
+
+```bash
+npm install
+npx playwright install chromium
+# Abrir o projeto com Live Server (porta 5500)
+npm test
+```
+
+```bash
+# Ver relatório visual
+npm run test:report
+```

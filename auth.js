@@ -2,15 +2,24 @@
 // auth.js — Autenticação de clientes (login e cadastro)
 // ============================================================
 
-// Se já estiver logada, vai direto para o site
+// Se já estiver logada, vai direto para o site; senão, abre a aba correta
 document.addEventListener('DOMContentLoaded', async () => {
   const { data: { session } } = await db.auth.getSession();
   if (session) {
     window.location.href = sessionStorage.getItem('auth_redirect') || 'index.html';
+    return;
   }
+  const temConta = localStorage.getItem('jurosa_tem_conta');
+  trocarAba(temConta ? 'login' : 'registro');
 });
 
 // ─── Navegação entre abas ─────────────────────────────────────
+
+function trocarAbaManual(aba) {
+  if (aba === 'login') localStorage.setItem('jurosa_tem_conta', '1');
+  else localStorage.removeItem('jurosa_tem_conta');
+  trocarAba(aba);
+}
 
 function trocarAba(aba) {
   document.querySelectorAll('.auth-tab').forEach(btn =>
@@ -37,6 +46,7 @@ async function handleLogin(e) {
     const { error } = await db.auth.signInWithPassword({ email, password: senha });
     if (error) throw error;
 
+    localStorage.setItem('jurosa_tem_conta', '1');
     const redirect = sessionStorage.getItem('auth_redirect') || 'index.html';
     sessionStorage.removeItem('auth_redirect');
     window.location.href = redirect;
@@ -85,6 +95,7 @@ async function handleRegistro(e) {
 
     if (data.session) {
       // Confirmação de e-mail desabilitada — já está logada
+      localStorage.setItem('jurosa_tem_conta', '1');
       const redirect = sessionStorage.getItem('auth_redirect') || 'index.html';
       sessionStorage.removeItem('auth_redirect');
       window.location.href = redirect;
@@ -102,6 +113,50 @@ async function handleRegistro(e) {
     btn.disabled = false;
     btn.textContent = 'Criar conta';
   }
+}
+
+// ─── Esqueci a senha ─────────────────────────────────────────
+
+function abrirEsqueciSenha() {
+  document.getElementById('campos-login').classList.add('hidden');
+  document.getElementById('campos-esqueci').classList.remove('hidden');
+  esconderMensagem();
+}
+
+function voltarParaLogin() {
+  document.getElementById('campos-esqueci').classList.add('hidden');
+  document.getElementById('campos-login').classList.remove('hidden');
+  const msg = document.getElementById('auth-mensagem-esqueci');
+  msg.style.display = 'none';
+}
+
+async function enviarRedefinicao(e) {
+  e.preventDefault();
+  const btn   = document.getElementById('btn-esqueci');
+  const email = document.getElementById('esqueci-email').value.trim();
+  const msgEl = document.getElementById('auth-mensagem-esqueci');
+
+  btn.disabled = true;
+  btn.textContent = 'Enviando...';
+  msgEl.style.display = 'none';
+
+  const redirectTo = new URL('redefinir-senha.html', window.location.href).href;
+
+  try {
+    const { error } = await db.auth.resetPasswordForEmail(email, { redirectTo });
+    if (error) throw error;
+
+    msgEl.textContent = 'Link enviado! Verifique seu e-mail.';
+    msgEl.className = 'erro-login auth-sucesso';
+    msgEl.style.display = 'block';
+  } catch (err) {
+    msgEl.textContent = 'Erro ao enviar. Verifique o e-mail e tente novamente.';
+    msgEl.className = 'erro-login';
+    msgEl.style.display = 'block';
+  }
+
+  btn.disabled = false;
+  btn.textContent = 'Enviar link';
 }
 
 // ─── Utilitários ─────────────────────────────────────────────
@@ -132,7 +187,7 @@ function traduzirErro(msg) {
   if (msg.includes('Invalid login credentials')) return 'E-mail ou senha incorretos.';
   if (msg.includes('Email not confirmed'))        return 'Confirme seu e-mail antes de entrar.';
   if (msg.includes('User already registered'))    return 'Este e-mail já possui conta. Tente fazer login.';
-  if (msg.includes('Password should be'))         return 'A senha deve ter pelo menos 6 caracteres.';
+  if (msg.includes('Password should be'))         return 'A senha deve ter pelo menos 6 dígitos.';
   if (msg.includes('Unable to validate'))         return 'Endereço de e-mail inválido.';
   return 'Ocorreu um erro. Tente novamente.';
 }

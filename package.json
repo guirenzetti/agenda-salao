@@ -1,0 +1,12 @@
+{
+  "name": "agenda-salao",
+  "version": "1.0.0",
+  "description": "Sistema de agendamento — Ju Rosa Salão de Beleza",
+  "scripts": {
+    "test": "playwright test",
+    "test:report": "playwright test --reporter=html && npx playwright show-report"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.44.0"
+  }
+}

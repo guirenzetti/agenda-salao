@@ -67,7 +67,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       `Olá, ${perfil.nome.split(' ')[0]}! `;
   }
 
-  window._perfilAtual = perfil;
+  window._perfilAtual = { ...(perfil || {}), email: session.user.email };
   atualizarHeader(perfil);
   atualizarIconeDropdown();
   await carregarAgendamentos();
@@ -117,7 +117,7 @@ function renderizarLista(elId, agendamentos, podeCancelar) {
         <div class="sem-agendamentos-icone">🌸</div>
         <h3>Nenhum agendamento</h3>
         <p>Você não tem horários reservados no momento.</p>
-        <a href="index.html" class="btn-primario">Agendar agora</a>
+        <a href="index.html#agendar" class="btn-primario">Agendar agora</a>
       </div>`;
     return;
   }
@@ -416,6 +416,10 @@ function reagSlotsOcupados(inicio, servicoNome) {
 
 function reagIsValido(inicio, duracao, ocupados, limite) {
   const inicioMin = reagHoraParaMin(inicio);
+
+  // Serviço deve terminar até 20:00
+  if (inicioMin + duracao > 20 * 60) return false;
+
   if (limite && inicioMin > reagHoraParaMin(limite)) return false;
   for (let m = 0; m < duracao; m += 30)
     if (ocupados.has(reagMinParaHora(inicioMin + m))) return false;
@@ -436,6 +440,12 @@ async function carregarHorariosReag(dataStr) {
 
   const duracao = reagGetDuracao(_reagServico);
   const limite  = reagGetLimite(_reagServico);
+
+  const maxInicioMin = 20 * 60 - duracao;
+  if (HORARIOS_REAG.every(h => reagHoraParaMin(h) > maxInicioMin)) {
+    container.innerHTML = `<div class="aviso-dia-fechado"><span>⚠</span>A combinação de serviços é longa demais para o horário de atendimento.</div>`;
+    return;
+  }
 
   const { data: agendamentos } = await db
     .from('agendamentos')
@@ -474,11 +484,9 @@ async function carregarHorariosReag(dataStr) {
   container.innerHTML = `
     <p class="modal-secao-label" style="margin-top:1rem">Novo horário:</p>
     <div class="horarios-grid">
-      ${HORARIOS_REAG.map(h => {
-        const valido = reagIsValido(h, duracao, ocupados, limite);
-        return `<button type="button" class="btn-horario ${valido ? 'disponivel' : 'indisponivel'}"
-          ${valido ? '' : 'disabled'} onclick="selecionarHorarioReag(this,'${h}')">${h}</button>`;
-      }).join('')}
+      ${HORARIOS_REAG.filter(h => reagIsValido(h, duracao, ocupados, limite))
+        .map(h => `<button type="button" class="btn-horario disponivel"
+          onclick="selecionarHorarioReag(this,'${h}')">${h}</button>`).join('')}
     </div>`;
 }
 
@@ -497,9 +505,22 @@ async function confirmarReagendamento() {
   btn.textContent = 'Salvando...';
 
   try {
+    // Busca data/horario atuais para salvar como original (apenas no 1º reagendamento)
+    const { data: agAtual } = await db
+      .from('agendamentos')
+      .select('data, horario, data_original')
+      .eq('id', _reagId)
+      .single();
+
+    const updates = { data: _reagDataSel, horario: _reagHorSel + ':00' };
+    if (agAtual && !agAtual.data_original) {
+      updates.data_original    = agAtual.data;
+      updates.horario_original = agAtual.horario;
+    }
+
     const { error } = await db
       .from('agendamentos')
-      .update({ data: _reagDataSel, horario: _reagHorSel + ':00' })
+      .update(updates)
       .eq('id', _reagId)
       .eq('cliente_id', _clienteId);
 
@@ -592,12 +613,15 @@ function atualizarHeader(perfil) {
           <button class="user-dropdown-fechar" onclick="event.stopPropagation();toggleDropdown(event)" title="Fechar">✕</button>
         </div>
         <button class="user-dropdown-item" onclick="abrirModalPerfil()">
+          <span class="user-dropdown-item-icon">✎</span>
           Editar informações
         </button>
         <a href="index.html#agendar" class="user-dropdown-item">
+          <span class="user-dropdown-item-icon">✦</span>
           Agendar horário
         </a>
         <div class="user-dropdown-item user-dropdown-tema">
+          <span class="user-dropdown-item-icon">☽</span>
           <span>Modo escuro</span>
           <button class="toggle-tema" id="toggle-tema" onclick="event.stopPropagation();alternarTema();atualizarIconeDropdown()" aria-label="Alternar modo escuro">
             <span class="toggle-tema-bolinha"></span>
@@ -605,6 +629,7 @@ function atualizarHeader(perfil) {
         </div>
         <div class="user-dropdown-divider"></div>
         <button class="user-dropdown-item sair" onclick="sairConta()">
+          <span class="user-dropdown-item-icon">⇤</span>
           Sair
         </button>
       </div>
@@ -628,9 +653,14 @@ function atualizarIconeDropdown() {
 
 function abrirModalPerfil() {
   const perfil = window._perfilAtual || {};
-  document.getElementById('perfil-nome').value     = perfil.nome     || '';
-  document.getElementById('perfil-whatsapp').value = perfil.whatsapp || '';
-  document.getElementById('perfil-erro').style.display = 'none';
+  document.getElementById('perfil-nome').value            = perfil.nome     || '';
+  document.getElementById('perfil-whatsapp').value        = perfil.whatsapp || '';
+  document.getElementById('perfil-email').value           = perfil.email    || '';
+  document.getElementById('perfil-nova-senha').value      = '';
+  document.getElementById('perfil-confirmar-senha').value = '';
+  const erroEl = document.getElementById('perfil-erro');
+  erroEl.style.display = 'none';
+  erroEl.className = 'alerta-erro';
   document.getElementById('modal-perfil').classList.remove('hidden');
   document.body.style.overflow = 'hidden';
 }
@@ -641,18 +671,24 @@ function fecharModalPerfil() {
 }
 
 async function salvarPerfil() {
-  const nome     = document.getElementById('perfil-nome').value.trim().toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
-  const whatsapp = document.getElementById('perfil-whatsapp').value.trim();
-  const erroEl   = document.getElementById('perfil-erro');
-  const btn      = document.getElementById('btn-salvar-perfil');
+  const nome           = document.getElementById('perfil-nome').value.trim().toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
+  const whatsapp       = document.getElementById('perfil-whatsapp').value.trim();
+  const email          = document.getElementById('perfil-email').value.trim();
+  const novaSenha      = document.getElementById('perfil-nova-senha').value;
+  const confirmarSenha = document.getElementById('perfil-confirmar-senha').value;
+  const erroEl         = document.getElementById('perfil-erro');
+  const btn            = document.getElementById('btn-salvar-perfil');
+
+  erroEl.className = 'alerta-erro';
 
   if (!nome) { erroEl.textContent = 'Por favor, informe seu nome.'; erroEl.style.display = 'block'; return; }
+  if (novaSenha && novaSenha !== confirmarSenha) { erroEl.textContent = 'As senhas não coincidem.'; erroEl.style.display = 'block'; return; }
+  if (novaSenha && novaSenha.length < 6) { erroEl.textContent = 'A nova senha deve ter pelo menos 6 dígitos.'; erroEl.style.display = 'block'; return; }
 
   btn.disabled = true;
   btn.textContent = 'Salvando...';
 
   const { error } = await db.from('clientes').update({ nome, whatsapp }).eq('id', _clienteId);
-
   if (error) {
     erroEl.textContent = 'Erro ao salvar. Tente novamente.';
     erroEl.style.display = 'block';
@@ -662,13 +698,41 @@ async function salvarPerfil() {
   }
 
   if (window._perfilAtual) { window._perfilAtual.nome = nome; window._perfilAtual.whatsapp = whatsapp; }
+
+  const authUpdates = {};
+  const emailAtual = window._perfilAtual?.email || '';
+  if (email && email !== emailAtual) authUpdates.email    = email;
+  if (novaSenha)                     authUpdates.password = novaSenha;
+
+  if (Object.keys(authUpdates).length > 0) {
+    const { error: errAuth } = await db.auth.updateUser(authUpdates);
+    if (errAuth) {
+      erroEl.textContent = 'Dados pessoais salvos, mas erro ao atualizar e-mail/senha.';
+      erroEl.style.display = 'block';
+      btn.disabled = false;
+      btn.textContent = 'Salvar';
+      return;
+    }
+    if (authUpdates.email && window._perfilAtual) window._perfilAtual.email = email;
+  }
+
   fecharModalPerfil();
   btn.disabled = false;
   btn.textContent = 'Salvar';
   mostrarToast('Perfil atualizado!', 'sucesso');
 }
 
-async function sairConta() {
+function sairConta() {
+  document.getElementById('modal-sair').classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+}
+
+function fecharModalSair() {
+  document.getElementById('modal-sair').classList.add('hidden');
+  document.body.style.overflow = '';
+}
+
+async function confirmarSaida() {
   await db.auth.signOut();
   window.location.href = 'index.html';
 }

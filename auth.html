@@ -20,8 +20,8 @@
       <div class="login-logo">Ju <span>Rosa</span></div>
       <p class="login-sub">Área da Cliente</p>
 
-      <!-- Abas: Entrar / Criar conta -->
-      <div class="auth-tabs">
+      <!-- Abas: Entrar / Criar conta — visibilidade controlada por JS/localStorage -->
+      <div class="auth-tabs hidden" id="auth-tabs">
         <button class="auth-tab ativo" data-aba="login"    onclick="trocarAba('login')">Entrar</button>
         <button class="auth-tab"        data-aba="registro" onclick="trocarAba('registro')">Criar conta</button>
       </div>
@@ -35,16 +35,18 @@
           <div class="form-group">
             <label for="login-email">E-mail</label>
             <input type="email" id="login-email" placeholder="seu@email.com"
-                   required autocomplete="email" />
+                   required autocomplete="email" maxlength="45" />
           </div>
           <div class="form-group">
             <label for="login-senha">Senha</label>
             <input type="password" id="login-senha" placeholder="Sua senha"
-                   required autocomplete="current-password" />
+                   required autocomplete="current-password" maxlength="20" />
           </div>
           <button type="submit" id="btn-login" class="btn-primario" style="width:100%">
             Entrar
           </button>
+          <p class="auth-trocar"><button type="button" class="auth-trocar-link" onclick="abrirEsqueciSenha()">Esqueci minha senha</button></p>
+          <p class="auth-trocar">Não tem conta? <button type="button" class="auth-trocar-link" onclick="trocarAbaManual('registro')">Criar conta →</button></p>
         </form>
       </div>
 
@@ -52,9 +54,9 @@
       <div id="campos-registro" class="auth-campos hidden">
         <form id="form-registro" onsubmit="handleRegistro(event)">
           <div class="form-group">
-            <label for="reg-nome">Nome completo</label>
-            <input type="text" id="reg-nome" placeholder="Seu nome completo"
-                   required autocomplete="name" />
+            <label for="reg-nome">Nome e sobrenome</label>
+            <input type="text" id="reg-nome" placeholder="Seu nome e sobrenome"
+                   required autocomplete="name" maxlength="45" />
           </div>
           <div class="form-group">
             <label for="reg-whatsapp">WhatsApp</label>
@@ -65,21 +67,40 @@
           <div class="form-group">
             <label for="reg-email">E-mail</label>
             <input type="email" id="reg-email" placeholder="seu@email.com"
-                   required autocomplete="email" />
+                   required autocomplete="email" maxlength="45" />
           </div>
           <div class="form-group">
             <label for="reg-senha">Senha</label>
-            <input type="password" id="reg-senha" placeholder="Mínimo 6 caracteres"
-                   required minlength="6" autocomplete="new-password" />
+            <input type="password" id="reg-senha" placeholder="Crie uma senha"
+                   required minlength="6" maxlength="20" autocomplete="new-password" />
+            <span class="input-dica">Mínimo de 6 dígitos</span>
           </div>
           <div class="form-group">
             <label for="reg-confirmar">Confirmar senha</label>
             <input type="password" id="reg-confirmar" placeholder="Repita a senha"
-                   required autocomplete="new-password" />
+                   required maxlength="20" autocomplete="new-password" />
           </div>
           <button type="submit" id="btn-registro" class="btn-primario" style="width:100%">
             Criar conta
           </button>
+          <p class="auth-trocar">Já tem conta? <button type="button" class="auth-trocar-link" onclick="trocarAbaManual('login')">Entrar →</button></p>
+        </form>
+      </div>
+
+      <!-- ── Painel: Esqueci a senha ── -->
+      <div id="campos-esqueci" class="auth-campos hidden">
+        <p class="auth-esqueci-desc">Digite seu e-mail e enviaremos um link para redefinir sua senha.</p>
+        <div id="auth-mensagem-esqueci" class="erro-login"></div>
+        <form id="form-esqueci" onsubmit="enviarRedefinicao(event)">
+          <div class="form-group">
+            <label for="esqueci-email">E-mail</label>
+            <input type="email" id="esqueci-email" placeholder="seu@email.com"
+                   required autocomplete="email" />
+          </div>
+          <button type="submit" id="btn-esqueci" class="btn-primario" style="width:100%">
+            Enviar link
+          </button>
+          <p class="auth-trocar"><button type="button" class="auth-trocar-link" onclick="voltarParaLogin()">← Voltar para o login</button></p>
         </form>
       </div>
 

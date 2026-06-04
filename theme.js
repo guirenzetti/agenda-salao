@@ -1,8 +1,7 @@
 // ─── Tema claro / escuro ────────────────────────────────────
 (function () {
   const salvo = localStorage.getItem('tema');
-  const prefereEscuro = window.matchMedia('(prefers-color-scheme: dark)').matches;
-  const tema = salvo || (prefereEscuro ? 'dark' : 'light');
+  const tema = salvo || 'light';
   document.documentElement.setAttribute('data-theme', tema);
 })();
 

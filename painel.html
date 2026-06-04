@@ -10,6 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet" />
 
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css" />
   <link rel="stylesheet" href="style.css" />
   <script src="theme.js"></script>
 
@@ -92,6 +93,9 @@
       <button class="tab-btn" data-tab="bloquear">
         🔒 Bloquear Horários
       </button>
+      <button class="tab-btn" data-tab="dados">
+        📊 Dados
+      </button>
     </nav>
 
     <!-- ─── ABA: AGENDAMENTOS ─── -->
@@ -104,7 +108,17 @@
           <span id="titulo-data" class="nav-data-titulo">—</span>
         </div>
         <div style="display:flex; gap:8px; align-items:center;">
-          <button id="btn-hoje" class="btn-hoje">Hoje</button>
+          <div class="btn-hoje-wrapper" id="btn-hoje-wrapper">
+            <button class="btn-hoje" id="btn-hoje" onclick="toggleHojeDropdown(event)">
+              Hoje <i class="ti ti-chevron-down" style="font-size:0.65rem;margin-left:2px;"></i>
+            </button>
+            <div class="hoje-dropdown hidden" id="hoje-dropdown">
+              <button class="hoje-dropdown-item" onclick="filtrarPeriodo('dia')">Hoje</button>
+              <button class="hoje-dropdown-item" onclick="filtrarPeriodo('semana')">Esta semana</button>
+              <button class="hoje-dropdown-item" onclick="filtrarPeriodo('mes')">Este mês</button>
+              <button class="hoje-dropdown-item" onclick="filtrarPeriodo('ano')">Este ano</button>
+            </div>
+          </div>
           <button id="btn-data-proxima" class="btn-nav-data" title="Próximo dia">›</button>
         </div>
       </div>
@@ -133,36 +147,41 @@
 
           <form id="form-bloquear">
             <div class="form-group">
-              <label for="bloquear-data">Data</label>
-              <input type="date" id="bloquear-data" required />
+              <label>Data</label>
+              <div id="cal-bloquear" class="calendario-inline"></div>
+              <input type="hidden" id="bloquear-data" />
             </div>
 
-            <!-- Opção de bloquear o dia inteiro -->
-            <div class="checkbox-group" style="margin-bottom:1rem;">
-              <input type="checkbox" id="bloquear-dia-inteiro" />
-              <label for="bloquear-dia-inteiro">Bloquear o dia inteiro</label>
+            <!-- Banner: dia inteiro já bloqueado -->
+            <div id="banner-dia-bloqueado" class="banner-dia-bloqueado hidden">
+              <span>🔒 Você bloqueou esse dia inteiro.</span>
+              <button type="button" class="banner-desfazer" onclick="desfazerBloqueioInteiro()">Desfazer</button>
             </div>
 
-            <!-- Campo de horário (oculto quando "dia inteiro" está marcado) -->
-            <div id="campo-horario-bloquear" class="form-group">
-              <label for="bloquear-horario">Horário específico</label>
-              <select id="bloquear-horario">
-                <option value="">Selecione um horário</option>
-              </select>
-            </div>
+            <!-- Campos normais (ocultados quando dia inteiro está bloqueado) -->
+            <div id="form-bloquear-campos">
+              <!-- Opção de bloquear o dia inteiro -->
+              <div class="checkbox-group" style="margin-bottom:1rem;">
+                <input type="checkbox" id="bloquear-dia-inteiro" />
+                <label for="bloquear-dia-inteiro">Bloquear o dia inteiro</label>
+              </div>
 
-            <div class="form-group">
-              <label for="bloquear-motivo">Motivo (opcional)</label>
-              <input
-                type="text"
-                id="bloquear-motivo"
-                placeholder="Ex: Almoço, Consulta médica, Folga..."
-              />
-            </div>
+              <!-- Campo de horário (oculto quando "dia inteiro" está marcado) -->
+              <div id="campo-horario-bloquear" class="form-group">
+                <label>Horário específico</label>
+                <div id="horarios-bloquear" class="horarios-grid"></div>
+                <input type="hidden" id="bloquear-horario-valor" />
+              </div>
 
-            <button type="submit" class="btn-primario" style="width:100%">
-              Bloquear Horário
-            </button>
+              <div class="form-group">
+                <label for="bloquear-motivo">Motivo (opcional)</label>
+                <input type="text" id="bloquear-motivo" placeholder="Ex: Almoço, Consulta médica, Folga..." />
+              </div>
+
+              <button type="submit" class="btn-primario" style="width:100%">
+                Bloquear Horário
+              </button>
+            </div>
           </form>
         </div>
 
@@ -177,8 +196,135 @@
       </div>
     </div>
 
+    <!-- ─── ABA: DADOS ─── -->
+    <div id="aba-dados" class="conteudo-aba painel-conteudo hidden">
+      <h2 class="aba-titulo">Dados</h2>
+      <div id="dados-conteudo">
+        <div class="carregando">Carregando estatísticas...</div>
+      </div>
+    </div>
+
   </div><!-- /painel-principal -->
 
+  <!-- ─── Modal Agendamentos (aba Dados) ─── -->
+  <div id="modal-dados-ags" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-titulo" id="modal-dados-ags-titulo">Agendamentos</h3>
+        <button class="modal-fechar" onclick="fecharModalDadosAgs()">✕</button>
+      </div>
+      <div class="modal-corpo" id="modal-dados-ags-lista"></div>
+    </div>
+  </div>
+
+  <!-- ─── Modal Confirmar Cancelamento ─── -->
+  <div id="modal-confirmar-cancelar" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-titulo">Cancelar agendamento</h3>
+      </div>
+      <div class="modal-corpo">
+        <p style="color:var(--text);font-size:1rem;font-weight:500;margin-bottom:1rem;">
+          Tem certeza que deseja cancelar?
+        </p>
+        <div class="modal-confirmar-itens" id="confirm-cancel-detalhes"></div>
+      </div>
+      <div class="modal-acoes">
+        <button class="btn-secundario" onclick="fecharConfirmarCancelar()">Voltar</button>
+        <button class="btn-cancelar" onclick="confirmarCancelamentoModal()">Sim, cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── Modal Pós-Cancelamento ─── -->
+  <div id="modal-pos-cancelar" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-titulo">Agendamento cancelado</h3>
+      </div>
+      <div class="modal-corpo">
+        <p style="color:var(--text-muted);margin-bottom:1.25rem;">
+          Você cancelou esse agendamento.
+        </p>
+        <div class="modal-confirmar-itens" id="pos-cancel-detalhes"></div>
+      </div>
+      <div class="modal-acoes">
+        <button class="btn-primario" onclick="fecharPosCancelar()">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── Modal Confirmar Remoção de Bloqueio ─── -->
+  <div id="modal-confirmar-remover" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-titulo">Remover bloqueio</h3>
+      </div>
+      <div class="modal-corpo">
+        <p style="color:var(--text);font-size:1rem;font-weight:500;margin-bottom:0.5rem;">
+          Tem certeza que deseja remover esse bloqueio?
+        </p>
+        <p id="confirm-remover-detalhe" style="color:var(--text-muted);font-size:0.92rem;margin-top:0.5rem;"></p>
+      </div>
+      <div class="modal-acoes">
+        <button class="btn-secundario" onclick="fecharConfirmarRemover()">Cancelar</button>
+        <button class="btn-cancelar" onclick="confirmarRemocaoBloqueio()">Sim, remover</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── Modal Detalhes do Agendamento ─── -->
+  <div id="modal-detalhe-painel" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-titulo">Detalhes do agendamento</h3>
+        <button class="modal-fechar" onclick="fecharDetalhesPainel()">✕</button>
+      </div>
+      <div class="modal-corpo">
+        <div class="modal-confirmar-itens">
+          <div class="modal-confirmar-item">
+            <span class="modal-confirmar-label">Cliente</span>
+            <span class="modal-confirmar-valor" id="dp-nome"></span>
+          </div>
+          <div class="modal-confirmar-item">
+            <span class="modal-confirmar-label">Serviço</span>
+            <span class="modal-confirmar-valor" id="dp-servico"></span>
+          </div>
+          <div class="modal-confirmar-item">
+            <span class="modal-confirmar-label">Data</span>
+            <span class="modal-confirmar-valor" id="dp-data"></span>
+          </div>
+          <div class="modal-confirmar-item">
+            <span class="modal-confirmar-label">Horário</span>
+            <span class="modal-confirmar-valor" id="dp-horario"></span>
+          </div>
+          <div class="modal-confirmar-item">
+            <span class="modal-confirmar-label">WhatsApp</span>
+            <span class="modal-confirmar-valor" id="dp-whatsapp"></span>
+          </div>
+          <div class="modal-confirmar-item">
+            <span class="modal-confirmar-label">Status</span>
+            <span class="modal-confirmar-valor" id="dp-status"></span>
+          </div>
+          <div class="modal-confirmar-item" id="dp-reag-row" style="display:none">
+            <span class="modal-confirmar-label" id="dp-reag-label">Reagendado de</span>
+            <span class="modal-confirmar-valor" id="dp-reag-valor"></span>
+          </div>
+          <div class="modal-confirmar-item" id="dp-obs-row" style="display:none">
+            <span class="modal-confirmar-label">Observação</span>
+            <span class="modal-confirmar-valor" id="dp-obs"></span>
+          </div>
+        </div>
+      </div>
+      <div class="modal-acoes">
+        <button class="btn-secundario" onclick="fecharDetalhesPainel()">Fechar</button>
+        <button class="btn-excluir" id="dp-btn-excluir" onclick="excluirDoDetalhe()" style="display:none">
+          <i class="ti ti-trash"></i> Excluir
+        </button>
+        <button class="btn-cancelar" id="dp-btn-cancelar" onclick="cancelarDoDetalhe()">✕ Cancelar agendamento</button>
+      </div>
+    </div>
+  </div>
 
   <!-- Biblioteca Supabase (CDN) -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>

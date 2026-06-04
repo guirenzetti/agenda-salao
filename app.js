@@ -17,14 +17,14 @@ const DIAS_SEMANA = [
 
 // Serviços com duração em minutos — edite aqui para adicionar ou remover
 const SERVICOS = [
-  { nome: 'Teste de Mechas',                  duracao: 30,  horarioLimite: null,    preco: 'Gratuito'           },
-  { nome: 'Mechas/Reflexo/Luzes',             duracao: 330, horarioLimite: '14:00', preco: 'A partir de R$600'  },
-  { nome: 'Mechas/Reflexo/Luzes Meia Cabeça', duracao: 210, horarioLimite: '15:00', preco: 'A partir de R$300'  },
-  { nome: 'Coloração',                        duracao: 120, horarioLimite: null,    preco: 'R$160'              },
-  { nome: 'Hidratação',                       duracao: 90,  horarioLimite: null,    preco: 'A partir de R$90'   },
-  { nome: 'Corte',                            duracao: 60,  horarioLimite: null,    preco: 'R$85'               },
-  { nome: 'Escova Temporária',                duracao: 180, horarioLimite: null,    preco: 'A partir de R$290'  },
-  { nome: 'Corte Bordado',                    duracao: 90,  horarioLimite: null,    preco: 'R$85'               },
+  { nome: 'Teste de Mechas',                  duracao: 30,  horarioLimite: null,    preco: 'Gratuito',          descricao: 'Antes de qualquer procedimento químico, realizamos um teste cuidadoso em uma mecha dos seus fios para garantir que eles estejam prontos e saudáveis para receber a coloração. Segurança e cuidado com cada detalhe da sua beleza.' },
+  { nome: 'Mechas/Reflexo/Luzes',             duracao: 330, horarioLimite: '14:00', preco: 'A partir de R$600', descricao: 'Transforme seus fios com luzes e reflexos que iluminam o rosto e trazem vida ao cabelo. Criamos contrastes suaves ou ousados, personalizados para o seu tom de pele e estilo, para um resultado cheio de movimento e luminosidade.' },
+  { nome: 'Mechas/Reflexo/Luzes Meia Cabeça', duracao: 210, horarioLimite: '15:00', preco: 'A partir de R$300', descricao: 'Ideal para quem quer renovar o visual com delicadeza. A técnica é aplicada na parte superior dos fios, criando um efeito luminoso e sofisticado, perfeito para quem busca mais brilho sem uma transformação radical.' },
+  { nome: 'Coloração',                        duracao: 120, horarioLimite: null,    preco: 'R$160',             descricao: 'Expresse quem você é através da cor! Seja para cobrir os fios brancos com sutileza ou para uma mudança de visual marcante, nossa coloração é pensada especialmente para você — respeitando a saúde dos fios e realçando a sua beleza natural.' },
+  { nome: 'Hidratação',                       duracao: 90,  horarioLimite: null,    preco: 'A partir de R$90',  descricao: 'Um momento de puro mimo para os seus fios. Nossa hidratação devolve o brilho, a maciez e a vitalidade que o cabelo merece, com produtos selecionados para o seu tipo capilar. O resultado é um cabelo sedoso, nutrido e cheio de vida.' },
+  { nome: 'Corte',                            duracao: 60,  horarioLimite: null,    preco: 'R$85',              descricao: 'Um bom corte transforma não só o cabelo, mas também a autoestima! Analisamos o formato do rosto, o estilo e o dia a dia de cada cliente para criar um corte que valorize ainda mais a sua personalidade — do clássico ao moderno.' },
+  { nome: 'Escova Temporária',                duracao: 180, horarioLimite: null,    preco: 'A partir de R$290', descricao: 'Para aquele visual impecável e cheio de charme! Com técnica e carinho, modelamos os fios com escova e secador para deixar o cabelo liso, volumoso ou ondulado — conforme o seu desejo. Perfeita para ocasiões especiais ou para o dia a dia.' },
+  { nome: 'Corte Bordado',                    duracao: 90,  horarioLimite: null,    preco: 'R$85',              descricao: 'Uma técnica artesanal e delicada que elimina as pontas duplas e ressecadas fio a fio, sem abrir mão do comprimento que você tanto ama. O resultado é um cabelo mais leve, brilhoso e cheio de movimento, preservando toda a sua beleza.' },
 ];
 
 // ID e perfil da cliente autenticada (preenchidos em verificarAuth)
@@ -69,7 +69,8 @@ async function verificarAuth() {
     .single();
 
   if (perfil?.nome) perfil.nome = perfil.nome.toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
-  _perfil = perfil;
+  _perfil = { ...(perfil || {}), email: session.user.email };
+
 
   // Esconde o prompt e mostra o formulário
   document.getElementById('prompt-login').classList.add('hidden');
@@ -109,12 +110,15 @@ function atualizarHeaderLogado(perfil) {
           <button class="user-dropdown-fechar" onclick="event.stopPropagation();toggleDropdown(event)" title="Fechar">✕</button>
         </div>
         <button class="user-dropdown-item" onclick="abrirModalPerfil()">
+          <span class="user-dropdown-item-icon">✎</span>
           Editar informações
         </button>
         <a href="meus-agendamentos.html" class="user-dropdown-item">
+          <span class="user-dropdown-item-icon">✦</span>
           Meus agendamentos
         </a>
         <div class="user-dropdown-item user-dropdown-tema">
+          <span class="user-dropdown-item-icon">☽</span>
           <span>Modo escuro</span>
           <button class="toggle-tema" id="toggle-tema" onclick="event.stopPropagation();alternarTema();atualizarIconeDropdown()" aria-label="Alternar modo escuro">
             <span class="toggle-tema-bolinha"></span>
@@ -122,6 +126,7 @@ function atualizarHeaderLogado(perfil) {
         </div>
         <div class="user-dropdown-divider"></div>
         <button class="user-dropdown-item sair" onclick="sairConta()">
+          <span class="user-dropdown-item-icon">⇤</span>
           Sair
         </button>
       </div>
@@ -151,9 +156,14 @@ function atualizarIconeDropdown() {
 }
 
 function abrirModalPerfil() {
-  document.getElementById('perfil-nome').value      = _perfil?.nome     || '';
-  document.getElementById('perfil-whatsapp').value  = _perfil?.whatsapp || '';
-  document.getElementById('perfil-erro').style.display = 'none';
+  document.getElementById('perfil-nome').value            = _perfil?.nome     || '';
+  document.getElementById('perfil-whatsapp').value        = _perfil?.whatsapp || '';
+  document.getElementById('perfil-email').value           = _perfil?.email    || '';
+  document.getElementById('perfil-nova-senha').value      = '';
+  document.getElementById('perfil-confirmar-senha').value = '';
+  const erroEl = document.getElementById('perfil-erro');
+  erroEl.style.display = 'none';
+  erroEl.className = 'alerta-erro';
   document.getElementById('modal-perfil').classList.remove('hidden');
   document.body.style.overflow = 'hidden';
 }
@@ -164,18 +174,24 @@ function fecharModalPerfil() {
 }
 
 async function salvarPerfil() {
-  const nome     = document.getElementById('perfil-nome').value.trim().toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
-  const whatsapp = document.getElementById('perfil-whatsapp').value.trim();
-  const erroEl   = document.getElementById('perfil-erro');
-  const btn      = document.getElementById('btn-salvar-perfil');
+  const nome           = document.getElementById('perfil-nome').value.trim().toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
+  const whatsapp       = document.getElementById('perfil-whatsapp').value.trim();
+  const email          = document.getElementById('perfil-email').value.trim();
+  const novaSenha      = document.getElementById('perfil-nova-senha').value;
+  const confirmarSenha = document.getElementById('perfil-confirmar-senha').value;
+  const erroEl         = document.getElementById('perfil-erro');
+  const btn            = document.getElementById('btn-salvar-perfil');
+
+  erroEl.className = 'alerta-erro';
 
   if (!nome) { erroEl.textContent = 'Por favor, informe seu nome.'; erroEl.style.display = 'block'; return; }
+  if (novaSenha && novaSenha !== confirmarSenha) { erroEl.textContent = 'As senhas não coincidem.'; erroEl.style.display = 'block'; return; }
+  if (novaSenha && novaSenha.length < 6) { erroEl.textContent = 'A nova senha deve ter pelo menos 6 dígitos.'; erroEl.style.display = 'block'; return; }
 
   btn.disabled = true;
   btn.textContent = 'Salvando...';
 
   const { error } = await db.from('clientes').update({ nome, whatsapp }).eq('id', _clienteId);
-
   if (error) {
     erroEl.textContent = 'Erro ao salvar. Tente novamente.';
     erroEl.style.display = 'block';
@@ -186,13 +202,39 @@ async function salvarPerfil() {
 
   _perfil.nome     = nome;
   _perfil.whatsapp = whatsapp;
+
+  const authUpdates = {};
+  if (email && email !== _perfil?.email) authUpdates.email    = email;
+  if (novaSenha)                         authUpdates.password = novaSenha;
+
+  if (Object.keys(authUpdates).length > 0) {
+    const { error: errAuth } = await db.auth.updateUser(authUpdates);
+    if (errAuth) {
+      erroEl.textContent = 'Dados pessoais salvos, mas erro ao atualizar e-mail/senha.';
+      erroEl.style.display = 'block';
+      btn.disabled = false;
+      btn.textContent = 'Salvar';
+      return;
+    }
+    if (authUpdates.email) _perfil.email = email;
+  }
+
   fecharModalPerfil();
   btn.disabled = false;
   btn.textContent = 'Salvar';
 }
 
-// Desloga e recarrega a página
-async function sairConta() {
+function sairConta() {
+  document.getElementById('modal-sair').classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+}
+
+function fecharModalSair() {
+  document.getElementById('modal-sair').classList.add('hidden');
+  document.body.style.overflow = '';
+}
+
+async function confirmarSaida() {
   await db.auth.signOut();
   window.location.reload();
 }
@@ -202,13 +244,40 @@ async function sairConta() {
 function renderizarCards() {
   const grid = document.getElementById('servicos-grid');
   grid.innerHTML = SERVICOS.map((s, i) => `
-    <div class="card-servico animar" style="animation-delay:${i * 0.08}s" onclick="selecionarServicoEAgendar('${escaparHTML(s.nome)}')">
+    <div class="card-servico animar" style="animation-delay:${i * 0.08}s" onclick="abrirModalServico(${i})">
       <div class="card-servico-icone">✦</div>
       <h3 class="card-servico-nome">${escaparHTML(s.nome)}</h3>
       <div class="card-servico-duracao">${formatarDuracao(s.duracao)}</div>
       <div class="card-servico-preco">${escaparHTML(s.preco)}</div>
     </div>
   `).join('');
+}
+
+// ─── Modal de Serviço ────────────────────────────────────────
+
+let _modalServicoNome = null;
+
+function abrirModalServico(idx) {
+  const s = SERVICOS[idx];
+  _modalServicoNome = s.nome;
+  document.getElementById('modal-servico-titulo').textContent = s.nome;
+  document.getElementById('modal-servico-duracao').textContent = formatarDuracao(s.duracao);
+  document.getElementById('modal-servico-preco').textContent = s.preco;
+  document.getElementById('modal-servico-desc').textContent = s.descricao;
+  document.getElementById('modal-servico').classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+}
+
+function fecharModalServico() {
+  document.getElementById('modal-servico').classList.add('hidden');
+  document.body.style.overflow = '';
+  _modalServicoNome = null;
+}
+
+function agendarDoModal() {
+  const nome = _modalServicoNome;
+  fecharModalServico();
+  selecionarServicoEAgendar(nome);
 }
 
 function selecionarServicoEAgendar(nomeServico) {
@@ -339,7 +408,10 @@ function getSlotsOcupados(horarioInicio, servicoNome) {
 function isHorarioValido(horarioInicio, duracao, slotsOcupados, horarioLimite = null) {
   const inicioMin = horaParaMinutos(horarioInicio);
 
-  // Bloqueia horários após o limite definido para o serviço
+  // Serviço deve terminar até 20:00
+  if (inicioMin + duracao > 20 * 60) return false;
+
+  // Bloqueia horários após o limite definido para o serviço (ex: mechas)
   if (horarioLimite && inicioMin > horaParaMinutos(horarioLimite)) return false;
 
   for (let m = 0; m < duracao; m += 30) {
@@ -380,6 +452,18 @@ async function atualizarHorarios(dataStr) {
 
   const duracao       = getDuracao(servicoNome);
   const horarioLimite = getHorarioLimite(servicoNome);
+
+  const maxInicioMin = 20 * 60 - duracao;
+  if (HORARIOS.every(h => horaParaMinutos(h) > maxInicioMin)) {
+    container.innerHTML = `
+      <div class="aviso-dia-fechado">
+        <span>⚠</span>
+        A combinação de serviços selecionada é longa demais para o horário de atendimento.<br>
+        Tente desmarcar algum serviço para liberar horários.
+      </div>`;
+    return;
+  }
+
   container.innerHTML = '<div class="carregando-horarios">Verificando disponibilidade...</div>';
 
   try {
@@ -420,11 +504,12 @@ async function atualizarHorarios(dataStr) {
 
     const temHorario = HORARIOS.some(h => isHorarioValido(h, duracao, slotsOcupados, horarioLimite));
     if (!temHorario) {
-      container.innerHTML = `
+      const temSlotSemOcupacao = HORARIOS.some(h => horaParaMinutos(h) <= maxInicioMin);
+    container.innerHTML = `
         <div class="aviso-dia-fechado">
           <span>✕</span>
           Não há horário disponível para <strong>${escaparHTML(servicoNome)}</strong> nesta data.<br>
-          Tente outro dia.
+          ${temSlotSemOcupacao ? 'Tente outro dia.' : 'Tente desmarcar algum serviço ou escolher outro dia.'}
         </div>`;
       return;
     }
@@ -432,16 +517,13 @@ async function atualizarHorarios(dataStr) {
     container.innerHTML = `
       <div class="horarios-label">Escolha um horário disponível</div>
       <div class="horarios-grid">
-        ${HORARIOS.map(h => {
-          const valido = isHorarioValido(h, duracao, slotsOcupados, horarioLimite);
-          return `<button
+        ${HORARIOS.filter(h => isHorarioValido(h, duracao, slotsOcupados, horarioLimite))
+          .map(h => `<button
             type="button"
-            class="btn-horario ${valido ? 'disponivel' : 'indisponivel'}"
+            class="btn-horario disponivel"
             data-horario="${h}"
-            ${valido ? '' : 'disabled'}
             onclick="selecionarHorario(this)"
-          >${h}</button>`;
-        }).join('')}
+          >${h}</button>`).join('')}
       </div>`;
   } catch (err) {
     console.error('Erro ao buscar horários:', err);
@@ -596,7 +678,7 @@ function resetarFormulario() {
   if (passoDados) { passoDados.classList.add('oculto-passo'); passoDados.classList.remove('entrando'); }
   const secao = document.getElementById('secao-form');
   secao.classList.remove('hidden');
-  secao.scrollIntoView({ behavior: 'smooth' });
+  document.getElementById('agendar').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
 // ─── Calendário customizado ──────────────────────────────────
@@ -656,6 +738,8 @@ function selecionarDataCal(iso) {
   document.getElementById('data').value = iso;
   document.getElementById('data').dispatchEvent(new Event('change'));
   renderizarCalendario();
+  const container = document.getElementById('horario-container');
+  if (container) setTimeout(() => container.scrollIntoView({ behavior: 'smooth', block: 'center' }), 100);
 }
 
 function revelarPassoData() {

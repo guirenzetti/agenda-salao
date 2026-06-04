@@ -124,11 +124,26 @@
       <div class="modal-corpo">
         <div class="form-group">
           <label for="perfil-nome">Nome</label>
-          <input type="text" id="perfil-nome" placeholder="Seu nome completo" />
+          <input type="text" id="perfil-nome" placeholder="Seu nome completo" maxlength="45" />
         </div>
         <div class="form-group">
           <label for="perfil-whatsapp">WhatsApp</label>
-          <input type="tel" id="perfil-whatsapp" placeholder="(19) 99999-9999" />
+          <input type="tel" id="perfil-whatsapp" placeholder="(19) 99999-9999" maxlength="15" />
+        </div>
+        <div class="form-group">
+          <label for="perfil-email">E-mail</label>
+          <input type="email" id="perfil-email" placeholder="seu@email.com" maxlength="45" />
+        </div>
+        <p class="modal-secao-label" style="margin-top:0.25rem;margin-bottom:0.75rem;">
+          Alterar senha <span style="font-weight:400;text-transform:none;letter-spacing:0;font-size:0.78rem;">(opcional)</span>
+        </p>
+        <div class="form-group">
+          <label for="perfil-nova-senha">Nova senha</label>
+          <input type="password" id="perfil-nova-senha" placeholder="Deixe em branco para não alterar" minlength="6" maxlength="20" autocomplete="new-password" />
+        </div>
+        <div class="form-group">
+          <label for="perfil-confirmar-senha">Confirmar nova senha</label>
+          <input type="password" id="perfil-confirmar-senha" placeholder="Repita a nova senha" maxlength="20" autocomplete="new-password" />
         </div>
         <div id="perfil-erro" class="alerta-erro" style="display:none"></div>
       </div>
@@ -155,6 +170,27 @@
       <div class="modal-acoes">
         <button class="btn-secundario" onclick="fecharReagendamento()">Cancelar</button>
         <button class="btn-primario" id="btn-confirmar-reag" onclick="confirmarReagendamento()" disabled>Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── Modal Confirmar Saída ─── -->
+  <div id="modal-sair" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-titulo">Sair da conta</h3>
+      </div>
+      <div class="modal-corpo">
+        <p style="color:var(--text); font-size:1rem; font-weight:500; margin-bottom:0.5rem;">
+          Tem certeza que deseja sair?
+        </p>
+        <p style="color:var(--text-muted); font-size:0.95rem; line-height:1.6;">
+          Você precisará inserir seu e-mail e senha novamente para entrar.
+        </p>
+      </div>
+      <div class="modal-acoes">
+        <button class="btn-secundario" onclick="fecharModalSair()">Cancelar</button>
+        <button class="btn-cancelar" onclick="confirmarSaida()">Sair</button>
       </div>
     </div>
   </div>
