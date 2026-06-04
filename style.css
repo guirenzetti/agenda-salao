@@ -2855,6 +2855,20 @@ h1, h2, h3, h4 {
    RESPONSIVIDADE
    ============================================================== */
 
+/* ── Nav começa a comprimir entre 1100px e 769px ── */
+@media (max-width: 1100px) {
+  .header-nav { gap: 2.5rem; }
+}
+@media (max-width: 960px) {
+  .header-nav { gap: 1.5rem; }
+  .header-nav a { font-size: 0.8rem; letter-spacing: 0.04em; }
+  /* Botões de serviço: 2 colunas já em 960px, antes de chegar no 768px */
+  .servico-botoes-grid { grid-template-columns: repeat(2, 1fr); }
+  .btn-servico { padding: 11px 12px; }
+  .btn-servico-nome { font-size: 0.83rem; }
+  .btn-servico-duracao { font-size: 0.71rem; }
+}
+
 @media (max-width: 768px) {
   /* ── Layout geral ── */
   .container { padding: 0 var(--space-lg); }
@@ -2980,16 +2994,16 @@ h1, h2, h3, h4 {
 
   /* ── Dropdown do usuário ── */
   .user-dropdown-menu {
-    position: fixed;
-    top: auto;
+    position: absolute;
+    top: calc(100% + 8px);
     right: auto;
     left: 50%;
     transform: translateX(-50%);
+    width: 260px;
     max-width: 90vw;
-    width: 280px;
   }
   .user-dropdown-item {
-    padding: 0.7rem 1rem;
+    padding: 0.65rem 1rem;
     font-size: 0.85rem;
   }
 
