@@ -667,7 +667,7 @@ async function desfazerBloqueioInteiro() {
 function abrirConfirmarBloqueio() {
   const data       = document.getElementById('bloquear-data').value;
   const diaInteiro = document.getElementById('bloquear-dia-inteiro').checked;
-  const horarios   = [..._horariosSelecionados];
+  const horarios   = [..._horariosSelecionados].sort();
 
   if (!data) return mostrarToast('Selecione uma data.', 'erro');
   if (!diaInteiro && horarios.length === 0) return mostrarToast('Selecione pelo menos um horário.', 'erro');
