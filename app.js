@@ -44,6 +44,12 @@ document.addEventListener('DOMContentLoaded', async () => {
   iniciarCalendario();
   await verificarAuth();
   configurarFormulario();
+  // Rola para o hash após tudo carregar — necessário quando se vem de outra página,
+  // pois o JS modifica o DOM depois que o browser já tentou posicionar o scroll
+  if (window.location.hash) {
+    const alvo = document.querySelector(window.location.hash);
+    if (alvo) setTimeout(() => alvo.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120);
+  }
 });
 
 // ─── Autenticação ────────────────────────────────────────────
