@@ -2343,6 +2343,12 @@ h1, h2, h3, h4 {
   box-shadow: none;
 }
 
+#horarios-bloquear .btn-horario.disponivel:active {
+  background: var(--primary-light);
+  border-color: var(--primary-mid);
+  transform: scale(0.96);
+}
+
 #horarios-bloquear .btn-horario.selecionado {
   background: var(--primary-dark);
   border-color: var(--primary-dark);
