@@ -500,6 +500,13 @@ function selecionarHorarioReag(btn, horario) {
 async function confirmarReagendamento() {
   if (!_reagDataSel || !_reagHorSel) return;
 
+  const hoje = new Date(); hoje.setHours(0, 0, 0, 0);
+  const dataSel = new Date(_reagDataSel + 'T12:00:00');
+  if (dataSel < hoje) {
+    mostrarToast('Não é possível reagendar para uma data no passado.', 'erro');
+    return;
+  }
+
   const btn = document.getElementById('btn-confirmar-reag');
   btn.disabled = true;
   btn.textContent = 'Salvando...';

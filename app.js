@@ -565,6 +565,11 @@ function fecharModalConfirmar() {
 }
 
 async function confirmarAgendamentoFinal() {
+  // Guarda anti-duplo clique — impede segunda chamada antes da primeira terminar
+  const btnConfirmar = document.getElementById('btn-confirmar-final');
+  if (btnConfirmar.disabled) return;
+  btnConfirmar.disabled = true;
+
   // Revalida a sessão (pode ter expirado)
   const { data: { session } } = await db.auth.getSession();
   if (!session) {
@@ -578,6 +583,15 @@ async function confirmarAgendamentoFinal() {
   const btn = document.getElementById('btn-agendar');
   btn.disabled = true;
   btn.textContent = 'Aguarde...';
+
+  const data = document.getElementById('data').value;
+  if (data < obterDataISO(new Date())) {
+    mostrarErro('Não é possível agendar datas no passado.');
+    btn.disabled = false;
+    btn.textContent = 'Confirmar Agendamento';
+    btnConfirmar.disabled = false;
+    return;
+  }
 
   const nome        = _perfil?.nome     || '';
   const whatsapp    = _perfil?.whatsapp || '';
@@ -615,6 +629,7 @@ async function confirmarAgendamentoFinal() {
     }
     btn.disabled = false;
     btn.textContent = 'Confirmar Agendamento';
+    btnConfirmar.disabled = false;
   }
 }
 
