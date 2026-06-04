@@ -2336,10 +2336,10 @@ h1, h2, h3, h4 {
 /* Horário já bloqueado no grid de bloqueio */
 /* No painel de bloqueio, selecionado = âmbar (vai ser bloqueado), não rosa */
 #horarios-bloquear .btn-horario.selecionado {
-  background: linear-gradient(135deg, var(--warning), #a97530);
-  border-color: var(--warning);
+  background: linear-gradient(135deg, var(--primary-dark), #7a2e48);
+  border-color: var(--primary-dark);
   color: #fff;
-  box-shadow: 0 4px 16px rgba(196,148,90,0.42);
+  box-shadow: 0 4px 16px rgba(156,64,99,0.42);
   transform: scale(1.05);
 }
 
