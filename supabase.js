@@ -29,5 +29,5 @@ const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 // Deixe os valores vazios ('') para desativar as notificações
 // ============================================================
 
-const WA_NUMERO_JU       = '';   // Ex: '5519999999999'
-const WA_CALLMEBOT_APIKEY = '';  // Ex: '1234567'
+const WA_NUMERO_JU       = '5519996365809';
+const WA_CALLMEBOT_APIKEY = '8886251';
