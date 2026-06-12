@@ -254,7 +254,6 @@ function renderizarCards() {
       <div class="card-servico-icone">✦</div>
       <h3 class="card-servico-nome">${escaparHTML(s.nome)}</h3>
       <div class="card-servico-duracao">${formatarDuracao(s.duracao)}</div>
-      <div class="card-servico-preco">${escaparHTML(s.preco)}</div>
     </div>
   `).join('');
 }
@@ -268,7 +267,6 @@ function abrirModalServico(idx) {
   _modalServicoNome = s.nome;
   document.getElementById('modal-servico-titulo').textContent = s.nome;
   document.getElementById('modal-servico-duracao').textContent = formatarDuracao(s.duracao);
-  document.getElementById('modal-servico-preco').textContent = s.preco;
   document.getElementById('modal-servico-desc').textContent = s.descricao;
   document.getElementById('modal-servico').classList.remove('hidden');
   document.body.style.overflow = 'hidden';
