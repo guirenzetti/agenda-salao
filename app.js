@@ -776,7 +776,7 @@ async function notificarJu(ag) {
     `🌸 Novo agendamento!\n\n` +
     `👤 ${ag.nome_cliente}\n` +
     `📱 ${ag.whatsapp}\n` +
-    `✂️ ${ag.servico_nome} (${formatarDuracao(getDuracao(ag.servico_nome))})\n` +
+    `✂️ ${ag.servico_nome}\n` +
     `📅 ${formatarDataExibicao(ag.data)}\n` +
     `🕐 ${ag.horario}`
   );
