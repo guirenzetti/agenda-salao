@@ -502,7 +502,7 @@ async function atualizarHorarios(dataStr) {
       if (!bl.dia_inteiro && bl.horario) slotsOcupados.add(bl.horario.substring(0, 5));
 
     if (dataStr === obterDataISO(new Date())) {
-      const agoraMin = new Date().getHours() * 60 + new Date().getMinutes();
+      const agoraMin = new Date().getHours() * 60 + new Date().getMinutes() + 30;
       HORARIOS.forEach(h => { if (horaParaMinutos(h) <= agoraMin) slotsOcupados.add(h); });
     }
 
