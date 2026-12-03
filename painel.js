@@ -348,7 +348,7 @@ function abrirDetalhesPainel(ag) {
   document.getElementById('dp-servico').textContent = ag.servico_nome;
   document.getElementById('dp-data').textContent    = dataFmt;
   document.getElementById('dp-horario').textContent = ag.horario.substring(0, 5);
-  document.getElementById('dp-whatsapp').innerHTML  = `<a href="https://wa.me/55${numWA}" target="_blank" rel="noopener" style="color:var(--primary)">📱 ${escaparHTML(ag.whatsapp)}</a>`;
+  document.getElementById('dp-whatsapp').innerHTML  = `<a href="https://wa.me/55${numWA}" target="_blank" rel="noopener" style="color:var(--primary)"><i class="ti ti-brand-whatsapp" aria-hidden="true"></i> ${escaparHTML(ag.whatsapp)}</a>`;
 
   const statusLabels  = { confirmado: 'Confirmado', cancelado: 'Cancelado', reagendado: 'Reagendado' };
   const statusClasses = { confirmado: 'status-confirmado', cancelado: 'status-cancelado', reagendado: 'status-reagendado' };
@@ -510,9 +510,9 @@ function renderizarCalBloqueio() {
 
   let html = `
     <div class="cal-nav-header">
-      <button class="cal-btn-nav" type="button" onclick="calBloqNavMes(-1)" ${!podeVoltar ? 'disabled' : ''}>‹</button>
+      <button class="cal-btn-nav" type="button" onclick="calBloqNavMes(-1)" aria-label="Mês anterior" ${!podeVoltar ? 'disabled' : ''}><i class="ti ti-chevron-left" aria-hidden="true"></i></button>
       <span class="cal-mes-label">${MESES_CAL_P[_calBloqMes]} ${_calBloqAno}</span>
-      <button class="cal-btn-nav" type="button" onclick="calBloqNavMes(1)">›</button>
+      <button class="cal-btn-nav" type="button" onclick="calBloqNavMes(1)" aria-label="Próximo mês"><i class="ti ti-chevron-right" aria-hidden="true"></i></button>
     </div>
     <div class="cal-grid">
       ${DIAS_CAL_P.map(d => `<div class="cal-dia-label">${d}</div>`).join('')}
@@ -562,7 +562,7 @@ function renderizarHorariosBloqueio(bloqueiosExistentes = []) {
 
   container.innerHTML = HORARIOS.map(h => {
     if (jaBloqueados.has(h)) {
-      return `<button type="button" class="btn-horario btn-horario-bloqueado" disabled title="Já bloqueado">${h} ✓</button>`;
+      return `<button type="button" class="btn-horario btn-horario-bloqueado" disabled title="Já bloqueado">${h} <i class="ti ti-lock" aria-hidden="true"></i></button>`;
     }
     return `<button type="button" class="btn-horario disponivel" onclick="selecionarHorarioBloqueio(this,'${h}')">${h}</button>`;
   }).join('');
@@ -613,7 +613,7 @@ async function carregarBloqueiosDia(data) {
         <div class="bloqueio-info">
           <span class="bloqueio-data">${formatarDataBR(data)}</span>
           <span class="bloqueio-horario">
-            ${b.dia_inteiro ? '🔒 Dia inteiro' : '🕐 ' + (b.horario?.substring(0, 5) || '—')}
+            ${b.dia_inteiro ? '<i class="ti ti-lock" aria-hidden="true"></i> Dia inteiro' : '<i class="ti ti-clock" aria-hidden="true"></i> ' + (b.horario?.substring(0, 5) || '—')}
           </span>
           ${b.motivo ? `<span class="bloqueio-motivo">${escaparHTML(b.motivo)}</span>` : ''}
         </div>
@@ -758,7 +758,7 @@ let _bloqueioParaRemover = null;
 
 function removerBloqueio(id, data, horario, motivo) {
   _bloqueioParaRemover = { id, data };
-  let detalhe = `📅 ${formatarDataBR(data)} — ${horario}`;
+  let detalhe = `${formatarDataBR(data)} — ${horario}`;
   if (motivo) detalhe += ` · ${motivo}`;
   document.getElementById('confirm-remover-detalhe').textContent = detalhe;
   document.getElementById('modal-confirmar-remover').classList.remove('hidden');
@@ -914,17 +914,17 @@ async function carregarDados() {
       </div>
 
       <!-- ── Destaques ── -->
-      <div class="dados-mes-titulo dados-mes-titulo--grande">⭐ Destaques</div>
+      <div class="dados-mes-titulo dados-mes-titulo--grande">Destaques</div>
       <div class="dados-grid dados-grid--destaques" style="margin-bottom:var(--space-xl)">
         <div class="dado-card dado-card--horizontal dados-hero--clicavel" onclick="abrirProximoAgendamento()">
-          <div class="dado-card-icone">🕐</div>
+          <div class="dado-card-icone"><i class="ti ti-clock" aria-hidden="true"></i></div>
           <div class="dado-card-body">
             <div class="dado-label">Próximo agendamento</div>
             <div class="dado-valor dado-valor--sm">${proxFmt}</div>
           </div>
         </div>
         <div class="dado-card dado-card--horizontal">
-          <div class="dado-card-icone">✂️</div>
+          <div class="dado-card-icone"><i class="ti ti-scissors" aria-hidden="true"></i></div>
           <div class="dado-card-body">
             <div class="dado-label">Serviço mais pedido${top ? ` · <strong>${top[1]}×</strong>` : ''}</div>
             <div class="dado-valor dado-valor--sm">${top ? escaparHTML(top[0]) : '—'}</div>
@@ -934,7 +934,7 @@ async function carregarDados() {
 
       <!-- ── Mês ── -->
       <div class="dados-mes-titulo">
-        📅 ${MESES_PERIODO[agora.getMonth()]} de ${agora.getFullYear()}
+        ${MESES_PERIODO[agora.getMonth()]} de ${agora.getFullYear()}
       </div>
 
       <div class="dados-mes-grupos">
@@ -942,14 +942,14 @@ async function carregarDados() {
         <div class="dados-grupo dados-grupo--historico">
           <div class="dados-grupo-header">Realizado</div>
           <div class="dado-card dado-card--horizontal">
-            <div class="dado-card-icone">👩</div>
+            <div class="dado-card-icone"><i class="ti ti-users" aria-hidden="true"></i></div>
             <div class="dado-card-body">
               <div class="dado-valor">${clientesPassadas}</div>
               <div class="dado-label">Clientes atendidas este mês</div>
             </div>
           </div>
           <div class="dado-card dado-card--horizontal dados-hero--clicavel" onclick="abrirDadosAgendamentos('mes')" style="margin-top:var(--space-sm)">
-            <div class="dado-card-icone">📋</div>
+            <div class="dado-card-icone"><i class="ti ti-clipboard-list" aria-hidden="true"></i></div>
             <div class="dado-card-body">
               <div class="dado-valor">${agsMesPassados.length}</div>
               <div class="dado-label">Atendimentos realizados</div>
@@ -961,7 +961,7 @@ async function carregarDados() {
         <div class="dados-grupo dados-grupo--futuro">
           <div class="dados-grupo-header">A vir</div>
           <div class="dado-card dado-card--horizontal dados-hero--clicavel" onclick="abrirDadosAgendamentos('futuro')">
-            <div class="dado-card-icone">🗓️</div>
+            <div class="dado-card-icone"><i class="ti ti-calendar-event" aria-hidden="true"></i></div>
             <div class="dado-card-body">
               <div class="dado-valor">${agsMesFuturos.length}</div>
               <div class="dado-label">Agendamentos futuros</div>

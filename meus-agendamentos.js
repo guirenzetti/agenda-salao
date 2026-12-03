@@ -109,7 +109,6 @@ function renderizarLista(elId, agendamentos, podeCancelar) {
   if (agendamentos.length === 0) {
     el.innerHTML = `
       <div class="sem-agendamentos">
-        <div class="sem-agendamentos-icone">🌸</div>
         <h3>Nenhum agendamento</h3>
         <p>Você não tem horários reservados no momento.</p>
         <a href="index.html#agendar" class="btn-primario">Agendar agora</a>
@@ -158,9 +157,9 @@ function renderizarCard(ag, podeCancelar, i = 0) {
       <div class="meu-ag-info">
         <div class="meu-ag-servico">${escaparHTML(ag.servico_nome)}</div>
         <div class="meu-ag-detalhes">
-          <span>🕐 ${horario}</span>
-          <span>📅 ${DIAS[d.getDay()]}</span>
-          ${duracao ? `<span>⏱ ${formatarDuracao(duracao)}</span>` : ''}
+          <span><i class="ti ti-clock" aria-hidden="true"></i> ${horario}</span>
+          <span><i class="ti ti-calendar" aria-hidden="true"></i> ${DIAS[d.getDay()]}</span>
+          ${duracao ? `<span><i class="ti ti-hourglass" aria-hidden="true"></i> ${formatarDuracao(duracao)}</span>` : ''}
         </div>
       </div>
 
@@ -267,7 +266,7 @@ function abrirDetalhes(dados, podeCancelar) {
   document.getElementById('det-servico').textContent = dados.servico;
   document.getElementById('det-data').textContent    = dataFmt;
   document.getElementById('det-horario').textContent = dados.horario;
-  document.getElementById('det-status').textContent  = dados.status === 'cancelado' ? 'Cancelado' : 'Confirmado ✓';
+  document.getElementById('det-status').textContent  = dados.status === 'cancelado' ? 'Cancelado' : 'Confirmado';
 
   const acoes = document.getElementById('det-acoes');
   acoes.innerHTML = '';
@@ -316,7 +315,7 @@ function abrirReagendamento(dados) {
   _reagCalAno = hoje.getFullYear();
   _reagCalMes = hoje.getMonth();
 
-  document.getElementById('modal-servico-nome').textContent = `✂️ ${dados.servico}`;
+  document.getElementById('modal-servico-nome').textContent = dados.servico;
   document.getElementById('horarios-reag').innerHTML = '';
   document.getElementById('btn-confirmar-reag').disabled = true;
   document.getElementById('modal-reagendamento').classList.remove('hidden');
@@ -342,9 +341,9 @@ function renderizarCalReag() {
 
   let html = `
     <div class="cal-nav-header">
-      <button class="cal-btn-nav" type="button" onclick="calReagNav(-1)" ${!podeVoltar ? 'disabled' : ''}>‹</button>
+      <button class="cal-btn-nav" type="button" onclick="calReagNav(-1)" aria-label="Mês anterior" ${!podeVoltar ? 'disabled' : ''}><i class="ti ti-chevron-left" aria-hidden="true"></i></button>
       <span class="cal-mes-label">${MESES_REAG[_reagCalMes]} ${_reagCalAno}</span>
-      <button class="cal-btn-nav" type="button" onclick="calReagNav(1)">›</button>
+      <button class="cal-btn-nav" type="button" onclick="calReagNav(1)" aria-label="Próximo mês"><i class="ti ti-chevron-right" aria-hidden="true"></i></button>
     </div>
     <div class="cal-grid">
       ${DIAS_CAL_REAG.map(d => `<div class="cal-dia-label">${d}</div>`).join('')}
@@ -426,7 +425,7 @@ async function carregarHorariosReag(dataStr) {
 
   const diaSemana = new Date(dataStr + 'T12:00:00').getDay();
   if (!DIAS_FUNC_REAG.includes(diaSemana)) {
-    container.innerHTML = `<div class="aviso-dia-fechado"><span>⚠</span>Sem atendimento neste dia.</div>`;
+    container.innerHTML = `<div class="aviso-dia-fechado"><span><i class="ti ti-alert-triangle" aria-hidden="true"></i></span>Sem atendimento neste dia.</div>`;
     return;
   }
 
@@ -435,7 +434,7 @@ async function carregarHorariosReag(dataStr) {
 
   const maxInicioMin = 20 * 60 - duracao;
   if (HORARIOS_REAG.every(h => reagHoraParaMin(h) > maxInicioMin)) {
-    container.innerHTML = `<div class="aviso-dia-fechado"><span>⚠</span>A combinação de serviços é longa demais para o horário de atendimento.</div>`;
+    container.innerHTML = `<div class="aviso-dia-fechado"><span><i class="ti ti-alert-triangle" aria-hidden="true"></i></span>A combinação de serviços é longa demais para o horário de atendimento.</div>`;
     return;
   }
 
@@ -458,7 +457,7 @@ async function carregarHorariosReag(dataStr) {
   }
 
   if (bloqueios?.some(b => b.dia_inteiro)) {
-    container.innerHTML = `<div class="aviso-dia-fechado"><span>✕</span>Sem atendimento neste dia.</div>`;
+    container.innerHTML = `<div class="aviso-dia-fechado"><span><i class="ti ti-calendar-off" aria-hidden="true"></i></span>Sem atendimento neste dia.</div>`;
     return;
   }
 
@@ -476,7 +475,7 @@ async function carregarHorariosReag(dataStr) {
 
   const temVaga = HORARIOS_REAG.some(h => reagIsValido(h, duracao, ocupados, limite));
   if (!temVaga) {
-    container.innerHTML = `<div class="aviso-dia-fechado"><span>✕</span>Sem horários disponíveis nesta data.</div>`;
+    container.innerHTML = `<div class="aviso-dia-fechado"><span><i class="ti ti-calendar-off" aria-hidden="true"></i></span>Sem horários disponíveis nesta data.</div>`;
     return;
   }
 

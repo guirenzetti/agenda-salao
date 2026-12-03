@@ -61,7 +61,7 @@
 
       <p style="margin-top:1.5rem; text-align:center;">
         <a href="index.html" style="font-size:0.82rem; color:var(--text-muted);">
-          ← Voltar ao site
+          Voltar ao site
         </a>
       </p>
     </div>
@@ -89,13 +89,13 @@
     <!-- Abas de navegação -->
     <nav class="painel-tabs">
       <button class="tab-btn ativo" data-tab="agendamentos">
-        📅 Agendamentos
+        <i class="ti ti-calendar-event" aria-hidden="true"></i> Agendamentos
       </button>
       <button class="tab-btn" data-tab="bloquear">
-        🔒 Bloquear
+        <i class="ti ti-lock" aria-hidden="true"></i> Bloquear
       </button>
       <button class="tab-btn" data-tab="dados">
-        📊 Dados
+        <i class="ti ti-chart-bar" aria-hidden="true"></i> Dados
       </button>
     </nav>
 
@@ -104,7 +104,7 @@
 
       <!-- Navegação por data -->
       <div class="nav-data">
-        <button id="btn-data-anterior" class="btn-nav-data" title="Dia anterior">‹</button>
+        <button id="btn-data-anterior" class="btn-nav-data" title="Dia anterior" aria-label="Dia anterior"><i class="ti ti-chevron-left" aria-hidden="true"></i></button>
         <div style="display:flex; flex-direction:column; align-items:center; gap:4px;">
           <span id="titulo-data" class="nav-data-titulo">—</span>
         </div>
@@ -120,7 +120,7 @@
               <button class="hoje-dropdown-item" onclick="filtrarPeriodo('ano')">Este ano</button>
             </div>
           </div>
-          <button id="btn-data-proxima" class="btn-nav-data" title="Próximo dia">›</button>
+          <button id="btn-data-proxima" class="btn-nav-data" title="Próximo dia" aria-label="Próximo dia"><i class="ti ti-chevron-right" aria-hidden="true"></i></button>
         </div>
       </div>
 
@@ -155,7 +155,7 @@
 
             <!-- Banner: dia inteiro já bloqueado -->
             <div id="banner-dia-bloqueado" class="banner-dia-bloqueado hidden">
-              <span>🔒 Você bloqueou esse dia inteiro.</span>
+              <span><i class="ti ti-lock" aria-hidden="true"></i> Você bloqueou esse dia inteiro.</span>
               <button type="button" class="banner-desfazer" onclick="desfazerBloqueioInteiro()">Desfazer</button>
             </div>
 
@@ -212,7 +212,7 @@
     <div class="modal-card">
       <div class="modal-header">
         <h3 class="modal-titulo" id="modal-dados-ags-titulo">Agendamentos</h3>
-        <button class="modal-fechar" onclick="fecharModalDadosAgs()">✕</button>
+        <button class="modal-fechar" onclick="fecharModalDadosAgs()" aria-label="Fechar"><i class="ti ti-x" aria-hidden="true"></i></button>
       </div>
       <div class="modal-corpo" id="modal-dados-ags-lista"></div>
     </div>
@@ -316,7 +316,7 @@
     <div class="modal-card">
       <div class="modal-header">
         <h3 class="modal-titulo">Detalhes do agendamento</h3>
-        <button class="modal-fechar" onclick="fecharDetalhesPainel()">✕</button>
+        <button class="modal-fechar" onclick="fecharDetalhesPainel()" aria-label="Fechar"><i class="ti ti-x" aria-hidden="true"></i></button>
       </div>
       <div class="modal-corpo">
         <div class="modal-confirmar-itens">
@@ -359,7 +359,7 @@
         <button class="btn-excluir" id="dp-btn-excluir" onclick="excluirDoDetalhe()" style="display:none">
           <i class="ti ti-trash"></i> Excluir
         </button>
-        <button class="btn-cancelar" id="dp-btn-cancelar" onclick="cancelarDoDetalhe()">✕ Cancelar agendamento</button>
+        <button class="btn-cancelar" id="dp-btn-cancelar" onclick="cancelarDoDetalhe()">Cancelar agendamento</button>
       </div>
     </div>
   </div>

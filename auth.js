@@ -189,7 +189,7 @@ function mostrarMensagemComCriacao(email) {
   const link = document.createElement('button');
   link.type = 'button';
   link.className = 'auth-trocar-link';
-  link.textContent = 'Criar conta →';
+  link.textContent = 'Criar conta';
   link.onclick = () => {
     trocarAbaManual('registro');
     document.getElementById('reg-email').value = email;

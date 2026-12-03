@@ -423,7 +423,7 @@ function atualizarResumoServicos(selecionados) {
   }
   if (selecionados.length < 2) { resumo.innerHTML = ''; return; }
   const duracaoTotal = selecionados.reduce((t, nome) => t + (SERVICOS.find(s => s.nome === nome)?.duracao ?? 30), 0);
-  resumo.innerHTML = `<span class="resumo-servicos-texto">⏱ Tempo total: <strong>${formatarDuracao(duracaoTotal)}</strong></span>`;
+  resumo.innerHTML = `<span class="resumo-servicos-texto"><i class="ti ti-clock" aria-hidden="true"></i> Tempo total: <strong>${formatarDuracao(duracaoTotal)}</strong></span>`;
 }
 
 // ─── Formulário ──────────────────────────────────────────────
@@ -514,7 +514,7 @@ async function atualizarHorarios(dataStr) {
   if (!DIAS_FUNCIONAMENTO.includes(diaSemana)) {
     container.innerHTML = `
       <div class="aviso-dia-fechado">
-        <span>⚠</span>
+        <span><i class="ti ti-alert-triangle" aria-hidden="true"></i></span>
         Não atendemos às ${DIAS_SEMANA[diaSemana]}s.<br>
         Por favor, escolha entre <strong>terça e sábado</strong>.
       </div>`;
@@ -525,7 +525,7 @@ async function atualizarHorarios(dataStr) {
   if (!servicoNome) {
     container.innerHTML = `
       <div class="aviso-dia-fechado" style="background:var(--primary-light);border-color:var(--primary);color:var(--primary-dark);">
-        <span>↑</span>
+        <span><i class="ti ti-arrow-up" aria-hidden="true"></i></span>
         Selecione um serviço acima para ver os horários disponíveis.
       </div>`;
     return;
@@ -538,7 +538,7 @@ async function atualizarHorarios(dataStr) {
   if (HORARIOS.every(h => horaParaMinutos(h) > maxInicioMin)) {
     container.innerHTML = `
       <div class="aviso-dia-fechado">
-        <span>⚠</span>
+        <span><i class="ti ti-alert-triangle" aria-hidden="true"></i></span>
         A combinação de serviços selecionada é longa demais para o horário de atendimento.<br>
         Tente desmarcar algum serviço para liberar horários.
       </div>`;
@@ -564,7 +564,7 @@ async function atualizarHorarios(dataStr) {
     if (bloqueios?.some(b => b.dia_inteiro)) {
       container.innerHTML = `
         <div class="aviso-dia-fechado">
-          <span>✕</span>
+          <span><i class="ti ti-calendar-off" aria-hidden="true"></i></span>
           Sem atendimento neste dia. Por favor, escolha outra data.
         </div>`;
       return;
@@ -588,7 +588,7 @@ async function atualizarHorarios(dataStr) {
       const temSlotSemOcupacao = HORARIOS.some(h => horaParaMinutos(h) <= maxInicioMin);
     container.innerHTML = `
         <div class="aviso-dia-fechado">
-          <span>✕</span>
+          <span><i class="ti ti-calendar-off" aria-hidden="true"></i></span>
           Não há horário disponível para <strong>${escaparHTML(servicoNome)}</strong> nesta data.<br>
           ${temSlotSemOcupacao ? 'Tente outro dia.' : 'Tente desmarcar algum serviço ou escolher outro dia.'}
         </div>`;
@@ -715,7 +715,7 @@ function exibirConfirmacao(dados) {
 
   const wrap = document.getElementById('confirmacao').querySelector('.confirmacao-wrap');
   wrap.innerHTML = `
-    <div class="confirmacao-icone">✓</div>
+    <div class="confirmacao-icone"><i class="ti ti-check" aria-hidden="true"></i></div>
     <h2 class="confirmacao-titulo">Horário Confirmado!</h2>
     <p class="confirmacao-subtitulo">Seu agendamento está reservado</p>
 
@@ -740,7 +740,7 @@ function exibirConfirmacao(dados) {
 
     <p class="confirmacao-aviso">
       Até lá! Para cancelar ou remarcar, acesse
-      <a href="meus-agendamentos.html">Meus Agendamentos</a>. 💛
+      <a href="meus-agendamentos.html">Meus Agendamentos</a>.
     </p>
 
     <div style="display:flex; gap:1rem; justify-content:center; flex-wrap:wrap;">
@@ -791,9 +791,9 @@ function renderizarCalendario() {
 
   let html = `
     <div class="cal-nav-header">
-      <button class="cal-btn-nav" type="button" onclick="event.stopPropagation();calNavMes(-1)" ${!podeVoltar ? 'disabled' : ''}>‹</button>
+      <button class="cal-btn-nav" type="button" onclick="event.stopPropagation();calNavMes(-1)" aria-label="Mês anterior" ${!podeVoltar ? 'disabled' : ''}><i class="ti ti-chevron-left" aria-hidden="true"></i></button>
       <span class="cal-mes-label">${MESES_CAL[_calMes]} ${_calAno}</span>
-      <button class="cal-btn-nav" type="button" onclick="event.stopPropagation();calNavMes(1)">›</button>
+      <button class="cal-btn-nav" type="button" onclick="event.stopPropagation();calNavMes(1)" aria-label="Próximo mês"><i class="ti ti-chevron-right" aria-hidden="true"></i></button>
     </div>
     <div class="cal-grid">
       ${DIAS_CAL.map(d => `<div class="cal-dia-label">${d}</div>`).join('')}
