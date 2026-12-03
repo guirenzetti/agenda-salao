@@ -1,0 +1,836 @@
+/* ============================================================
+   painel.css — Visual do painel administrativo (painel.html)
+
+   Todo seletor começa com .pagina-painel (classe do <body> do painel):
+   nada aqui alcança o site das clientes, mesmo usando classes que
+   também existem lá (btn-horario, cal-dia, modal-*, toast...).
+   Cores: apenas as variáveis do tema (style.css), claro e escuro.
+   ============================================================ */
+
+.pagina-painel {
+  --pp-raio:    16px;
+  --pp-raio-sm: 12px;
+}
+
+/* ─── Fundo da área do painel ─── */
+.pagina-painel #painel-principal {
+  background: var(--bg);
+}
+
+/* ─── Cabeçalho ─── */
+.pagina-painel .painel-header {
+  background: var(--header-bg, var(--surface));
+  border-bottom: 1px solid var(--border);
+  box-shadow: none;
+  padding: max(0.75rem, env(safe-area-inset-top)) 0 0.75rem;
+}
+
+.pagina-painel .painel-header-inner {
+  min-height: 48px;
+  padding: 0;
+  gap: var(--space-md);
+}
+
+.pagina-painel .painel-logo {
+  gap: 0.6rem;
+}
+
+.pagina-painel .painel-logo-nome {
+  font-family: var(--font-display);
+  font-size: 1.55rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  line-height: 1;
+}
+
+.pagina-painel .painel-tag {
+  font-family: var(--font-body);
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  padding: 0.28rem 0.7rem;
+}
+
+.pagina-painel .painel-header-acoes {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+.pagina-painel .btn-voltar-site,
+.pagina-painel .btn-logout {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 1rem;
+  border-radius: var(--radius-full);
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.pagina-painel .btn-voltar-site {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+}
+.pagina-painel .btn-voltar-site .ti { font-size: 1.05rem; }
+.pagina-painel .btn-voltar-site:hover {
+  background: var(--primary-light);
+  border-color: var(--primary);
+  color: var(--primary-dark);
+}
+
+.pagina-painel .btn-logout {
+  background: var(--primary-light);
+  border: 1px solid transparent;
+  color: var(--primary-dark);
+}
+.pagina-painel .btn-logout:hover {
+  background: var(--error-bg);
+  border-color: var(--error);
+  color: var(--error);
+}
+
+.pagina-painel .btn-voltar-site:focus-visible,
+.pagina-painel .btn-logout:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* ─── Abas ─── */
+.pagina-painel .painel-tabs {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.pagina-painel .tab-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 52px;
+  padding: 0 var(--space-md);
+  margin-bottom: 0;
+  border: none;
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  text-transform: none;
+  color: var(--text-muted);
+  background: none;
+  box-shadow: inset 0 -2px 0 transparent;
+  transition: color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+.pagina-painel .tab-btn .ti { font-size: 1.15rem; }
+.pagina-painel .tab-btn:hover {
+  color: var(--text);
+  background: var(--bg);
+}
+.pagina-painel .tab-btn.ativo {
+  color: var(--primary-dark);
+  background: none;
+  box-shadow: inset 0 -2px 0 var(--primary);
+}
+.pagina-painel .tab-btn:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: -4px;
+}
+
+/* ─── Conteúdo das abas ─── */
+.pagina-painel .painel-conteudo {
+  max-width: 960px;
+  padding: var(--space-xl) var(--space-lg) var(--space-2xl);
+}
+
+.pagina-painel .aba-titulo {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 500;
+  line-height: 1.15;
+  margin-bottom: var(--space-sm);
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.pagina-painel .carregando,
+.pagina-painel .sem-dados {
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 0.92rem;
+  padding: var(--space-2xl) var(--space-lg);
+  background: var(--surface);
+  border: 1px dashed var(--border);
+  border-radius: var(--pp-raio);
+}
+
+/* ─── Navegação de data ─── */
+.pagina-painel .nav-data {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--pp-raio);
+  padding: 0.6rem;
+  margin-bottom: var(--space-lg);
+  box-shadow: var(--shadow-sm);
+}
+/* Bloco central (título): ocupa o espaço entre as setas */
+.pagina-painel .nav-data > div:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+}
+
+.pagina-painel .nav-data-titulo {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 500;
+  color: var(--text);
+  text-align: center;
+  line-height: 1.2;
+}
+
+.pagina-painel .btn-nav-data {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-muted);
+  font-size: 1.15rem;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+.pagina-painel .btn-nav-data:hover {
+  background: var(--primary-light);
+  border-color: var(--primary);
+  color: var(--primary-dark);
+}
+
+.pagina-painel .btn-hoje {
+  min-height: 44px;
+  padding: 0 1rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-full);
+  background: var(--primary-light);
+  color: var(--primary-dark);
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+.pagina-painel .btn-hoje:hover {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
+
+.pagina-painel .btn-nav-data:focus-visible,
+.pagina-painel .btn-hoje:focus-visible,
+.pagina-painel .hoje-dropdown-item:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.pagina-painel .hoje-dropdown {
+  border-radius: 14px;
+  box-shadow: var(--shadow-lg);
+  padding: 0.35rem;
+  min-width: 170px;
+}
+.pagina-painel .hoje-dropdown-item {
+  min-height: 44px;
+  padding: 0 0.85rem;
+  border-radius: 10px;
+  font-size: 0.9rem;
+}
+.pagina-painel .hoje-dropdown-item:hover {
+  background: var(--primary-light);
+  color: var(--primary-dark);
+}
+
+/* ─── Lista de agendamentos ─── */
+.pagina-painel .card-agendamento {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--pp-raio);
+  padding: 1rem 1.25rem 1rem 1.5rem;
+  gap: var(--space-md);
+  margin-bottom: 0.75rem;
+  box-shadow: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+/* Faixa de status: pílula fina à esquerda */
+.pagina-painel .card-agendamento::before {
+  top: 14px;
+  bottom: 14px;
+  width: 4px;
+  border-radius: 0 4px 4px 0;
+}
+.pagina-painel .card-agendamento.ag-reagendado::before { background: var(--warning); }
+.pagina-painel .card-agendamento:hover {
+  transform: none;
+  border-color: var(--primary);
+  box-shadow: var(--shadow-sm);
+}
+.pagina-painel .card-agendamento:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+.pagina-painel .card-agendamento.ag-cancelado { opacity: 0.6; }
+
+.pagina-painel .ag-horario {
+  font-family: var(--font-display);
+  font-size: 1.45rem;
+  font-weight: 600;
+  min-width: 78px;
+  padding: 0.55rem 0.75rem;
+  border-radius: var(--pp-raio-sm);
+  line-height: 1;
+}
+.pagina-painel .ag-nome {
+  font-size: 1rem;
+  font-weight: 600;
+  margin-bottom: 2px;
+}
+.pagina-painel .ag-servico {
+  font-size: 0.88rem;
+  line-height: 1.4;
+}
+
+.pagina-painel .badge {
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  padding: 0.32rem 0.75rem;
+}
+
+/* Destaque: agendamento mais próximo */
+.pagina-painel .card-ag-destaque {
+  padding: 1.25rem 1.5rem 1.25rem 1.75rem;
+  border-color: var(--primary);
+}
+.pagina-painel .card-ag-destaque .ag-horario {
+  font-size: 1.8rem;
+  min-width: 92px;
+}
+
+/* Visão por semana / mês / ano */
+.pagina-painel .grupo-dia { margin-bottom: var(--space-lg); }
+.pagina-painel .grupo-dia-header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-family: var(--font-body);
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  background: none;
+  border: none;
+  border-radius: 0;
+  padding: 0 0.25rem;
+  margin-bottom: 0.65rem;
+}
+.pagina-painel .grupo-dia-header::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+/* ─── Aba Bloquear ─── */
+.pagina-painel .bloquear-layout {
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: var(--space-lg);
+}
+
+.pagina-painel .bloquear-form-card,
+.pagina-painel .bloquear-lista-card {
+  border-radius: 18px;
+  padding: var(--space-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.pagina-painel .card-titulo {
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  font-weight: 500;
+  color: var(--text);
+  margin-bottom: var(--space-md);
+  padding-bottom: var(--space-sm);
+}
+
+.pagina-painel .form-group > label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.pagina-painel .calendario-inline {
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 0.5rem 0.5rem 0.75rem;
+}
+.pagina-painel .cal-btn-nav {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+}
+.pagina-painel .cal-mes-label {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 500;
+}
+.pagina-painel .cal-dia { border-radius: 10px; }
+.pagina-painel .cal-dia.hoje {
+  border: 1.5px solid var(--primary);
+}
+
+/* "Bloquear o dia inteiro" com aparência de botão liga/desliga.
+   A checkbox continua existindo (o painel.js lê .checked e escuta "change"),
+   apenas escondida visualmente; o <label> ligado a ela faz o papel do botão. */
+.pagina-painel .checkbox-group {
+  position: relative;
+  display: block;
+  padding: 0;
+  border: none;
+  background: none;
+}
+.pagina-painel .checkbox-group input[type="checkbox"] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.pagina-painel .checkbox-group label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 0.92rem;
+  font-weight: 500;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
+}
+/* Ícones da fonte Tabler (mesmos glifos das classes ti-lock-open / ti-lock / ti-check) */
+.pagina-painel .checkbox-group label::before,
+.pagina-painel .checkbox-group input:checked + label::after {
+  font-family: "tabler-icons";
+  font-size: 1.15rem;
+  font-weight: normal;
+  line-height: 1;
+}
+.pagina-painel .checkbox-group label::before { content: "\eae1"; color: var(--primary); }
+.pagina-painel .checkbox-group label:hover {
+  border-color: var(--primary);
+  color: var(--primary-dark);
+}
+.pagina-painel .checkbox-group label:active { transform: scale(0.98); }
+
+/* Ligado: rosa claro com borda — destacado, mas diferente do botão "Bloquear Horário" */
+.pagina-painel .checkbox-group input:checked + label {
+  background: var(--primary-light);
+  border-color: var(--primary);
+  box-shadow: inset 0 0 0 1px var(--primary);
+  color: var(--primary-dark);
+  font-weight: 600;
+}
+.pagina-painel .checkbox-group input:checked + label::before { content: "\eae2"; color: var(--primary); }
+.pagina-painel .checkbox-group input:checked + label::after { content: "\ea5e"; color: var(--primary); }
+
+/* Foco pelo teclado (a checkbox escondida recebe o foco; o anel aparece no botão) */
+.pagina-painel .checkbox-group input:focus-visible + label {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.pagina-painel #horarios-bloquear {
+  grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+  gap: 8px;
+}
+.pagina-painel #horarios-bloquear .btn-horario {
+  min-height: 44px;
+  border-radius: var(--radius-full);
+  font-size: 0.85rem;
+}
+.pagina-painel #horarios-bloquear .btn-horario.disponivel:hover {
+  border-color: var(--primary);
+  color: var(--primary-dark);
+}
+.pagina-painel #horarios-bloquear .btn-horario.selecionado {
+  background: var(--primary-dark);
+  border-color: var(--primary-dark);
+  color: #fff;
+}
+.pagina-painel .btn-horario-bloqueado {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  min-height: 44px;
+  border: 1px dashed var(--border);
+  background: var(--bg-alt);
+  color: var(--text-muted);
+  opacity: 1;
+}
+
+.pagina-painel .banner-dia-bloqueado {
+  border-width: 1px;
+  border-radius: var(--pp-raio-sm);
+}
+.pagina-painel .banner-desfazer { min-height: 40px; }
+
+.pagina-painel .bloquear-lista-header {
+  margin-bottom: var(--space-md);
+  padding-bottom: var(--space-sm);
+}
+.pagina-painel .btn-remover-todos {
+  min-height: 40px;
+  padding: 0 0.9rem;
+  background: transparent;
+  border-width: 1px;
+}
+.pagina-painel .btn-remover-todos:hover {
+  background: var(--error-bg);
+  color: var(--error);
+}
+
+.pagina-painel .item-bloqueio {
+  gap: var(--space-md);
+  padding: 0.5rem 0.5rem 0.5rem 1rem;
+  border-radius: var(--pp-raio-sm);
+  background: var(--bg);
+}
+.pagina-painel .bloqueio-horario {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.95rem;
+}
+.pagina-painel .item-bloqueio .btn-remover {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--error);
+  font-size: 1.1rem;
+}
+.pagina-painel .item-bloqueio .btn-remover:hover {
+  background: var(--error);
+  border-color: var(--error);
+  color: #fff;
+}
+
+/* ─── Aba Dados ─── */
+.pagina-painel .dados-hero {
+  border-radius: 20px;
+  padding: var(--space-lg) var(--space-xl);
+  margin-bottom: var(--space-xl);
+  box-shadow: var(--shadow-md);
+}
+.pagina-painel .dados-hero-pre { color: rgba(255, 255, 255, 0.8); }
+.pagina-painel .dados-hero-hint { color: rgba(255, 255, 255, 0.65); }
+.pagina-painel .dados-hero-desc { color: rgba(255, 255, 255, 0.8); }
+
+.pagina-painel .dados-mes-titulo {
+  font-size: 1.35rem;
+  font-weight: 500;
+  border-bottom-width: 1px;
+  margin-top: var(--space-lg);
+  margin-bottom: var(--space-md);
+}
+.pagina-painel .dados-mes-titulo--grande { font-size: 1.6rem; }
+
+.pagina-painel .dado-card {
+  border-radius: var(--pp-raio);
+  padding: 1rem 1.15rem;
+  box-shadow: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.pagina-painel .dado-card:hover {
+  transform: none;
+  box-shadow: var(--shadow-sm);
+}
+.pagina-painel .dados-hero--clicavel.dado-card:hover { border-color: var(--primary); }
+
+.pagina-painel .dado-card--horizontal .dado-card-icone {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--pp-raio-sm);
+  background: var(--primary-light);
+  color: var(--primary-dark);
+  font-size: 1.3rem;
+}
+/* Números grandes; a variante pequena (--sm, textos dos destaques) mantém o tamanho do site */
+.pagina-painel .dado-valor:not(.dado-valor--sm) { font-size: 2rem; }
+
+.pagina-painel .receita-banner {
+  border-radius: 18px;
+  padding: var(--space-lg);
+  box-shadow: var(--shadow-sm);
+}
+.pagina-painel .receita-banner-label { color: rgba(255, 255, 255, 0.85); }
+
+/* ─── Modais ─── */
+.pagina-painel .modal-card {
+  max-width: 540px;
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-lg);
+}
+.pagina-painel .modal-header {
+  padding: var(--space-md) var(--space-lg);
+  background: var(--modal-header-bg, var(--primary-light));
+}
+[data-theme="dark"] .pagina-painel .modal-header {
+  background: var(--primary-light);
+}
+.pagina-painel .modal-titulo {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 500;
+}
+.pagina-painel .modal-fechar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 1.15rem;
+}
+.pagina-painel .modal-fechar:hover {
+  background: var(--surface);
+  color: var(--text);
+}
+.pagina-painel .modal-corpo {
+  padding: var(--space-lg);
+}
+
+/* Linhas "rótulo / valor" */
+.pagina-painel .modal-confirmar-itens { gap: 0; }
+.pagina-painel .modal-confirmar-item {
+  flex-direction: row;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  padding: 0.7rem 0;
+}
+.pagina-painel .modal-confirmar-label {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+}
+.pagina-painel .modal-confirmar-valor {
+  font-size: 0.95rem;
+  text-align: right;
+}
+
+.pagina-painel .modal-acoes {
+  gap: 0.6rem;
+  padding: var(--space-md) var(--space-lg);
+}
+.pagina-painel .modal-acoes .btn-secundario,
+.pagina-painel .modal-acoes .btn-primario,
+.pagina-painel .modal-acoes .btn-cancelar,
+.pagina-painel .modal-acoes .btn-excluir {
+  min-height: 44px;
+  border-radius: var(--radius-full);
+}
+.pagina-painel .modal-acoes .btn-cancelar,
+.pagina-painel .modal-acoes .btn-excluir {
+  padding: 0 1.1rem;
+  font-size: 0.85rem;
+}
+.pagina-painel .modal-fechar:focus-visible,
+.pagina-painel .modal-acoes button:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* Lista de agendamentos dentro do modal da aba Dados */
+.pagina-painel #modal-dados-ags-lista .card-agendamento { cursor: default; }
+
+/* ─── Toast ─── */
+.pagina-painel .toast {
+  bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
+  max-width: calc(100vw - 32px);
+  padding: 0.8rem 1.35rem;
+  font-size: 0.88rem;
+  font-weight: 500;
+  text-align: center;
+  white-space: normal;
+  box-shadow: var(--shadow-lg);
+}
+
+/* ─── Tela de login do painel ─── */
+.pagina-painel .tela-login {
+  background: var(--bg);
+}
+.pagina-painel .login-card {
+  max-width: 400px;
+  border-radius: 24px;
+  padding: var(--space-2xl) var(--space-xl) var(--space-xl);
+  box-shadow: var(--shadow-md);
+}
+.pagina-painel .login-logo {
+  font-size: 2.3rem;
+  font-weight: 500;
+}
+.pagina-painel .login-sub {
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+  margin-bottom: var(--space-xl);
+}
+.pagina-painel .login-card .form-group input:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-light);
+}
+.pagina-painel .login-card .btn-primario { min-height: 48px; }
+
+/* ─── Responsivo (mesmos breakpoints do site) ─── */
+@media (max-width: 768px) {
+  .pagina-painel .painel-conteudo {
+    padding: var(--space-lg) var(--space-md) var(--space-xl);
+  }
+  .pagina-painel .aba-titulo { font-size: 1.6rem; }
+
+  .pagina-painel .tab-btn {
+    font-size: 0.85rem;
+    min-height: 48px;
+  }
+
+  .pagina-painel .nav-data-titulo { font-size: 1.1rem; }
+
+  .pagina-painel .card-agendamento {
+    padding: 0.85rem 1rem 0.85rem 1.25rem;
+    gap: 0.75rem;
+  }
+  .pagina-painel .ag-horario {
+    font-size: 1.25rem;
+    min-width: 66px;
+    padding: 0.45rem 0.6rem;
+  }
+  .pagina-painel .card-ag-destaque {
+    padding: 1rem 1.1rem 1rem 1.4rem;
+  }
+  .pagina-painel .card-ag-destaque .ag-horario {
+    font-size: 1.5rem;
+    min-width: 76px;
+  }
+
+  .pagina-painel .bloquear-layout { grid-template-columns: 1fr; }
+
+  .pagina-painel .dados-hero { padding: var(--space-lg); }
+
+  .pagina-painel .modal-header { padding: var(--space-md); }
+  .pagina-painel .modal-corpo { padding: var(--space-md); }
+  .pagina-painel .modal-acoes { padding: var(--space-md); }
+}
+
+@media (max-width: 480px) {
+  /* "Voltar ao site" vira só ícone; o texto continua para leitores de tela */
+  .pagina-painel .btn-voltar-site {
+    width: 44px;
+    padding: 0;
+  }
+  .pagina-painel .btn-voltar-site span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .pagina-painel .btn-logout { padding: 0 0.9rem; }
+
+  .pagina-painel .painel-logo-nome { font-size: 1.35rem; }
+
+  .pagina-painel .tab-btn {
+    gap: 0.35rem;
+    padding: 0 0.5rem;
+    font-size: 0.8rem;
+  }
+
+  .pagina-painel .nav-data { padding: 0.5rem; }
+  .pagina-painel .nav-data-titulo { font-size: 1rem; }
+  .pagina-painel .btn-hoje {
+    padding: 0 0.75rem;
+    font-size: 0.72rem;
+  }
+
+  .pagina-painel .card-agendamento { padding: 0.75rem 0.85rem 0.75rem 1.1rem; }
+  .pagina-painel .card-agendamento::before { top: 12px; bottom: 12px; }
+  .pagina-painel .ag-horario {
+    font-size: 1.15rem;
+    min-width: 58px;
+  }
+
+  .pagina-painel .bloquear-form-card,
+  .pagina-painel .bloquear-lista-card { padding: var(--space-md); }
+  .pagina-painel #horarios-bloquear { grid-template-columns: repeat(4, 1fr); gap: 6px; }
+
+  .pagina-painel .dado-valor:not(.dado-valor--sm) { font-size: 1.7rem; }
+  .pagina-painel .login-card { padding: var(--space-xl) var(--space-lg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pagina-painel .btn-voltar-site,
+  .pagina-painel .btn-logout,
+  .pagina-painel .tab-btn,
+  .pagina-painel .btn-nav-data,
+  .pagina-painel .btn-hoje,
+  .pagina-painel .card-agendamento,
+  .pagina-painel .dado-card,
+  .pagina-painel .checkbox-group label {
+    transition: none;
+  }
+  .pagina-painel .card-agendamento,
+  .pagina-painel .item-bloqueio { animation: none; }
+}

@@ -84,6 +84,7 @@ function configurarEventos() {
   document.getElementById('bloquear-dia-inteiro').addEventListener('change', e => {
     document.getElementById('campo-horario-bloquear').style.display =
       e.target.checked ? 'none' : 'block';
+    atualizarBtnBloquear(); // texto do botão acompanha a opção "dia inteiro"
   });
 }
 
@@ -582,6 +583,11 @@ function selecionarHorarioBloqueio(btn, horario) {
 function atualizarBtnBloquear() {
   const btn = document.querySelector('#form-bloquear-campos [type="submit"]');
   if (!btn) return;
+  // Com "dia inteiro" ligado, é o dia todo que será bloqueado (os horários marcados são ignorados)
+  if (document.getElementById('bloquear-dia-inteiro')?.checked) {
+    btn.textContent = 'Bloquear o dia inteiro';
+    return;
+  }
   const n = _horariosSelecionados.size;
   btn.textContent = n > 1 ? `Bloquear ${n} horários` : 'Bloquear Horário';
 }

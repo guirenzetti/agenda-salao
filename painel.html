@@ -13,12 +13,13 @@
 
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.47.0/tabler-icons.min.css" integrity="sha384-PwEnNZvp50/uDLtKrd1s2D4Xe/y+fCVtEigigjik/PgHlDXUF1uJ32m7guk/XWYV" crossorigin="anonymous" />
   <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="painel.css" />
   <script src="theme.js"></script>
 
   <!-- Impede que robôs de busca indexem o painel -->
   <meta name="robots" content="noindex, nofollow" />
 </head>
-<body>
+<body class="pagina-painel">
 
   <!-- ═══════════════════════════════════════════════
        TELA DE LOGIN
@@ -81,7 +82,13 @@
             <div class="painel-logo-nome">Ju Rosa</div>
             <span class="painel-tag">Painel</span>
           </div>
-          <button id="btn-logout" class="btn-logout">Sair</button>
+          <div class="painel-header-acoes">
+            <a href="index.html" class="btn-voltar-site" aria-label="Voltar ao site">
+              <i class="ti ti-arrow-left" aria-hidden="true"></i>
+              <span>Voltar ao site</span>
+            </a>
+            <button id="btn-logout" class="btn-logout">Sair</button>
+          </div>
         </div>
       </div>
     </header>

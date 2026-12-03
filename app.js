@@ -84,6 +84,12 @@ async function verificarAuth() {
 
   atualizarHeaderLogado(perfil);
   atualizarIconeDropdown();
+
+  // Conta da Ju: o botão "Meus Agendamentos" do topo da página leva ao painel
+  if (ehContaAdmin(session.user.email)) {
+    const linkHero = document.querySelector('.hero-acoes a[href="meus-agendamentos.html"]');
+    if (linkHero) linkHero.href = 'painel.html';
+  }
 }
 
 // Header quando deslogada: botão "Entrar"
