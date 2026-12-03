@@ -251,7 +251,7 @@ const SERVICOS = [
 
 O painel usa login com **e-mail e senha** (configurados no Supabase Auth). Não há senha hardcoded no código.
 
-Quando a Ju está logada no site com o e-mail da administradora, aparece no topo da página um botão **Painel**, ao lado do botão da conta, que leva direto ao painel usando a mesma sessão (sem novo login). Para as clientes e para visitantes o botão não existe.
+Quando a Ju está logada no site com o e-mail da administradora, o botão da conta mostra **Ju** e o menu da conta traz o item **Painel** (no lugar de "Meus agendamentos" / "Agendar horário"), que leva direto ao painel usando a mesma sessão (sem novo login). Para as clientes o menu continua igual, sem esse item.
 
 O botão e a tela do painel são apenas a interface: quem decide o que cada conta pode ler ou alterar são as políticas RLS do Supabase, que verificam o e-mail do token de login.
 

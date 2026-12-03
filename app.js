@@ -96,10 +96,12 @@ function atualizarHeaderDeslogado() {
 
 // Header quando logada: dropdown com nome + opções
 function atualizarHeaderLogado(perfil) {
-  const nome = perfil?.nome?.split(' ')[0] || 'Olá';
+  const ehAdmin = ehContaAdmin(_perfil?.email);
+  // A conta da Ju não tem perfil com nome: no cabeçalho ela aparece como "Ju"
+  const nome = ehAdmin ? 'Ju' : (perfil?.nome?.split(' ')[0] || 'Olá');
   const primeiroNome = nome.charAt(0).toUpperCase() + nome.slice(1).toLowerCase();
   const inicial = primeiroNome.charAt(0);
-  document.getElementById('header-auth').innerHTML = `${botaoPainelAdmin(_perfil?.email)}
+  document.getElementById('header-auth').innerHTML = `
     <div class="user-dropdown" id="user-dropdown">
       <button type="button" class="user-dropdown-btn" onclick="toggleDropdown(event)" id="user-dropdown-btn"
               aria-haspopup="menu" aria-expanded="false" aria-controls="user-dropdown-menu">
@@ -124,11 +126,17 @@ function atualizarHeaderLogado(perfil) {
             <span class="user-dropdown-item-texto">Editar informações</span>
             <i class="ti ti-chevron-right user-dropdown-item-seta" aria-hidden="true"></i>
           </button>
+          ${ehAdmin ? `
+          <a role="menuitem" href="painel.html" class="user-dropdown-item">
+            <span class="user-dropdown-item-icon"><i class="ti ti-layout-dashboard" aria-hidden="true"></i></span>
+            <span class="user-dropdown-item-texto">Painel</span>
+            <i class="ti ti-chevron-right user-dropdown-item-seta" aria-hidden="true"></i>
+          </a>` : `
           <a role="menuitem" href="meus-agendamentos.html" class="user-dropdown-item">
             <span class="user-dropdown-item-icon"><i class="ti ti-calendar-event" aria-hidden="true"></i></span>
             <span class="user-dropdown-item-texto">Meus agendamentos</span>
             <i class="ti ti-chevron-right user-dropdown-item-seta" aria-hidden="true"></i>
-          </a>
+          </a>`}
           <button type="button" role="menuitemcheckbox" aria-checked="false" id="item-tema"
                   class="user-dropdown-item user-dropdown-tema"
                   onclick="event.stopPropagation();alternarTema();atualizarIconeDropdown()">

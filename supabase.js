@@ -17,21 +17,11 @@ const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
 const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 // E-mail da conta administrativa (Ju). Usado no site apenas para decidir o que
-// MOSTRAR (painel, botão de acesso). A permissão real é dada pelo banco: as
-// políticas RLS do Supabase comparam o e-mail do token de login com este mesmo valor.
+// MOSTRAR (painel, nome "Ju" e item "Painel" no menu da conta). A permissão real é
+// dada pelo banco: as políticas RLS do Supabase comparam o e-mail do token de login
+// com este mesmo valor.
 const ADMIN_EMAIL = 'jrrenzetti@gmail.com';
 
 function ehContaAdmin(email) {
   return typeof email === 'string' && email.trim().toLowerCase() === ADMIN_EMAIL;
-}
-
-// Atalho para o painel, exibido no cabeçalho só para a conta da Ju
-// (para as demais contas a função devolve texto vazio e o botão nem existe na página).
-function botaoPainelAdmin(email) {
-  if (!ehContaAdmin(email)) return '';
-  return `
-    <a href="painel.html" class="btn-painel-admin" aria-label="Abrir painel administrativo">
-      <i class="ti ti-layout-dashboard" aria-hidden="true"></i>
-      <span>Painel</span>
-    </a>`;
 }
