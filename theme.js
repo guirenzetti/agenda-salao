@@ -6,17 +6,14 @@
 })();
 
 function alternarTema() {
-  const atual = document.documentElement.getAttribute('data-theme');
-  const novo   = atual === 'dark' ? 'light' : 'dark';
-  document.documentElement.setAttribute('data-theme', novo);
+  const raiz  = document.documentElement;
+  const atual = raiz.getAttribute('data-theme');
+  const novo  = atual === 'dark' ? 'light' : 'dark';
+  // Suspende as transições durante a troca: todos os elementos mudam de cor
+  // no mesmo quadro, sem estados intermediários (ver .tema-trocando no CSS)
+  raiz.classList.add('tema-trocando');
+  raiz.setAttribute('data-theme', novo);
   localStorage.setItem('tema', novo);
-  atualizarIconeTema();
+  void raiz.offsetWidth; // aplica os novos estilos já com as transições desligadas
+  requestAnimationFrame(() => requestAnimationFrame(() => raiz.classList.remove('tema-trocando')));
 }
-
-function atualizarIconeTema() {
-  const escuro = document.documentElement.getAttribute('data-theme') === 'dark';
-  const icone  = document.getElementById('icone-tema');
-  if (icone) icone.textContent = escuro ? '☀️' : '🌙';
-}
-
-document.addEventListener('DOMContentLoaded', atualizarIconeTema);

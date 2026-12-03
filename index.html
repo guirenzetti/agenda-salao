@@ -5,14 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="Agende seu horário no Ju Rosa Salão de Beleza em Hortolândia - SP. Mechas, coloração, corte e muito mais." />
   <title>Ju Rosa — Salão de Beleza</title>
-  <link rel="icon" type="image/png" href="assets/logo.png" />
+  <link rel="icon" type="image/png" href="assets/favicon.png" />
 
   <!-- Google Fonts: Cormorant Garamond (elegante serif) + Jost (sans limpo) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Jost:wght@300;400;500;600&family=Nunito:ital,wght@1,300;1,400&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.47.0/tabler-icons.min.css" integrity="sha384-PwEnNZvp50/uDLtKrd1s2D4Xe/y+fCVtEigigjik/PgHlDXUF1uJ32m7guk/XWYV" crossorigin="anonymous" />
   <link rel="stylesheet" href="style.css" />
   <script src="theme.js"></script>
 </head>
@@ -108,6 +108,7 @@
                   <span class="passo-texto">Quais serviços você deseja?</span>
                 </div>
                 <div class="form-group">
+                  <p class="servicos-dica"><i class="ti ti-checks" aria-hidden="true"></i>Selecione um ou mais serviços</p>
                   <div class="servico-botoes-grid" id="servicos-botoes"></div>
                   <input type="hidden" id="servico" name="servico">
                 </div>
@@ -153,22 +154,27 @@
 
   <!-- ─── Modal Descrição do Serviço ─── -->
   <div id="modal-servico" class="modal-overlay hidden">
-    <div class="modal-card modal-card--servico">
-      <div class="modal-servico-banner">
-        <button class="modal-fechar modal-fechar--banner" onclick="fecharModalServico()">✕</button>
-        <div class="modal-servico-banner-orns"><span>✦</span><span>✦</span><span>✦</span></div>
-        <div class="modal-servico-banner-icone">✦</div>
-        <h3 id="modal-servico-titulo" class="modal-servico-banner-titulo"></h3>
-      </div>
-      <div class="modal-corpo">
-        <div class="modal-servico-meta">
-          <span class="modal-servico-meta-item">⏱ <span id="modal-servico-duracao"></span></span>
+    <div class="modal-card modal-card--servico" role="dialog" aria-modal="true" aria-labelledby="modal-servico-titulo">
+      <div class="ms-topo">
+        <span class="ms-alca" aria-hidden="true"></span>
+        <div class="ms-topo-linha">
+          <span class="ms-sobretitulo">✦ Ju Rosa · Serviço</span>
+          <button type="button" class="ms-fechar" onclick="fecharModalServico()" aria-label="Fechar">
+            <i class="ti ti-x" aria-hidden="true"></i>
+          </button>
         </div>
-        <p id="modal-servico-desc" class="modal-servico-desc"></p>
+        <h3 id="modal-servico-titulo" class="ms-titulo"></h3>
       </div>
-      <div class="modal-acoes">
-        <button class="btn-secundario" onclick="fecharModalServico()">Fechar</button>
-        <button class="btn-primario" onclick="agendarDoModal()">Agendar este serviço</button>
+      <div class="modal-corpo ms-corpo">
+        <div class="ms-meta">
+          <span class="ms-meta-label"><i class="ti ti-clock" aria-hidden="true"></i>Duração</span>
+          <span id="modal-servico-duracao" class="ms-meta-valor"></span>
+        </div>
+        <p id="modal-servico-desc" class="ms-desc"></p>
+      </div>
+      <div class="modal-acoes ms-acoes">
+        <button type="button" class="btn-secundario" onclick="fecharModalServico()">Fechar</button>
+        <button type="button" class="btn-primario" onclick="agendarDoModal()">Agendar este serviço</button>
       </div>
     </div>
   </div>
@@ -291,7 +297,7 @@
   </footer>
 
   <!-- Biblioteca Supabase (CDN) — deve vir antes dos scripts do site -->
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js" integrity="sha384-WNkkpSDVun++lc5olg6hk3UJoG6WIndnfdfLtjOTYBJYWqroRMUETn46wGgXAmM5" crossorigin="anonymous"></script>
 
   <!-- Configuração do banco de dados -->
   <script src="supabase.js"></script>

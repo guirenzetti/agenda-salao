@@ -184,6 +184,7 @@ function mudarData(n) {
 
 // Busca e exibe agendamentos (dia ou período)
 async function carregarAgendamentos() {
+  _agsCards.clear();
   const lista    = document.getElementById('lista-agendamentos');
   const tituloEl = document.getElementById('titulo-data');
   lista.innerHTML = '<div class="carregando">Carregando...</div>';
@@ -293,11 +294,13 @@ function renderizarCardAgendamento(ag, diaExibido = null, destaque = false) {
     horario = ag.horario.substring(0, 5);
   }
 
-  const agModal   = ehOriginal ? { ...ag, _ehOriginal: true } : ag;
-  const dadosJSON = escaparHTML(JSON.stringify(agModal));
+  // O objeto fica num registro em memória; o HTML leva só uma chave numérica.
+  // (Antes o JSON ia dentro do onclick, o que permitia injeção de código pelo nome da cliente.)
+  const agModal = ehOriginal ? { ...ag, _ehOriginal: true } : ag;
+  const chave   = registrarAgendamentoCard(agModal);
 
   return `
-    <div class="card-agendamento ag-${ehOriginal ? 'reagendado' : ag.status}${destaque ? ' card-ag-destaque' : ''}" onclick="abrirDetalhesPainel('${dadosJSON}')" style="cursor:pointer;">
+    <div class="card-agendamento ag-${ehOriginal ? 'reagendado' : ag.status}${destaque ? ' card-ag-destaque' : ''}" data-chave="${chave}" onclick="abrirDetalhesPainelPorChave(this.dataset.chave)" style="cursor:pointer;">
       <div class="ag-horario">${horario}</div>
       <div class="ag-info">
         <div class="ag-nome">${escaparHTML(ag.nome_cliente)}</div>
@@ -310,11 +313,25 @@ function renderizarCardAgendamento(ag, diaExibido = null, destaque = false) {
   `;
 }
 
+// Registro dos agendamentos exibidos nos cards (chave numérica → objeto)
+const _agsCards = new Map();
+let _proximaChaveCard = 0;
+
+function registrarAgendamentoCard(ag) {
+  const chave = String(++_proximaChaveCard);
+  _agsCards.set(chave, ag);
+  return chave;
+}
+
+function abrirDetalhesPainelPorChave(chave) {
+  const ag = _agsCards.get(chave);
+  if (ag) abrirDetalhesPainel(ag);
+}
+
 // Modal de detalhes do agendamento (painel)
 let _agDetalhe = null;
 
-function abrirDetalhesPainel(dadosJSON) {
-  const ag = JSON.parse(dadosJSON.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>'));
+function abrirDetalhesPainel(ag) {
   _agDetalhe = ag;
 
   const MESES = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
@@ -453,32 +470,6 @@ async function deletarAgendamento(id) {
   } catch (err) {
     console.error('Erro ao excluir agendamento:', err);
     mostrarToast('Erro ao excluir. Tente novamente.', 'erro');
-  }
-}
-
-// Altera o status de um agendamento (confirmar ou cancelar)
-async function alterarStatus(id, novoStatus, semConfirmar = false) {
-  if (!semConfirmar) {
-    const verbo = novoStatus === 'confirmado' ? 'confirmar' : 'cancelar';
-    if (!confirm(`Deseja ${verbo} este agendamento?`)) return;
-  }
-
-  try {
-    const { error } = await db
-      .from('agendamentos')
-      .update({ status: novoStatus })
-      .eq('id', id);
-
-    if (error) throw error;
-
-    mostrarToast(
-      novoStatus === 'confirmado' ? 'Agendamento confirmado! ✓' : 'Agendamento cancelado.',
-      novoStatus === 'confirmado' ? 'sucesso' : 'aviso'
-    );
-    await carregarAgendamentos();
-  } catch (err) {
-    console.error('Erro ao atualizar status:', err);
-    mostrarToast('Erro ao atualizar. Tente novamente.', 'erro');
   }
 }
 
@@ -839,7 +830,7 @@ function fecharModalDadosAgs() {
 function abrirProximoAgendamento() {
   const ag = _dadosAgsRef.proximo;
   if (!ag) return mostrarToast('Nenhum agendamento futuro.', 'aviso');
-  abrirDetalhesPainel(escaparHTML(JSON.stringify(ag)));
+  abrirDetalhesPainel(ag);
 }
 
 async function carregarDados() {
@@ -883,7 +874,7 @@ async function carregarDados() {
 
     const MESES_N = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
     const proxFmt = proximo
-      ? (() => { const d = new Date(proximo.data+'T12:00:00'); return `${String(d.getDate()).padStart(2,'0')} ${MESES_N[d.getMonth()]} · ${proximo.horario.substring(0,5)} — ${proximo.nome_cliente}`; })()
+      ? (() => { const d = new Date(proximo.data+'T12:00:00'); return `${String(d.getDate()).padStart(2,'0')} ${MESES_N[d.getMonth()]} · ${proximo.horario.substring(0,5)} — ${escaparHTML(proximo.nome_cliente)}`; })()
       : 'Nenhum agendamento futuro';
 
     const receitaSemana = agsSemana.reduce((t, ag) => t + getPrecoServico(ag.servico_nome), 0);
@@ -932,7 +923,7 @@ async function carregarDados() {
           <div class="dado-card-icone">✂️</div>
           <div class="dado-card-body">
             <div class="dado-label">Serviço mais pedido${top ? ` · <strong>${top[1]}×</strong>` : ''}</div>
-            <div class="dado-valor dado-valor--sm">${top ? top[0] : '—'}</div>
+            <div class="dado-valor dado-valor--sm">${top ? escaparHTML(top[0]) : '—'}</div>
           </div>
         </div>
       </div>
@@ -1010,7 +1001,8 @@ function escaparHTML(str) {
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
 }
 
 // Exibe uma notificação toast temporária na parte inferior da tela

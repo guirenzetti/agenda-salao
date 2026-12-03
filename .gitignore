@@ -4,3 +4,6 @@ Thumbs.db
 node_modules/
 playwright-report/
 test-results/
+
+# Credenciais locais do projeto de testes (nunca versionar)
+.env.teste

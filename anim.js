@@ -65,8 +65,8 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function observarCardsServico() {
-    document.querySelectorAll('.card-servico:not(.reveal)').forEach((el, i) => {
-      revelar(el, i * 0.09);
+    document.querySelectorAll('.servico-item:not(.reveal)').forEach((el, i) => {
+      revelar(el, (i % 4) * 0.07);
     });
   }
   const gridServicos = document.getElementById('servicos-grid');

@@ -67,7 +67,7 @@ async function handleRegistro(e) {
   e.preventDefault();
   const btn = document.getElementById('btn-registro');
 
-  const nome      = document.getElementById('reg-nome').value.trim().toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
+  const nome      = capitalizarNome(document.getElementById('reg-nome').value);
   const whatsapp  = document.getElementById('reg-whatsapp').value.trim();
   const email     = document.getElementById('reg-email').value.trim();
   const senha     = document.getElementById('reg-senha').value;
@@ -225,12 +225,18 @@ function aplicarMascaraWA(input) {
   input.value = v;
 }
 
+// Primeira letra de cada palavra em maiúscula ("ângela maria" → "Ângela Maria").
+// Não usa \b\w porque, em JavaScript, \w não reconhece letras acentuadas.
+function capitalizarNome(texto) {
+  return texto.trim().toLowerCase().replace(/(^|\s)(\S)/g, (_, espaco, letra) => espaco + letra.toUpperCase());
+}
+
 // Traduz mensagens de erro do Supabase para português
 function traduzirErro(msg) {
   if (msg.includes('Invalid login credentials')) return 'E-mail ou senha incorretos.';
   if (msg.includes('Email not confirmed'))        return 'Confirme seu e-mail antes de entrar.';
   if (msg.includes('User already registered'))    return 'Este e-mail já possui conta. Tente fazer login.';
-  if (msg.includes('Password should be'))         return 'A senha deve ter pelo menos 6 dígitos.';
+  if (msg.includes('Password should be'))         return 'A senha deve ter pelo menos 6 caracteres (letras ou números).';
   if (msg.includes('Unable to validate'))         return 'Endereço de e-mail inválido.';
   return 'Ocorreu um erro. Tente novamente.';
 }

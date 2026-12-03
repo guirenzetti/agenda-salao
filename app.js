@@ -74,7 +74,7 @@ async function verificarAuth() {
     .eq('id', _clienteId)
     .single();
 
-  if (perfil?.nome) perfil.nome = perfil.nome.toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
+  if (perfil?.nome) perfil.nome = capitalizarNome(perfil.nome);
   _perfil = { ...(perfil || {}), email: session.user.email };
 
 
@@ -101,65 +101,112 @@ function atualizarHeaderLogado(perfil) {
   const inicial = primeiroNome.charAt(0);
   document.getElementById('header-auth').innerHTML = `
     <div class="user-dropdown" id="user-dropdown">
-      <button class="user-dropdown-btn" onclick="toggleDropdown(event)" id="user-dropdown-btn">
-        <span class="user-dropdown-avatar">${escaparHTML(inicial)}</span>
-        ${escaparHTML(primeiroNome)}
-        <span class="user-dropdown-arrow">▼</span>
+      <button type="button" class="user-dropdown-btn" onclick="toggleDropdown(event)" id="user-dropdown-btn"
+              aria-haspopup="menu" aria-expanded="false" aria-controls="user-dropdown-menu">
+        <span class="user-dropdown-avatar" aria-hidden="true">${escaparHTML(inicial)}</span>
+        <span class="user-dropdown-btn-nome">${escaparHTML(primeiroNome)}</span>
+        <i class="ti ti-chevron-down user-dropdown-arrow" aria-hidden="true"></i>
       </button>
-      <div class="user-dropdown-menu hidden" id="user-dropdown-menu">
+      <div class="user-dropdown-menu hidden" id="user-dropdown-menu" role="menu" aria-label="Menu da conta">
         <div class="user-dropdown-header">
-          <div class="user-dropdown-header-avatar">${escaparHTML(inicial)}</div>
+          <div class="user-dropdown-header-avatar" aria-hidden="true">${escaparHTML(inicial)}</div>
           <div class="user-dropdown-header-info">
-            <div class="user-dropdown-header-nome">${escaparHTML(primeiroNome)}</div>
             <div class="user-dropdown-header-sub">Bem-vinda de volta ✦</div>
+            <div class="user-dropdown-header-nome">${escaparHTML(primeiroNome)}</div>
           </div>
-          <button class="user-dropdown-fechar" onclick="event.stopPropagation();toggleDropdown(event)" title="Fechar">✕</button>
-        </div>
-        <button class="user-dropdown-item" onclick="abrirModalPerfil()">
-          <span class="user-dropdown-item-icon">✎</span>
-          Editar informações
-        </button>
-        <a href="meus-agendamentos.html" class="user-dropdown-item">
-          <span class="user-dropdown-item-icon">✦</span>
-          Meus agendamentos
-        </a>
-        <div class="user-dropdown-item user-dropdown-tema">
-          <span class="user-dropdown-item-icon">☽</span>
-          <span>Modo escuro</span>
-          <button class="toggle-tema" id="toggle-tema" onclick="event.stopPropagation();alternarTema();atualizarIconeDropdown()" aria-label="Alternar modo escuro">
-            <span class="toggle-tema-bolinha"></span>
+          <button type="button" class="user-dropdown-fechar" onclick="toggleDropdown(event)" aria-label="Fechar menu">
+            <i class="ti ti-x" aria-hidden="true"></i>
           </button>
         </div>
-        <div class="user-dropdown-divider"></div>
-        <button class="user-dropdown-item sair" onclick="sairConta()">
-          <span class="user-dropdown-item-icon">⇤</span>
-          Sair
-        </button>
+        <div class="user-dropdown-lista">
+          <button type="button" role="menuitem" class="user-dropdown-item" onclick="abrirModalPerfil()">
+            <span class="user-dropdown-item-icon"><i class="ti ti-user-edit" aria-hidden="true"></i></span>
+            <span class="user-dropdown-item-texto">Editar informações</span>
+            <i class="ti ti-chevron-right user-dropdown-item-seta" aria-hidden="true"></i>
+          </button>
+          <a role="menuitem" href="meus-agendamentos.html" class="user-dropdown-item">
+            <span class="user-dropdown-item-icon"><i class="ti ti-calendar-event" aria-hidden="true"></i></span>
+            <span class="user-dropdown-item-texto">Meus agendamentos</span>
+            <i class="ti ti-chevron-right user-dropdown-item-seta" aria-hidden="true"></i>
+          </a>
+          <button type="button" role="menuitemcheckbox" aria-checked="false" id="item-tema"
+                  class="user-dropdown-item user-dropdown-tema"
+                  onclick="event.stopPropagation();alternarTema();atualizarIconeDropdown()">
+            <span class="user-dropdown-item-icon"><i class="ti ti-moon" aria-hidden="true"></i></span>
+            <span class="user-dropdown-item-texto">Modo escuro</span>
+            <span class="toggle-tema" id="toggle-tema" aria-hidden="true"><span class="toggle-tema-bolinha"></span></span>
+          </button>
+        </div>
+        <div class="user-dropdown-divider" role="separator"></div>
+        <div class="user-dropdown-lista">
+          <button type="button" role="menuitem" class="user-dropdown-item sair" onclick="sairConta()">
+            <span class="user-dropdown-item-icon"><i class="ti ti-logout" aria-hidden="true"></i></span>
+            <span class="user-dropdown-item-texto">Sair</span>
+          </button>
+        </div>
       </div>
     </div>`;
+}
+
+
+// ─── Menu do usuário: abertura/fechamento animados ───
+let _menuTimer = null;
+
+function abrirMenuUsuario() {
+  const menu = document.getElementById('user-dropdown-menu');
+  const btn  = document.getElementById('user-dropdown-btn');
+  if (!menu || !btn) return;
+  clearTimeout(_menuTimer);
+  menu.classList.remove('hidden', 'fechando');
+  btn.classList.add('aberto');
+  btn.setAttribute('aria-expanded', 'true');
+}
+
+function fecharMenuUsuario() {
+  const menu = document.getElementById('user-dropdown-menu');
+  const btn  = document.getElementById('user-dropdown-btn');
+  if (btn) { btn.classList.remove('aberto'); btn.setAttribute('aria-expanded', 'false'); }
+  if (!menu || menu.classList.contains('hidden') || menu.classList.contains('fechando')) return;
+  menu.classList.add('fechando');
+  clearTimeout(_menuTimer);
+  _menuTimer = setTimeout(() => {
+    menu.classList.add('hidden');
+    menu.classList.remove('fechando');
+  }, window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 160);
 }
 
 function toggleDropdown(e) {
   e.stopPropagation();
   const menu = document.getElementById('user-dropdown-menu');
-  const btn  = document.getElementById('user-dropdown-btn');
-  const aberto = !menu.classList.contains('hidden');
-  menu.classList.toggle('hidden');
-  btn.classList.toggle('aberto', !aberto);
+  const aberto = menu && !menu.classList.contains('hidden') && !menu.classList.contains('fechando');
+  aberto ? fecharMenuUsuario() : abrirMenuUsuario();
 }
 
-document.addEventListener('click', () => {
+// Clique fora fecha o menu. Cliques em áreas neutras do próprio menu (cabeçalho,
+// espaços entre opções) são ignorados; as opções fecham o menu ao executar a ação.
+document.addEventListener('click', e => {
+  const dentro = e.target.closest && e.target.closest('#user-dropdown-menu');
+  if (dentro && !e.target.closest('.user-dropdown-item:not(.user-dropdown-tema)')) return;
+  fecharMenuUsuario();
+});
+
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
   const menu = document.getElementById('user-dropdown-menu');
-  const btn  = document.getElementById('user-dropdown-btn');
-  if (menu) { menu.classList.add('hidden'); }
-  if (btn)  { btn.classList.remove('aberto'); }
+  if (menu && !menu.classList.contains('hidden')) {
+    fecharMenuUsuario();
+    document.getElementById('user-dropdown-btn')?.focus();
+  }
 });
 
 function atualizarIconeDropdown() {
   const escuro  = document.documentElement.getAttribute('data-theme') === 'dark';
   const toggle  = document.getElementById('toggle-tema');
+  const item    = document.getElementById('item-tema');
   if (toggle) toggle.classList.toggle('ativo', escuro);
+  if (item)   item.setAttribute('aria-checked', String(escuro));
 }
+
 
 function abrirModalPerfil() {
   document.getElementById('perfil-nome').value            = _perfil?.nome     || '';
@@ -180,7 +227,7 @@ function fecharModalPerfil() {
 }
 
 async function salvarPerfil() {
-  const nome           = document.getElementById('perfil-nome').value.trim().toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
+  const nome           = capitalizarNome(document.getElementById('perfil-nome').value);
   const whatsapp       = document.getElementById('perfil-whatsapp').value.trim();
   const email          = document.getElementById('perfil-email').value.trim();
   const novaSenha      = document.getElementById('perfil-nova-senha').value;
@@ -192,7 +239,7 @@ async function salvarPerfil() {
 
   if (!nome) { erroEl.textContent = 'Por favor, informe seu nome.'; erroEl.style.display = 'block'; return; }
   if (novaSenha && novaSenha !== confirmarSenha) { erroEl.textContent = 'As senhas não coincidem.'; erroEl.style.display = 'block'; return; }
-  if (novaSenha && novaSenha.length < 6) { erroEl.textContent = 'A nova senha deve ter pelo menos 6 dígitos.'; erroEl.style.display = 'block'; return; }
+  if (novaSenha && novaSenha.length < 6) { erroEl.textContent = 'A nova senha deve ter pelo menos 6 caracteres (letras ou números).'; erroEl.style.display = 'block'; return; }
 
   btn.disabled = true;
   btn.textContent = 'Salvando...';
@@ -249,18 +296,23 @@ async function confirmarSaida() {
 
 function renderizarCards() {
   const grid = document.getElementById('servicos-grid');
+  // Lista editorial numerada; <wbr> após "/" permite quebra elegante em nomes longos
   grid.innerHTML = SERVICOS.map((s, i) => `
-    <div class="card-servico animar" style="animation-delay:${i * 0.08}s" onclick="abrirModalServico(${i})">
-      <div class="card-servico-icone">✦</div>
-      <h3 class="card-servico-nome">${escaparHTML(s.nome)}</h3>
-      <div class="card-servico-duracao">${formatarDuracao(s.duracao)}</div>
-    </div>
+    <button type="button" class="servico-item" onclick="abrirModalServico(${i})">
+      <span class="servico-item-num">${String(i + 1).padStart(2, '0')}</span>
+      <span class="servico-item-corpo">
+        <span class="servico-item-nome">${escaparHTML(s.nome).replace(/\//g, '/<wbr>')}</span>
+        <span class="servico-item-duracao"><i class="ti ti-clock" aria-hidden="true"></i>${formatarDuracao(s.duracao)}</span>
+      </span>
+      <span class="servico-item-seta" aria-hidden="true"><i class="ti ti-arrow-up-right"></i></span>
+    </button>
   `).join('');
 }
 
 // ─── Modal de Serviço ────────────────────────────────────────
 
 let _modalServicoNome = null;
+let _modalServicoTimer = null; // ocultação adiada para a animação de saída
 
 function abrirModalServico(idx) {
   const s = SERVICOS[idx];
@@ -268,14 +320,25 @@ function abrirModalServico(idx) {
   document.getElementById('modal-servico-titulo').textContent = s.nome;
   document.getElementById('modal-servico-duracao').textContent = formatarDuracao(s.duracao);
   document.getElementById('modal-servico-desc').textContent = s.descricao;
-  document.getElementById('modal-servico').classList.remove('hidden');
+  const modal = document.getElementById('modal-servico');
+  clearTimeout(_modalServicoTimer);
+  modal.classList.remove('fechando', 'hidden');
+  modal.querySelector('.ms-corpo').scrollTop = 0;
   document.body.style.overflow = 'hidden';
 }
 
 function fecharModalServico() {
-  document.getElementById('modal-servico').classList.add('hidden');
+  const modal = document.getElementById('modal-servico');
   document.body.style.overflow = '';
   _modalServicoNome = null;
+  if (modal.classList.contains('hidden')) return;
+  const reduzir = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  modal.classList.add('fechando');
+  clearTimeout(_modalServicoTimer);
+  _modalServicoTimer = setTimeout(() => {
+    modal.classList.add('hidden');
+    modal.classList.remove('fechando');
+  }, reduzir ? 0 : 280);
 }
 
 function agendarDoModal() {
@@ -311,7 +374,21 @@ function renderizarBotoesServico() {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'btn-servico';
-    btn.innerHTML = `<span class="btn-servico-nome">${escaparHTML(s.nome)}</span><span class="btn-servico-duracao">${formatarDuracao(s.duracao)}</span>`;
+    // Apresentação: caixa de marcação + nome/duração + etiqueta "Selecionado".
+    // .btn-servico-nome continua contendo apenas o nome (usado pela lógica abaixo).
+    btn.innerHTML = `
+      <span class="btn-servico-check" aria-hidden="true"><i class="ti ti-plus btn-servico-check-mais"></i><i class="ti ti-check btn-servico-check-ok"></i></span>
+      <span class="btn-servico-info">
+        <span class="btn-servico-nome">${escaparHTML(s.nome)}</span>
+        <span class="btn-servico-meta">
+          <span class="btn-servico-duracao"><i class="ti ti-clock" aria-hidden="true"></i>${formatarDuracao(s.duracao)}</span>
+          <span class="btn-servico-tag" aria-hidden="true"><i class="ti ti-check"></i>Selecionado</span>
+        </span>
+      </span>`;
+    // Acessibilidade: espelha a classe .selecionado em aria-pressed, sem tocar na lógica
+    btn.setAttribute('aria-pressed', 'false');
+    new MutationObserver(() => btn.setAttribute('aria-pressed', String(btn.classList.contains('selecionado'))))
+      .observe(btn, { attributes: true, attributeFilter: ['class'] });
     btn.addEventListener('click', () => {
       const EXCLUSIVOS = ['Mechas/Reflexo/Luzes', 'Mechas/Reflexo/Luzes Meia Cabeça'];
       const esteNome = s.nome;
@@ -821,9 +898,16 @@ function formatarDuracao(minutos) {
   return `${h}h${m}min`;
 }
 
+// Primeira letra de cada palavra em maiúscula ("ângela maria" → "Ângela Maria").
+// Não usa \b\w porque, em JavaScript, \w não reconhece letras acentuadas.
+function capitalizarNome(texto) {
+  return texto.trim().toLowerCase().replace(/(^|\s)(\S)/g, (_, espaco, letra) => espaco + letra.toUpperCase());
+}
+
 function escaparHTML(str) {
   return String(str)
     .replace(/&/g, '&amp;').replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    .replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
 }
 
