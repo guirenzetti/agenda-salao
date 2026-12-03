@@ -2,9 +2,6 @@
 // painel.js — Lógica do painel administrativo da Ju Rosa
 // ============================================================
 
-// ─── Admin autorizado ────────────────────────────────────────
-const ADMIN_EMAIL = 'jrrenzetti@gmail.com';
-
 // ─── Constantes ──────────────────────────────────────────────
 const HORARIOS = [
   '09:00', '09:30', '10:00', '10:30', '11:00', '11:30',
@@ -34,11 +31,18 @@ document.addEventListener('DOMContentLoaded', () => {
   configurarEventos();
 });
 
-// Verifica sessão ativa do Supabase
+// Verifica sessão ativa do Supabase.
+// A tela do painel só é exibida para a conta da Ju; os dados, porém, são protegidos
+// pelas políticas RLS do banco — esconder a tela não é a proteção principal.
 async function verificarSessao() {
   const { data: { session } } = await db.auth.getSession();
-  if (session?.user?.email === ADMIN_EMAIL) {
+  if (!session) return;
+  if (ehContaAdmin(session.user?.email)) {
     mostrarPainel();
+  } else {
+    const erroEl = document.getElementById('erro-login');
+    erroEl.textContent = 'Esta área é exclusiva da administradora do salão.';
+    erroEl.style.display = 'block';
   }
 }
 
@@ -112,7 +116,7 @@ async function fazerLogin(email, senha) {
   const erroEl = document.getElementById('erro-login');
   erroEl.style.display = 'none';
 
-  if (email !== ADMIN_EMAIL) {
+  if (!ehContaAdmin(email)) {
     erroEl.textContent = 'Acesso não autorizado.';
     erroEl.style.display = 'block';
     return;

@@ -204,32 +204,7 @@ No Netlify, vá em **Domain settings** para configurar um domínio próprio como
 
 ---
 
-## 3. Configurar notificações no WhatsApp
-
-Quando uma cliente agenda, o site envia automaticamente uma mensagem para a Ju via **CallMeBot** (gratuito).
-
-### 3.1 Ativar o CallMeBot
-
-1. No WhatsApp da Ju, envie para **+34 644 66 77 30**:
-   ```
-   I allow callmebot to send me messages
-   ```
-2. Aguarde a resposta com a **API Key** (ex: `1234567`)
-
-### 3.2 Configurar no site
-
-Abra `supabase.js` e preencha:
-
-```js
-const WA_NUMERO_JU        = '5519999999999'; // número da Ju (sem o +)
-const WA_CALLMEBOT_APIKEY = '1234567';       // API Key recebida
-```
-
-> Para desativar, deixe os campos com `''`.
-
----
-
-## 4. Adicionar ou remover serviços
+## 3. Adicionar ou remover serviços
 
 Os serviços estão em `app.js`, no array `SERVICOS`:
 
@@ -250,13 +225,12 @@ const SERVICOS = [
 
 ---
 
-## 5. Referência rápida
+## 4. Referência rápida
 
 | O que mudar | Onde |
 |---|---|
-| E-mail do admin | `painel.js` — constante `ADMIN_EMAIL` |
+| E-mail da administradora | `supabase.js` — constante `ADMIN_EMAIL` **e** as políticas RLS no Supabase (precisam ter o mesmo e-mail) |
 | URL e chave do banco | `supabase.js` |
-| WhatsApp (número e API key) | `supabase.js` |
 | Lista de serviços | `app.js` — array `SERVICOS` |
 | Horários de atendimento | `app.js` — array `HORARIOS` |
 | Dias de atendimento | `app.js` — array `DIAS_FUNCIONAMENTO` |
@@ -265,7 +239,7 @@ const SERVICOS = [
 
 ---
 
-## 6. Páginas do site
+## 5. Páginas do site
 
 | Página | URL | Para quem |
 |---|---|---|
@@ -277,9 +251,13 @@ const SERVICOS = [
 
 O painel usa login com **e-mail e senha** (configurados no Supabase Auth). Não há senha hardcoded no código.
 
+Quando a Ju está logada no site com o e-mail da administradora, aparece no topo da página um botão **Painel**, ao lado do botão da conta, que leva direto ao painel usando a mesma sessão (sem novo login). Para as clientes e para visitantes o botão não existe.
+
+O botão e a tela do painel são apenas a interface: quem decide o que cada conta pode ler ou alterar são as políticas RLS do Supabase, que verificam o e-mail do token de login.
+
 ---
 
-## 7. O que a Ju pode fazer no painel
+## 6. O que a Ju pode fazer no painel
 
 - **Aba Agendamentos:** navegar por dia, semana, mês ou ano; ver detalhes de cada agendamento; cancelar agendamentos; excluir agendamentos cancelados
 - **Aba Bloquear Horários:** bloquear horários específicos ou o dia inteiro (folga, feriados); ver e remover bloqueios existentes
@@ -287,18 +265,19 @@ O painel usa login com **e-mail e senha** (configurados no Supabase Auth). Não 
 
 ---
 
-## 8. Como funciona o agendamento
+## 7. Como funciona o agendamento
 
 1. A cliente seleciona o serviço — o site calcula automaticamente os slots necessários conforme a duração
 2. Ela escolhe a data e o horário disponível
-3. Ao confirmar, o agendamento fica com status `confirmado` imediatamente
-4. A Ju recebe notificação no WhatsApp (se configurado)
-5. Os slots do serviço + 30 min de intervalo ficam automaticamente bloqueados para novas reservas
-6. A cliente pode **reagendar** pela área "Meus Agendamentos" — a data original fica registrada no histórico
+3. Ao confirmar, o agendamento fica com status `confirmado` imediatamente e aparece no painel da Ju
+4. Os slots do serviço + 30 min de intervalo ficam automaticamente bloqueados para novas reservas
+5. A cliente pode **reagendar** pela área "Meus Agendamentos" — a data original fica registrada no histórico
+
+O site não envia mensagens automáticas: novos agendamentos, cancelamentos e reagendamentos são acompanhados pelo painel.
 
 ---
 
-## 9. Testes automatizados
+## 8. Testes automatizados
 
 O projeto inclui uma suite de testes com **Playwright** cobrindo 32 cenários: autenticação, fluxo de agendamento, cancelamento, segurança do painel e XSS.
 

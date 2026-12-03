@@ -326,7 +326,7 @@ Nenhuma página define um header ou meta-tag `Content-Security-Policy`. Isso dei
 ```
 Content-Security-Policy: default-src 'self'; 
   script-src 'self' https://cdn.jsdelivr.net https://fonts.googleapis.com;
-  connect-src 'self' https://gsuwspigeuqdkyezegrh.supabase.co https://api.callmebot.com;
+  connect-src 'self' https://gsuwspigeuqdkyezegrh.supabase.co;
   style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net;
   font-src https://fonts.gstatic.com https://cdn.jsdelivr.net;
   img-src 'self' data:;

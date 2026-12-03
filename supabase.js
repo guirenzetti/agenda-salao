@@ -16,18 +16,22 @@ const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
 // (a biblioteca @supabase/supabase-js é carregada via CDN nos arquivos HTML)
 const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-// ============================================================
-// Notificação WhatsApp via CallMeBot (gratuito)
-// ============================================================
-// INSTRUÇÕES PARA CONFIGURAR:
-// 1. Envie "I allow callmebot to send me messages" para o número
-//    +34 644 66 77 30 no WhatsApp (número do CallMeBot)
-// 2. Você receberá uma mensagem com sua API Key
-// 3. Cole o número da Ju (com código do país, sem o +) em WA_NUMERO_JU
-//    Exemplo brasileiro: '5519999999999'
-// 4. Cole a API Key recebida em WA_CALLMEBOT_APIKEY
-// Deixe os valores vazios ('') para desativar as notificações
-// ============================================================
+// E-mail da conta administrativa (Ju). Usado no site apenas para decidir o que
+// MOSTRAR (painel, botão de acesso). A permissão real é dada pelo banco: as
+// políticas RLS do Supabase comparam o e-mail do token de login com este mesmo valor.
+const ADMIN_EMAIL = 'jrrenzetti@gmail.com';
 
-const WA_NUMERO_JU       = '5519996365809';
-const WA_CALLMEBOT_APIKEY = '8886251';
+function ehContaAdmin(email) {
+  return typeof email === 'string' && email.trim().toLowerCase() === ADMIN_EMAIL;
+}
+
+// Atalho para o painel, exibido no cabeçalho só para a conta da Ju
+// (para as demais contas a função devolve texto vazio e o botão nem existe na página).
+function botaoPainelAdmin(email) {
+  if (!ehContaAdmin(email)) return '';
+  return `
+    <a href="painel.html" class="btn-painel-admin" aria-label="Abrir painel administrativo">
+      <i class="ti ti-layout-dashboard" aria-hidden="true"></i>
+      <span>Painel</span>
+    </a>`;
+}

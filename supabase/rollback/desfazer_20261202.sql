@@ -1,18 +1,15 @@
 -- ============================================================
 -- desfazer_20261202.sql
--- Reverte as migrations 20261202000001 a 20261202000005, na ordem inversa,
+-- Reverte as migrations 20261202000001 a 20261202000004, na ordem inversa,
 -- devolvendo o banco ao estado de 20260602000000_estado_inicial.sql.
 --
 -- Não apaga agendamentos nem perfis. Remove apenas o que as migrations criaram
--- (tabela servicos, colunas duracao_min e avisos_enviados, funções, triggers,
--- restrições e índices) e recria as políticas originais.
+-- (tabela servicos, coluna duracao_min, funções, triggers, restrições e
+-- índices) e recria as políticas originais.
 -- Usar somente se for necessário voltar atrás.
 -- ============================================================
 
 begin;
-
--- 5) avisos
-drop function if exists public.marcar_aviso(uuid, text);
 
 -- 4) perfil automático
 drop trigger if exists ao_criar_usuario on auth.users;
@@ -57,7 +54,6 @@ drop index if exists public.agendamentos_cliente_id_idx;
 alter table public.agendamentos drop constraint if exists agendamentos_sem_sobreposicao;
 alter table public.agendamentos drop constraint if exists agendamentos_duracao_positiva;
 alter table public.agendamentos drop column if exists duracao_min;
-alter table public.agendamentos drop column if exists avisos_enviados;
 alter table public.clientes drop constraint if exists clientes_nome_preenchido;
 alter table public.clientes drop constraint if exists clientes_whatsapp_valido;
 drop function if exists public.whatsapp_valido(text);

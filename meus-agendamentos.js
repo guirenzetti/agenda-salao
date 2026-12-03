@@ -24,11 +24,6 @@ const DIAS_FUNC_REAG  = [2, 3, 4, 5, 6];
 const MESES_REAG      = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
 const DIAS_CAL_REAG   = ['D','S','T','Q','Q','S','S'];
 
-const DIAS_SEMANA = [
-  'Domingo', 'Segunda-feira', 'Terça-feira', 'Quarta-feira',
-  'Quinta-feira', 'Sexta-feira', 'Sábado'
-];
-
 let _clienteId = null;
 let _agendamentosCache = [];
 
@@ -181,7 +176,7 @@ function renderizarCard(ag, podeCancelar, i = 0) {
 function _getDados(id) {
   const ag = _agendamentosCache.find(a => a.id === id);
   if (!ag) return null;
-  return { id: ag.id, servico: ag.servico_nome, data: ag.data, horario: ag.horario.substring(0,5), nome: ag.nome_cliente, whatsapp: ag.whatsapp };
+  return { id: ag.id, servico: ag.servico_nome, data: ag.data, horario: ag.horario.substring(0,5) };
 }
 
 function abrirDetalhesPorId(id, podeCancelar) {
@@ -243,9 +238,6 @@ async function confirmarCancelamento() {
       .eq('cliente_id', _clienteId);
 
     if (error) throw error;
-
-    // Notifica a Ju via WhatsApp
-    notificarJuCancelamento(dados);
 
     fecharModalCancelar();
     mostrarToast('Agendamento cancelado.', 'aviso');
@@ -551,44 +543,12 @@ async function confirmarReagendamento() {
   }
 }
 
-// ─── Notificação WhatsApp para a Ju ──────────────────────────
-
-async function notificarJuCancelamento(dados) {
-  if (!WA_NUMERO_JU || !WA_CALLMEBOT_APIKEY) return;
-
-  const duracao    = SERVICOS_DURACAO[dados.servico];
-  const duracaoStr = duracao ? ` (${formatarDuracao(duracao)})` : '';
-
-  const msg = encodeURIComponent(
-    `❌ Agendamento cancelado pela cliente!\n\n` +
-    `👤 ${dados.nome}\n` +
-    `📱 ${dados.whatsapp}\n` +
-    `✂️ ${dados.servico}${duracaoStr}\n` +
-    `📅 ${formatarDataExibicao(dados.data)}\n` +
-    `🕐 ${dados.horario}\n\n` +
-    `O horário ficou disponível novamente.`
-  );
-
-  try {
-    await fetch(
-      `https://api.callmebot.com/whatsapp.php?phone=${WA_NUMERO_JU}&text=${msg}&apikey=${WA_CALLMEBOT_APIKEY}`,
-      { mode: 'no-cors' }
-    );
-  } catch (err) {
-    console.warn('Notificação de cancelamento não enviada:', err);
-  }
-}
-
 // ─── Utilitários ─────────────────────────────────────────────
 
 function obterDataISO(date) {
   return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;
 }
 
-function formatarDataExibicao(dateStr) {
-  const d = new Date(dateStr + 'T12:00:00');
-  return `${DIAS_SEMANA[d.getDay()]}, ${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()}`;
-}
 
 function formatarDuracao(minutos) {
   const h = Math.floor(minutos / 60);
@@ -617,7 +577,7 @@ function atualizarHeader(perfil) {
   const nome = perfil?.nome?.split(' ')[0] || 'Olá';
   const primeiroNome = nome.charAt(0).toUpperCase() + nome.slice(1).toLowerCase();
   const inicial = primeiroNome.charAt(0);
-  document.getElementById('header-auth').innerHTML = `
+  document.getElementById('header-auth').innerHTML = `${botaoPainelAdmin(window._perfilAtual?.email)}
     <div class="user-dropdown" id="user-dropdown">
       <button type="button" class="user-dropdown-btn" onclick="toggleDropdown(event)" id="user-dropdown-btn"
               aria-haspopup="menu" aria-expanded="false" aria-controls="user-dropdown-menu">

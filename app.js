@@ -99,7 +99,7 @@ function atualizarHeaderLogado(perfil) {
   const nome = perfil?.nome?.split(' ')[0] || 'Olá';
   const primeiroNome = nome.charAt(0).toUpperCase() + nome.slice(1).toLowerCase();
   const inicial = primeiroNome.charAt(0);
-  document.getElementById('header-auth').innerHTML = `
+  document.getElementById('header-auth').innerHTML = `${botaoPainelAdmin(_perfil?.email)}
     <div class="user-dropdown" id="user-dropdown">
       <button type="button" class="user-dropdown-btn" onclick="toggleDropdown(event)" id="user-dropdown-btn"
               aria-haspopup="menu" aria-expanded="false" aria-controls="user-dropdown-menu">
@@ -694,9 +694,6 @@ async function confirmarAgendamentoFinal() {
 
     if (error) throw error;
 
-    // Notifica a Ju via WhatsApp (falha silenciosa)
-    notificarJu({ nome_cliente: nome, whatsapp, servico_nome: servicoNome, data, horario });
-
     exibirConfirmacao({ nome, servico: servicoNome, data, horario });
 
   } catch (err) {
@@ -842,30 +839,6 @@ function revelarPassoData() {
   if (!passo || !passo.classList.contains('oculto-passo')) return;
   passo.classList.remove('oculto-passo');
   requestAnimationFrame(() => requestAnimationFrame(() => passo.classList.add('entrando')));
-}
-
-// ─── Notificação WhatsApp via CallMeBot ──────────────────────
-
-async function notificarJu(ag) {
-  if (!WA_NUMERO_JU || !WA_CALLMEBOT_APIKEY) return;
-
-  const msg = encodeURIComponent(
-    `🌸 Novo agendamento!\n\n` +
-    `👤 ${ag.nome_cliente}\n` +
-    `📱 ${ag.whatsapp}\n` +
-    `✂️ ${ag.servico_nome}\n` +
-    `📅 ${formatarDataExibicao(ag.data)}\n` +
-    `🕐 ${ag.horario}`
-  );
-
-  try {
-    await fetch(
-      `https://api.callmebot.com/whatsapp.php?phone=${WA_NUMERO_JU}&text=${msg}&apikey=${WA_CALLMEBOT_APIKEY}`,
-      { mode: 'no-cors' }
-    );
-  } catch (err) {
-    console.warn('Notificação WhatsApp não enviada:', err);
-  }
 }
 
 // ─── Utilitários ─────────────────────────────────────────────

@@ -43,13 +43,11 @@ alter table public.clientes
   add constraint clientes_nome_preenchido check (length(trim(nome)) >= 2) not valid,
   add constraint clientes_whatsapp_valido check (public.whatsapp_valido(whatsapp)) not valid;
 
--- ── Novas colunas em agendamentos ───────────────────────────
+-- ── Nova coluna em agendamentos ─────────────────────────────
 -- duracao_min: duração total gravada no próprio agendamento, para que mudanças
 -- futuras no catálogo não alterem agendamentos já feitos.
--- avisos_enviados: avisos de WhatsApp já enviados (evita mensagens repetidas).
 alter table public.agendamentos
-  add column duracao_min integer,
-  add column avisos_enviados text[] not null default '{}';
+  add column duracao_min integer;
 
 -- Preenche a duração dos agendamentos existentes a partir do catálogo.
 -- Nome desconhecido conta 30 min (mesmo padrão do JavaScript: "?? 30").
@@ -83,7 +81,7 @@ language plpgsql
 set search_path = ''
 as $$
 declare
-  -- "servidor" = manutenção pelo painel do Supabase (postgres) ou Edge Function (service_role)
+  -- "servidor" = manutenção pelo painel do Supabase (postgres) ou chave service_role (uso exclusivo em servidor)
   v_servidor boolean := coalesce(auth.role(), '') = 'service_role' or current_user = 'postgres';
   v_admin    boolean := public.eh_admin();
   v_cliente  boolean := not v_servidor and not v_admin;
@@ -113,7 +111,6 @@ begin
       new.observacoes      := null;
       new.data_original    := null;
       new.horario_original := null;
-      new.avisos_enviados  := '{}';
       new.created_at       := now();
     end if;
     v_validar := new.status <> 'cancelado';
@@ -130,8 +127,7 @@ begin
          or (new.status is distinct from old.status and new.status <> 'cancelado') then
         raise exception 'Alteração não permitida.' using errcode = 'P0001';
       end if;
-      new.avisos_enviados := old.avisos_enviados;
-      new.duracao_min     := old.duracao_min;
+      new.duracao_min := old.duracao_min;
     end if;
 
     if new.status = 'cancelado' then
