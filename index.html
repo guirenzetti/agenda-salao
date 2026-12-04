@@ -7,16 +7,17 @@
   <title>Ju Rosa — Salão de Beleza</title>
   <link rel="icon" type="image/png" href="assets/favicon.png" />
 
-  <!-- Google Fonts: Cormorant Garamond (elegante serif) + Jost (sans limpo) -->
+  <!-- Google Fonts: Fraunces (títulos) + Manrope (texto) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Jost:wght@300;400;500;600&family=Nunito:ital,wght@1,300;1,400&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..500&family=Manrope:wght@400..700&display=swap" rel="stylesheet" />
 
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.47.0/tabler-icons.min.css" integrity="sha384-PwEnNZvp50/uDLtKrd1s2D4Xe/y+fCVtEigigjik/PgHlDXUF1uJ32m7guk/XWYV" crossorigin="anonymous" />
   <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="design.css" />
   <script src="theme.js"></script>
 </head>
-<body>
+<body class="pagina-site">
 
   <!-- ─── Cabeçalho ─── -->
   <header class="site-header">
@@ -43,20 +44,32 @@
 
     <!-- ─── Seção Hero ─── -->
     <section class="hero">
-      <div class="container">
-        <p class="hero-pre">✦ Salão de Beleza em Hortolândia</p>
-        <h1 class="hero-titulo">
-          Beleza que cuida,<br>
-          resultado que transforma
-        </h1>
-        <p class="hero-subtitulo">
-          Agende seu horário de forma rápida e simples, direto pelo site.
-        </p>
-        <div class="hero-acoes">
-          <a href="#agendar" class="btn-primario">Agendar Horário</a>
-          <span class="hero-ou">ou</span>
-          <a href="meus-agendamentos.html" class="btn-primario">Meus Agendamentos</a>
+      <div class="container hero-grade">
+        <div class="hero-texto">
+          <p class="hero-pre">✦ Salão de Beleza em Hortolândia</p>
+          <h1 class="hero-titulo">
+            Beleza que cuida,<br>
+            resultado que <em>transforma</em>
+          </h1>
+          <p class="hero-subtitulo">
+            Agende seu horário de forma rápida e simples, direto pelo site.
+          </p>
+          <div class="hero-acoes">
+            <a href="#agendar" class="btn-primario">Agendar Horário</a>
+            <span class="hero-ou">ou</span>
+            <a href="meus-agendamentos.html" class="btn-primario btn-contorno">Meus Agendamentos</a>
+          </div>
         </div>
+
+        <!-- Informações práticas (regras de funcionamento já usadas no agendamento) -->
+        <aside class="hero-info" aria-label="Informações do salão">
+          <span class="hero-info-estrela" aria-hidden="true">✦</span>
+          <ul>
+            <li><i class="ti ti-calendar-event" aria-hidden="true"></i><div><strong>Terça a sábado</strong><span>Dias de atendimento</span></div></li>
+            <li><i class="ti ti-clock" aria-hidden="true"></i><div><strong>A partir das 9h</strong><span>Horários a cada 30 minutos</span></div></li>
+            <li><i class="ti ti-map-pin" aria-hidden="true"></i><div><strong>Hortolândia · SP</strong><span>Rua Marcelina Ramos Meira, 204</span></div></li>
+          </ul>
+        </aside>
       </div>
     </section>
 

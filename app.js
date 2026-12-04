@@ -393,7 +393,7 @@ function renderizarBotoesServico() {
     btn.innerHTML = `
       <span class="btn-servico-check" aria-hidden="true"><i class="ti ti-plus btn-servico-check-mais"></i><i class="ti ti-check btn-servico-check-ok"></i></span>
       <span class="btn-servico-info">
-        <span class="btn-servico-nome">${escaparHTML(s.nome)}</span>
+        <span class="btn-servico-nome">${escaparHTML(s.nome).replace(/\//g, '/<wbr>')}</span>
         <span class="btn-servico-meta">
           <span class="btn-servico-duracao"><i class="ti ti-clock" aria-hidden="true"></i>${formatarDuracao(s.duracao)}</span>
           <span class="btn-servico-tag" aria-hidden="true"><i class="ti ti-check"></i>Selecionado</span>
