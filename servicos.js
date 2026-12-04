@@ -1,287 +1,186 @@
 // ============================================================
-// servicos.js — Seção "Serviços" (vitrine)
-// Computador: lista por categoria + cartão de destaque fixo ao lado.
-// Celular: a mesma lista vira acordeão (detalhes abrem no lugar).
-// Dados em SERVICOS (app.js); apresentação em catalogo.js.
-// "Agendar este serviço" usa selecionarServicoEAgendar (app.js).
+// servicos.js — Seção "Serviços" como uma exposição
+// Cada categoria é uma "sala"; cada serviço, uma "obra": um quadro
+// abstrato desenhado só com CSS (servicos.css) e uma placa de museu
+// com nome, texto, duração e valor. É só vitrine: o botão "Agendar"
+// leva para a seção Agendar com o serviço já escolhido
+// (selecionarServicoEAgendar, em app.js).
+// Dados em SERVICOS (app.js); categorias em catalogo.js.
 // ============================================================
 (function () {
   'use strict';
 
-  const { servico, opcoes, chave, preco, textoPreco } = window.Catalogo;
+  const { servico, opcoes, chave, preco, textoPreco, duracaoFalada } = window.Catalogo;
   const TESTE_MECHAS = 'Teste de Mechas';
-  const mqDesktop = window.matchMedia('(min-width: 960px)');
-  const mqReduz   = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const ROMANOS = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
+
+  // Qual "pintura" cada serviço ganha (classes em servicos.css).
+  // Serviço novo sem pintura própria usa a da sala (ou uma neutra).
+  const ARTE = {
+    'Corte': 'corte',
+    'Corte Bordado': 'bordado',
+    'mechas': 'mechas',
+    'Coloração': 'coloracao',
+    'Teste de Mechas': 'teste',
+    'Hidratação': 'hidratacao',
+    'Escova Temporária': 'escova',
+  };
+  // Formato do quadro, para a parede não ficar repetitiva
+  const FORMATOS = ['retrato', 'paisagem', 'quadrado'];
+
   const $  = (sel, raiz = document) => raiz.querySelector(sel);
   const $$ = (sel, raiz = document) => [...raiz.querySelectorAll(sel)];
   const esc = s => escaparHTML(s);
+  const idDe = k => 'sv-obra-' + k.normalize('NFD').replace(/[^\w]+/g, '-').replace(/^-|-$/g, '').toLowerCase();
 
-  const estado = {
-    filtro: 'todos',
-    destaque: null,   // computador: chave do item em destaque
-    aberto: null,     // celular: chave do item aberto (ou null)
-    variante: {},     // id do item → nome da variação escolhida
-  };
-  let CATALOGO = [];
-  const itens = new Map();  // chave → { it, cat }
-
-  // ─── Ajudantes ───────────────────────────────────────────────
-  const idSeguro = k => 'sv-' + k.normalize('NFD').replace(/[^\w]+/g, '-').toLowerCase();
-
-  function nomeAtivo(it) {
-    if (!it.variantes) return it.nome;
-    return (it.variantes.find(v => v.nome === estado.variante[it.id]) || it.variantes[0]).nome;
+  // ─── Placa de museu ──────────────────────────────────────────
+  function htmlFicha(it) {
+    if (!it.variantes) {
+      const s = servico(it.nome);
+      return `
+        <dl class="sv-ficha">
+          <div><dt>Duração</dt><dd>${duracaoFalada(s.duracao)}</dd></div>
+          <div><dt>Valor</dt><dd>${textoPreco(preco(it.nome))}</dd></div>
+        </dl>
+        <button type="button" class="sv-agendar" data-agendar="${esc(it.nome)}">
+          Agendar este serviço<i class="ti ti-arrow-right" aria-hidden="true"></i>
+        </button>`;
+    }
+    // Serviço com tamanhos: uma linha por tamanho, cada uma com seu botão
+    return `
+      <ul class="sv-tamanhos" role="list">
+        ${it.variantes.map(v => {
+          const s = servico(v.nome);
+          return `
+            <li class="sv-tamanho">
+              <div class="sv-tamanho-info">
+                <strong>${esc(v.rotulo)}</strong>
+                <span>${duracaoFalada(s.duracao)} · ${textoPreco(preco(v.nome))}</span>
+              </div>
+              <button type="button" class="sv-agendar sv-agendar--mini" data-agendar="${esc(v.nome)}"
+                aria-label="Agendar ${esc(it.titulo)} — ${esc(v.rotulo.toLowerCase())}">
+                Agendar<i class="ti ti-arrow-right" aria-hidden="true"></i>
+              </button>
+            </li>`;
+        }).join('')}
+      </ul>`;
   }
 
-  function primeiraFrase(texto) {
-    const m = String(texto || '').match(/^.+?[.!?](\s|$)/);
-    return (m ? m[0] : texto).trim();
+  function htmlObra(it, cat, n, temTeste) {
+    const k = chave(it);
+    const nome = it.titulo || it.nome;
+    const s = servico(opcoes(it)[0].nome);
+    const arte = ARTE[k] || ARTE[it.nome] || 'neutra';
+    const formato = FORMATOS[n % FORMATOS.length];
+    const veja = it.id === 'mechas' && temTeste
+      ? `<p class="sv-veja"><i class="ti ti-sparkles" aria-hidden="true"></i><span>Primeira vez? Comece pelo <a href="#${idDe(TESTE_MECHAS)}">Teste de Mechas</a>, que é grátis.</span></p>`
+      : '';
+    return `
+      <article class="sv-obra sv-obra--${formato}${n % 2 ? ' sv-obra--espelho' : ''}" id="${idDe(k)}" aria-labelledby="${idDe(k)}-t">
+        <div class="sv-quadro sv-quadro--${cat.id}" aria-hidden="true">
+          <div class="sv-tela sv-arte-${arte}"></div>
+        </div>
+        <div class="sv-placa">
+          <p class="sv-placa-num">Nº ${String(n + 1).padStart(2, '0')}</p>
+          <h4 class="sv-placa-nome" id="${idDe(k)}-t">${esc(nome)}</h4>
+          <p class="sv-placa-texto">${esc(s.descricao)}</p>
+          ${veja}
+          ${htmlFicha(it)}
+        </div>
+      </article>`;
   }
 
-  // Duração e preço do item (para variações: faixa "3h30min a 5h30min" e o menor preço)
-  function resumoItem(it) {
-    const ops = opcoes(it).map(o => servico(o.nome));
-    const durs = ops.map(s => s.duracao).sort((a, b) => a - b);
-    const dur = durs[0] === durs[durs.length - 1]
-      ? formatarDuracao(durs[0])
-      : `${formatarDuracao(durs[0])} a ${formatarDuracao(durs[durs.length - 1])}`;
-    const precos = opcoes(it).map(o => preco(o.nome)).sort((a, b) => a.valor - b.valor);
-    const p = { ...precos[0], aPartir: precos[0].aPartir || precos.length > 1 };
-    return { dur, preco: textoPreco(p) };
-  }
+  // ─── Montagem ────────────────────────────────────────────────
+  function montar(CATALOGO) {
+    const temTeste = !!servico(TESTE_MECHAS);
+    const totalObras = CATALOGO.reduce((t, c) => t + c.itens.length, 0);
 
-  function horaFalada(hhmm) {
-    const [h, m] = hhmm.split(':');
-    return `${parseInt(h, 10)}h${m !== '00' ? m : ''}`;
-  }
+    $('#sv-ficha-expo').innerHTML = [
+      `<span><strong>${totalObras}</strong> obras</span>`,
+      `<span><strong>${CATALOGO.length}</strong> ${CATALOGO.length > 1 ? 'salas' : 'sala'}</span>`,
+      '<span>aberta de <strong>terça a sábado</strong></span>',
+    ].join('<i aria-hidden="true"></i>');
 
-  // ─── Lista ───────────────────────────────────────────────────
-  function renderLista() {
-    $('#sv-chips').innerHTML = [{ id: 'todos', nome: 'Todos' }, ...CATALOGO].map(c =>
-      `<button type="button" class="sv-chip" data-cat="${c.id}" aria-pressed="false">${esc(c.nome)}</button>`
-    ).join('');
+    $('#sv-indice').innerHTML = `
+      <ol class="sv-indice-lista" role="list">
+        ${CATALOGO.map((c, i) => `
+          <li>
+            <a class="sv-porta" href="#sv-sala-${c.id}">
+              <span class="sv-porta-num" aria-hidden="true">${ROMANOS[i] || i + 1}</span>
+              <span class="sv-porta-texto">
+                <span class="sv-porta-rotulo">Sala ${ROMANOS[i] || i + 1}</span>
+                <span class="sv-porta-nome">${esc(c.nome)}</span>
+                <span class="sv-porta-qtd">${c.itens.length} ${c.itens.length > 1 ? 'obras' : 'obra'}</span>
+              </span>
+              <i class="ti ti-arrow-down sv-porta-seta" aria-hidden="true"></i>
+            </a>
+          </li>`).join('')}
+      </ol>`;
 
     let n = 0;
-    $('#sv-lista').innerHTML = CATALOGO.map(c => `
-      <div class="sv-grupo" data-cat="${c.id}">
-        <div class="sv-grupo-cab">
-          <h3 class="sv-grupo-titulo">
-            <span class="sv-grupo-nome">${esc(c.nome)}</span>
-            <span class="sv-grupo-linha" aria-hidden="true"></span>
-            <span class="sv-grupo-qtd">${c.itens.length} ${c.itens.length > 1 ? 'serviços' : 'serviço'}</span>
-          </h3>
-          ${c.frase ? `<p class="sv-grupo-frase">${esc(c.frase)}</p>` : ''}
+    $('#sv-galeria').innerHTML = CATALOGO.map((c, i) => `
+      <section class="sv-sala" id="sv-sala-${c.id}" aria-labelledby="sv-sala-${c.id}-t">
+        <header class="sv-sala-cab">
+          <span class="sv-sala-num" aria-hidden="true">${ROMANOS[i] || i + 1}</span>
+          <div class="sv-sala-textos">
+            <p class="sv-sala-rotulo">Sala ${ROMANOS[i] || i + 1}</p>
+            <h3 class="sv-sala-nome" id="sv-sala-${c.id}-t">${esc(c.nome)}</h3>
+            ${c.frase ? `<p class="sv-sala-frase">${esc(c.frase)}</p>` : ''}
+          </div>
+        </header>
+        <div class="sv-parede">
+          ${c.itens.map(it => htmlObra(it, c, n++, temTeste)).join('')}
         </div>
-        <ul class="sv-itens" role="list">
-          ${c.itens.map(it => {
-            const k = chave(it);
-            const id = idSeguro(k);
-            const r = resumoItem(it);
-            const s = servico(opcoes(it)[0].nome);
-            return `
-              <li class="sv-item" data-chave="${esc(k)}" style="--i:${n++}">
-                <button type="button" class="sv-item-btn" id="${id}-btn" aria-controls="${id}-painel">
-                  <span class="sv-item-texto">
-                    <span class="sv-item-nome">${esc(it.titulo || it.nome)}</span>
-                    <span class="sv-item-resumo">${esc(primeiraFrase(s.descricao))}</span>
-                    <span class="sv-item-meta">
-                      <span><i class="ti ti-clock" aria-hidden="true"></i>${r.dur}</span>
-                      <span class="sv-item-preco">${r.preco}</span>
-                    </span>
-                  </span>
-                  <span class="sv-item-icone" aria-hidden="true"><i class="ti ti-chevron-down"></i></span>
-                </button>
-                <div class="sv-painel" id="${id}-painel" role="region" aria-labelledby="${id}-btn">
-                  <div class="sv-painel-dentro"></div>
-                </div>
-              </li>`;
-          }).join('')}
-        </ul>
-      </div>`).join('');
-
-    itens.clear();
-    CATALOGO.forEach(c => c.itens.forEach(it => itens.set(chave(it), { it, cat: c })));
+      </section>`).join('');
   }
 
-  // Detalhes de um item (usado no destaque e dentro do acordeão)
-  function htmlDetalhe(k, contexto) {
-    const { it, cat } = itens.get(k);
-    const nome = nomeAtivo(it);
-    const s = servico(nome);
-    const fatos = [
-      ['Duração', formatarDuracao(s.duracao), 'ti-clock'],
-      ['Valor', textoPreco(preco(nome)), 'ti-tag'],
-    ];
-    if (s.horarioLimite) fatos.push(['Início', `até as ${horaFalada(s.horarioLimite)}`, 'ti-sunrise']);
-
-    const seg = it.variantes ? `
-      <div class="sv-seg" role="radiogroup" aria-label="Tamanho — ${esc(it.titulo)}">
-        ${it.variantes.map(v => {
-          const marcado = v.nome === nome;
-          return `<button type="button" class="sv-seg-op" role="radio" aria-checked="${marcado}" tabindex="${marcado ? 0 : -1}" data-item="${esc(k)}" data-nome="${esc(v.nome)}">${esc(v.rotulo)}</button>`;
-        }).join('')}
-      </div>` : '';
-
-    const temTeste = servico(TESTE_MECHAS) && itens.has(TESTE_MECHAS);
-    const extra = it.id === 'mechas' && temTeste
-      ? `<button type="button" class="sv-det-link" data-ver="${esc(TESTE_MECHAS)}"><i class="ti ti-sparkles" aria-hidden="true"></i>Primeira vez? Conheça o teste de mechas grátis</button>`
-      : nome === TESTE_MECHAS
-        ? '<p class="sv-det-nota"><i class="ti ti-info-circle" aria-hidden="true"></i>Indicado antes de mechas e coloração: mostra se os fios estão prontos para a química.</p>'
-        : '';
-
-    return `
-      <div class="sv-det sv-det--${contexto}">
-        ${contexto === 'destaque' ? `
-          <p class="sv-det-cat">${esc(cat.nome)}</p>
-          <h3 class="sv-det-nome">${esc(it.titulo || it.nome)}</h3>` : ''}
-        ${seg}
-        <dl class="sv-det-fatos">
-          ${fatos.map(([rot, val, ic]) => `
-            <div class="sv-fato">
-              <dt><i class="ti ${ic}" aria-hidden="true"></i>${rot}</dt>
-              <dd>${val}</dd>
-            </div>`).join('')}
-        </dl>
-        <p class="sv-det-desc">${esc(s.descricao)}</p>
-        ${extra}
-        <button type="button" class="sv-det-cta" data-agendar="${esc(nome)}">
-          Agendar ${it.variantes ? 'este tamanho' : 'este serviço'}<i class="ti ti-arrow-right" aria-hidden="true"></i>
-        </button>
-      </div>`;
-  }
-
-  // ─── Estado → tela ───────────────────────────────────────────
-  function visivel(k) {
-    const { cat } = itens.get(k);
-    return estado.filtro === 'todos' || cat.id === estado.filtro;
-  }
-  const primeiroVisivel = () => [...itens.keys()].find(visivel);
-
-  function atualizar({ animarDestaque = false } = {}) {
-    const desktop = mqDesktop.matches;
-
-    $$('.sv-chip').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.cat === estado.filtro)));
-    $$('.sv-grupo').forEach(g => { g.hidden = estado.filtro !== 'todos' && g.dataset.cat !== estado.filtro; });
-    $('#sv-lista').classList.toggle('filtrada', estado.filtro !== 'todos');
-
-    if (!estado.destaque || !visivel(estado.destaque)) estado.destaque = primeiroVisivel();
-    if (estado.aberto && !visivel(estado.aberto)) estado.aberto = null;
-
-    $$('.sv-item').forEach(li => {
-      const k = li.dataset.chave;
-      const btn = $('.sv-item-btn', li);
-      const painel = $('.sv-painel', li);
-      if (desktop) {
-        const ativo = k === estado.destaque;
-        li.classList.toggle('ativo', ativo);
-        li.classList.remove('aberto');
-        btn.removeAttribute('aria-expanded');
-        btn.setAttribute('aria-pressed', String(ativo));
-        btn.setAttribute('aria-controls', 'sv-destaque');
-        painel.setAttribute('inert', '');
-      } else {
-        const aberto = k === estado.aberto;
-        li.classList.toggle('aberto', aberto);
-        li.classList.remove('ativo');
-        btn.removeAttribute('aria-pressed');
-        btn.setAttribute('aria-expanded', String(aberto));
-        btn.setAttribute('aria-controls', painel.id);
-        const dentro = $('.sv-painel-dentro', painel);
-        if (aberto) { dentro.innerHTML = htmlDetalhe(k, 'painel'); painel.removeAttribute('inert'); }
-        else painel.setAttribute('inert', '');
-      }
-    });
-
-    if (desktop && estado.destaque) {
-      const el = $('#sv-destaque');
-      el.innerHTML = `<span class="sv-destaque-marca" aria-hidden="true">✦</span>${htmlDetalhe(estado.destaque, 'destaque')}`;
-      if (animarDestaque && !mqReduz.matches) {
-        el.classList.remove('trocando');
-        void el.offsetWidth;
-        el.classList.add('trocando');
-      }
-    }
-  }
-
-  function escolher(k) {
-    if (mqDesktop.matches) {
-      if (estado.destaque === k) return;
-      estado.destaque = k;
-      atualizar({ animarDestaque: true });
-      // Se o destaque estiver fora da tela (lista longa), traz para perto
-      const r = $('#sv-destaque').getBoundingClientRect();
-      if (r.bottom < 0 || r.top > window.innerHeight) $('#sv-destaque').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-      return;
-    }
-    estado.aberto = estado.aberto === k ? null : k;
-    atualizar();
-    if (estado.aberto) {
-      const li = $(`.sv-item[data-chave="${CSS.escape(k)}"]`);
-      const cab = document.querySelector('.site-header');
-      const limite = (cab ? cab.getBoundingClientRect().bottom : 0) + 8;
-      const topo = li.getBoundingClientRect().top;
-      if (topo < limite) window.scrollTo({ top: window.scrollY + topo - limite, behavior: mqReduz.matches ? 'auto' : 'smooth' });
-    }
-  }
-
-  function trocarVariante(k, nome, focar) {
-    const { it } = itens.get(k);
-    estado.variante[it.id] = nome;
-    atualizar();
-    if (focar) {
-      const raiz = mqDesktop.matches ? $('#sv-destaque') : $(`.sv-item[data-chave="${CSS.escape(k)}"]`);
-      $(`.sv-seg-op[data-nome="${CSS.escape(nome)}"]`, raiz)?.focus();
-    }
+  // ─── As obras "acendem" quando chegam na tela ────────────────
+  function revelar() {
+    const obras = $$('.sv-obra');
+    const reduz = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduz || !('IntersectionObserver' in window)) return;
+    $('#servicos').classList.add('sv-animar');
+    const io = new IntersectionObserver(entradas => {
+      entradas.forEach(e => {
+        if (!e.isIntersecting) return;
+        e.target.classList.add('visto');
+        io.unobserve(e.target);
+      });
+    }, { rootMargin: '0px 0px -12% 0px' });
+    obras.forEach(o => io.observe(o));
   }
 
   // ─── Eventos ─────────────────────────────────────────────────
   function ligarEventos() {
     const secao = $('#servicos');
-
     secao.addEventListener('click', e => {
-      const b = e.target.closest('button');
-      if (!b) return;
-      if (b.matches('.sv-chip')) { estado.filtro = b.dataset.cat; atualizar({ animarDestaque: true }); return; }
-      if (b.matches('.sv-item-btn')) return escolher(b.closest('.sv-item').dataset.chave);
-      if (b.matches('.sv-seg-op')) return trocarVariante(b.dataset.item, b.dataset.nome, false);
-      if (b.dataset.ver) {
-        estado.filtro = itens.get(b.dataset.ver).cat.id === estado.filtro ? estado.filtro : 'todos';
-        if (mqDesktop.matches) { estado.destaque = b.dataset.ver; atualizar({ animarDestaque: true }); }
-        else { estado.aberto = null; escolher(b.dataset.ver); }
+      const b = e.target.closest('[data-agendar]');
+      if (b && typeof selecionarServicoEAgendar === 'function') {
+        selecionarServicoEAgendar(b.dataset.agendar);
         return;
       }
-      if (b.dataset.agendar && typeof selecionarServicoEAgendar === 'function') selecionarServicoEAgendar(b.dataset.agendar);
-    });
-
-    // Setas no seletor de tamanho (padrão de radiogroup)
-    secao.addEventListener('keydown', e => {
-      const op = e.target.closest('.sv-seg-op');
-      if (!op || !['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) return;
+      // Links internos (salas, "veja também"): rola descontando o cabeçalho fixo
+      const a = e.target.closest('a[href^="#sv-"]');
+      if (!a) return;
+      const alvo = document.getElementById(a.getAttribute('href').slice(1));
+      if (!alvo) return;
       e.preventDefault();
-      const ops = $$('.sv-seg-op', op.parentElement);
-      const dir = e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 1;
-      const prox = ops[(ops.indexOf(op) + dir + ops.length) % ops.length];
-      trocarVariante(prox.dataset.item, prox.dataset.nome, true);
+      const cab = document.querySelector('.site-header');
+      const topo = alvo.getBoundingClientRect().top + window.scrollY - (cab ? cab.offsetHeight : 0) - 16;
+      const reduz = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({ top: topo, behavior: reduz ? 'auto' : 'smooth' });
+      alvo.classList.add('visto');
+      const foco = alvo.querySelector('h3, h4');
+      if (foco) { foco.setAttribute('tabindex', '-1'); foco.focus({ preventScroll: true }); }
     });
-
-    mqDesktop.addEventListener('change', () => atualizar());
   }
 
   // ─── Início ──────────────────────────────────────────────────
   function iniciar() {
-    if (!$('#sv-lista')) return;
-    CATALOGO = window.Catalogo.montar();
-
-    const durs = SERVICOS.map(s => s.duracao);
-    $('#sv-numeros').innerHTML = [
-      `<span><strong>${SERVICOS.length}</strong> serviços</span>`,
-      `<span>de <strong>${formatarDuracao(Math.min(...durs))}</strong> a <strong>${formatarDuracao(Math.max(...durs))}</strong></span>`,
-      '<span>terça a sábado</span>',
-    ].join('<i aria-hidden="true">·</i>');
-
-    renderLista();
+    if (!$('#sv-galeria')) return;
+    montar(window.Catalogo.montar());
     ligarEventos();
-    atualizar();
+    revelar();
   }
 
   window.Servicos = { iniciar };

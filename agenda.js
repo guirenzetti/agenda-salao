@@ -39,8 +39,6 @@
     data: null,          // 'AAAA-MM-DD'
     horario: null,       // 'HH:MM'
     etapa: 0,            // celular: etapa visível
-    filtro: 'todos',
-    variante: {},        // id do item → nome da variante preferida
     disp: null,          // resultado de buscarDisponibilidade
     carregando: false,
     erroDisp: false,
@@ -52,23 +50,14 @@
     calMes: 0,
   };
   let CATALOGO = [];
-  const itensPorLi = new Map();
+  const cartoes = new Map();   // botão → { nome, it } (um cartão por opção)
   let tokenDisp = 0;
   let secaoVisivel = false;
   let focoAntesDoSheet = null;
 
   // ─── Catálogo / serviços ─────────────────────────────────────
-  const { servico, opcoes, preco, reais, textoPreco } = window.Catalogo;
+  const { servico, opcoes, preco, reais, textoPreco, duracaoFalada } = window.Catalogo;
   const montarCatalogo = () => window.Catalogo.montar();
-
-  function itemSelecionado(it) { return opcoes(it).some(v => estado.servicos.includes(v.nome)); }
-
-  function nomeAtivo(it) {
-    if (!it.variantes) return it.nome;
-    const sel = it.variantes.find(v => estado.servicos.includes(v.nome));
-    if (sel) return sel.nome;
-    return (it.variantes.find(v => v.nome === estado.variante[it.id]) || it.variantes[0]).nome;
-  }
 
   function exibicao(nome) {
     for (const c of CATALOGO) for (const it of c.itens) {
@@ -129,19 +118,15 @@
     atualizarTudo();
   }
 
-  function alternarItem(it) {
-    if (itemSelecionado(it)) {
-      const remover = opcoes(it).map(v => v.nome);
-      definirServicos(estado.servicos.filter(n => !remover.includes(n)));
+  // Tocar no cartão escolhe ou desfaz. Os tamanhos de um mesmo serviço
+  // (ex.: mechas cabeça inteira / meia cabeça) não podem ir juntos.
+  function alternarCartao({ nome, it }) {
+    if (estado.servicos.includes(nome)) {
+      definirServicos(estado.servicos.filter(n => n !== nome));
     } else {
-      definirServicos([...estado.servicos, nomeAtivo(it)]);
+      const irmaos = it.variantes ? it.variantes.map(v => v.nome) : [];
+      definirServicos([...estado.servicos.filter(n => !irmaos.includes(n)), nome]);
     }
-  }
-
-  function escolherVariante(it, nome) {
-    estado.variante[it.id] = nome;
-    const outros = estado.servicos.filter(n => !it.variantes.some(v => v.nome === n));
-    definirServicos([...outros, nome]);
   }
 
   function selecionarData(iso, { rolarFaixa = true } = {}) {
@@ -177,84 +162,79 @@
 
   const comportamento = () => (mqReduz.matches ? 'auto' : 'smooth');
 
-  // ─── Carta de serviços ───────────────────────────────────────
-  function renderCarta() {
-    $('#ag-chips').innerHTML = [{ id: 'todos', nome: 'Todos' }, ...CATALOGO].map(c =>
-      `<button type="button" class="ag-chip" data-cat="${c.id}" aria-pressed="false">${esc(c.nome)}</button>`
-    ).join('');
+  // ─── Etapa 1: cartões de serviço ────────────────────────────
+  // Categoria = título com ícone (texto solto). Serviço = cartão com caixa
+  // de marcar. Cada tamanho de mechas é um cartão próprio.
+  const ICONES = { corte: 'ti-scissors', cor: 'ti-palette', tratamentos: 'ti-droplet' };
 
+  function renderCarta() {
     const carta = $('#ag-carta');
     carta.innerHTML = CATALOGO.map(c => `
-      <div class="ag-grupo" data-cat="${c.id}">
-        <h4 class="ag-grupo-titulo">${esc(c.nome)}</h4>
+      <div class="ag-grupo" data-cat="${c.id}" role="group" aria-labelledby="ag-g-${c.id}">
+        <h4 class="ag-grupo-titulo" id="ag-g-${c.id}">
+          <span class="ag-grupo-icone" aria-hidden="true"><i class="ti ${ICONES[c.id] || 'ti-sparkles'}"></i></span>
+          ${esc(c.nome)}
+        </h4>
         <ul class="ag-lista" role="list">
-          ${c.itens.map(htmlItem).join('')}
+          ${c.itens.map(it => opcoes(it).map(op => htmlCartao(it, op)).join('')).join('')}
         </ul>
       </div>`).join('');
 
-    itensPorLi.clear();
-    const lis = $$('.ag-item', carta);
+    cartoes.clear();
+    const btns = $$('.ag-item-btn', carta);
     let i = 0;
-    CATALOGO.forEach(c => c.itens.forEach(it => { lis[i].style.setProperty('--i', i); itensPorLi.set(lis[i++], it); }));
+    CATALOGO.forEach(c => c.itens.forEach(it => opcoes(it).forEach(op => {
+      const b = btns[i];
+      b.parentElement.style.setProperty('--i', i++);
+      cartoes.set(b, { nome: op.nome, it });
+    })));
+
+    // A dica do teste de mechas fica logo abaixo dos cartões de cor
+    const grupoCor = $$('.ag-grupo', carta).find(g => g.dataset.cat === 'cor');
+    if (grupoCor) grupoCor.appendChild($('#ag-dica'));
     atualizarCarta();
   }
 
-  function htmlItem(it) {
-    const seg = it.variantes ? `
-      <div class="ag-seg" role="radiogroup" aria-label="Tamanho — ${esc(it.titulo)}">
-        ${it.variantes.map(v => `
-          <button type="button" class="ag-seg-op" role="radio" aria-checked="false" data-nome="${esc(v.nome)}">
-            ${esc(v.rotulo)}<small>${formatarDuracao(servico(v.nome).duracao)}</small>
-          </button>`).join('')}
-      </div>` : '';
+  function htmlCartao(it, op) {
+    const s = servico(op.nome);
+    const p = preco(op.nome);
+    const precoHtml = p.valor
+      ? `${p.aPartir ? '<small>a partir de</small>' : ''}${reais(p.valor)}`
+      : '<span class="ag-gratis">Grátis</span>';
     return `
-      <li class="ag-item${it.variantes ? ' ag-item--variantes' : ''}">
+      <li class="ag-item">
         <button type="button" class="ag-item-btn" aria-pressed="false">
           <span class="ag-check" aria-hidden="true"><i class="ti ti-check"></i></span>
           <span class="ag-item-corpo">
-            <span class="ag-item-linha">
-              <span class="ag-item-nome">${esc(it.titulo || it.nome)}</span>
-              <span class="ag-item-pontos" aria-hidden="true"></span>
-              <span class="ag-item-preco"></span>
-            </span>
-            <span class="ag-item-dur"></span>
+            <span class="ag-item-nome">${esc(it.titulo || it.nome)}</span>
+            ${it.variantes ? `<span class="ag-item-tamanho">${esc(op.rotulo)}</span>` : ''}
+            <span class="ag-item-dur"><i class="ti ti-clock" aria-hidden="true"></i>${duracaoFalada(s.duracao)}</span>
           </span>
-        </button>${seg}
+          <span class="ag-item-lado">
+            <span class="ag-item-preco">${precoHtml}</span>
+            <span class="ag-item-marca" aria-hidden="true">Escolhido</span>
+          </span>
+        </button>
       </li>`;
   }
 
   function atualizarCarta() {
-    itensPorLi.forEach((it, li) => {
-      const sel = itemSelecionado(it);
-      const ativo = nomeAtivo(it);
-      const p = preco(ativo);
-      li.classList.toggle('sel', sel);
-      $('.ag-item-btn', li).setAttribute('aria-pressed', String(sel));
-      $('.ag-item-preco', li).innerHTML = p.valor
-        ? `${p.aPartir ? '<small>a partir de</small>' : ''}${reais(p.valor)}`
-        : '<span class="ag-gratis">Grátis</span>';
-      $('.ag-item-dur', li).textContent = formatarDuracao(servico(ativo).duracao) + (it.variantes ? ` · ${it.variantes.find(v => v.nome === ativo).rotulo.toLowerCase()}` : '');
-      $$('.ag-seg-op', li).forEach(b => {
-        const marcado = b.dataset.nome === ativo;
-        b.setAttribute('aria-checked', String(marcado));
-        b.tabIndex = marcado ? 0 : -1;
-      });
+    cartoes.forEach(({ nome }, b) => {
+      const sel = estado.servicos.includes(nome);
+      b.setAttribute('aria-pressed', String(sel));
+      b.parentElement.classList.toggle('sel', sel);
     });
-
-    $$('.ag-chip').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.cat === estado.filtro)));
-    $$('.ag-grupo').forEach(g => { g.hidden = estado.filtro !== 'todos' && g.dataset.cat !== estado.filtro; });
-    $('#ag-carta').classList.toggle('filtrada', estado.filtro !== 'todos');
 
     // Sugestão do teste de mechas (gratuito) para quem escolhe mechas
     const dica = $('#ag-dica');
-    const temMechas = CATALOGO.some(c => c.itens.some(it => it.id === 'mechas' && itemSelecionado(it)));
+    const temMechas = CATALOGO.some(c => c.itens.some(it => it.id === 'mechas' && opcoes(it).some(v => estado.servicos.includes(v.nome))));
     const mostrar = temMechas && servico(TESTE_MECHAS) && !estado.servicos.includes(TESTE_MECHAS);
     if (mostrar && dica.hidden) {
       dica.innerHTML = `
-        <i class="ti ti-sparkles" aria-hidden="true"></i>
+        <i class="ti ti-info-circle" aria-hidden="true"></i>
         <div>
-          <p><strong>Primeira vez com mechas?</strong> O teste de mechas é grátis, leva 30 min e mostra se os fios estão prontos. O ideal é fazer antes, em outro dia.</p>
-          <button type="button" class="ag-link-btn" data-acao="so-teste">Agendar só o teste agora</button>
+          <p><strong>Primeira vez fazendo mechas?</strong> Antes, a Ju faz um teste grátis de 30 minutos para ver se os fios estão prontos. O ideal é marcar o teste em outro dia.</p>
+          <button type="button" class="ag-link-btn" data-acao="so-teste">Marcar só o teste agora</button>
         </div>`;
     }
     dica.hidden = !mostrar;
@@ -722,7 +702,6 @@
     estado.data = null;
     estado.horario = null;
     estado.disp = null;
-    estado.filtro = 'todos';
     tokenDisp++;
     $('#confirmacao').classList.add('hidden');
     $('#secao-form').classList.remove('hidden');
@@ -754,13 +733,7 @@
       const alvo = e.target.closest('button');
       if (!alvo || alvo.disabled) return;
 
-      if (alvo.matches('.ag-chip')) {
-        estado.filtro = alvo.dataset.cat;
-        atualizarCarta();
-        return;
-      }
-      if (alvo.matches('.ag-item-btn')) return alternarItem(itensPorLi.get(alvo.closest('.ag-item')));
-      if (alvo.matches('.ag-seg-op')) return escolherVariante(itensPorLi.get(alvo.closest('.ag-item')), alvo.dataset.nome);
+      if (alvo.matches('.ag-item-btn')) return alternarCartao(cartoes.get(alvo));
       if (alvo.matches('.ag-dia')) return selecionarData(alvo.dataset.iso);
       if (alvo.matches('.ag-mes-dia')) { selecionarData(alvo.dataset.iso); alternarMes(false); return; }
       if (alvo.matches('#ag-ver-mes')) return alternarMes();
@@ -782,18 +755,6 @@
       if (alvo.matches('#ag-barra-info')) return abrirSheet();
       if (alvo.matches('#btn-agendar')) return confirmar();
       tratarAcaoComum(alvo);
-    });
-
-    // Setas no seletor de variação (padrão de radiogroup)
-    form.addEventListener('keydown', e => {
-      const op = e.target.closest('.ag-seg-op');
-      if (!op || !['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) return;
-      e.preventDefault();
-      const ops = $$('.ag-seg-op', op.parentElement);
-      const dir = e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 1;
-      const prox = ops[(ops.indexOf(op) + dir + ops.length) % ops.length];
-      escolherVariante(itensPorLi.get(op.closest('.ag-item')), prox.dataset.nome);
-      prox.focus();
     });
 
     // Bottom sheet
@@ -875,12 +836,9 @@
     atualizarTudo();
   }
 
-  // Vindo do modal de um serviço: deixa só ele escolhido
+  // Vindo da seção Serviços: deixa só ele escolhido
   function escolherApenas(nome) {
     if (!servico(nome)) return;
-    const ex = exibicao(nome);
-    if (ex.item) estado.variante[ex.item.id] = nome;
-    estado.filtro = 'todos';
     definirServicos([nome]);
     if (!mqDesktop.matches) irParaEtapa(0, { focar: false, rolar: false });
   }

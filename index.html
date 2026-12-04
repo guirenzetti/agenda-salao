@@ -78,22 +78,26 @@
     <!-- ─── Seção de Serviços (interface em servicos.js / servicos.css) ─── -->
     <section id="servicos" class="secao-servicos sv-secao">
       <div class="container">
+        <!-- Vitrine em forma de exposição: cada categoria é uma "sala" e cada
+             serviço uma "obra" (quadro abstrato em CSS + placa de museu).
+             Conteúdo gerado por servicos.js a partir de SERVICOS/catalogo.js -->
         <header class="sv-cabecalho">
-          <p class="sv-sobretitulo">✦ O que fazemos</p>
-          <h2 class="section-title sv-titulo">Nossos serviços</h2>
-          <p class="sv-subtitulo">Do corte à cor, cada atendimento é pensado para você. Toque em um serviço para ver os detalhes.</p>
-          <p class="sv-numeros" id="sv-numeros"></p>
+          <p class="sv-sobretitulo">Exposição permanente</p>
+          <h2 class="section-title sv-titulo">Nossos <em>serviços</em></h2>
+          <p class="sv-subtitulo">Cada serviço é uma obra feita à mão, com tempo e atenção. Passeie pelas salas sem pressa.</p>
+          <p class="sv-ficha-expo" id="sv-ficha-expo"></p>
         </header>
 
-        <div class="sv-chips" id="sv-chips" role="group" aria-label="Filtrar serviços por categoria"></div>
+        <nav class="sv-salas-indice" id="sv-indice" aria-label="Salas da exposição"></nav>
 
-        <div class="sv-vitrine">
-          <div class="sv-lista" id="sv-lista">
-            <p class="sv-carregando">Carregando serviços…</p>
-          </div>
-          <!-- Destaque do serviço escolhido (computador) -->
-          <aside class="sv-destaque" id="sv-destaque" aria-live="polite" aria-label="Detalhes do serviço"></aside>
+        <div class="sv-galeria" id="sv-galeria">
+          <p class="sv-carregando">Carregando serviços…</p>
         </div>
+
+        <footer class="sv-saida">
+          <p class="sv-saida-texto">Gostou de alguma obra?</p>
+          <a href="#agendar" class="sv-saida-btn">Agendar meu horário<i class="ti ti-arrow-right" aria-hidden="true"></i></a>
+        </footer>
       </div>
     </section>
 
@@ -140,10 +144,9 @@
                   <span class="ag-etapa-num" aria-hidden="true">1</span>
                   <div>
                     <h3 class="ag-etapa-titulo" id="ag-t-servicos" tabindex="-1">Escolha os serviços</h3>
-                    <p class="ag-etapa-sub">Pode combinar mais de um</p>
+                    <p class="ag-etapa-sub">Toque no que você quer fazer. Pode escolher mais de um.</p>
                   </div>
                 </header>
-                <div class="ag-chips" id="ag-chips" role="group" aria-label="Filtrar por categoria"></div>
                 <div class="ag-carta" id="ag-carta"></div>
                 <div class="ag-dica" id="ag-dica" hidden></div>
               </section>

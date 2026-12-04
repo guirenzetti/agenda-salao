@@ -63,5 +63,13 @@
   const reais = v => 'R$' + v.toLocaleString('pt-BR', { maximumFractionDigits: 2 });
   const textoPreco = p => p.valor ? (p.aPartir ? 'a partir de ' : '') + reais(p.valor) : 'Grátis';
 
-  window.Catalogo = { montar, servico, opcoes, chave, preco, reais, textoPreco };
+  // 90 → '1 hora e 30 min' (mais fácil de ler que '1h30min')
+  function duracaoFalada(min) {
+    const h = Math.floor(min / 60), m = min % 60;
+    const ph = h ? h + (h > 1 ? ' horas' : ' hora') : '';
+    const pm = m ? m + ' min' : '';
+    return ph && pm ? ph + ' e ' + pm : ph || pm;
+  }
+
+  window.Catalogo = { montar, servico, opcoes, chave, preco, reais, textoPreco, duracaoFalada };
 })();
