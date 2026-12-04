@@ -871,3 +871,7 @@
   .pagina-site .btn-primario,
   .pagina-site .btn-secundario { transition: none; }
 }
+
+/* "hidden" em html+body transforma o body em contêiner de rolagem e quebra o
+   position:sticky (cabeçalho e resumo do agendamento). "clip" corta a sobra lateral igual, sem esse efeito. */
+html:has(body.pagina-site), body.pagina-site { overflow-x: clip; }

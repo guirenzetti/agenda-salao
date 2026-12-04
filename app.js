@@ -31,19 +31,12 @@ const SERVICOS = [
 let _clienteId = null;
 let _perfil    = null;
 
-// ─── Estado do calendário ─────────────────────────────────────
-const MESES_CAL = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
-const DIAS_CAL  = ['D','S','T','Q','Q','S','S'];
-let _calAno, _calMes, _dataSelecionada = null;
-
 // ─── Inicialização ───────────────────────────────────────────
 
 document.addEventListener('DOMContentLoaded', async () => {
-  renderizarCards();
-  renderizarBotoesServico();
-  iniciarCalendario();
+  if (window.Servicos) Servicos.iniciar(); // seção "Serviços" (servicos.js)
+  if (window.Agenda) Agenda.iniciar(); // interface da seção "Agendar" (agenda.js)
   await verificarAuth();
-  configurarFormulario();
   // Rola para o hash após tudo carregar — necessário quando se vem de outra página,
   // pois o JS modifica o DOM depois que o browser já tentou posicionar o scroll
   if (window.location.hash) {
@@ -306,162 +299,13 @@ async function confirmarSaida() {
   window.location.reload();
 }
 
-// ─── Serviços ────────────────────────────────────────────────
-
-function renderizarCards() {
-  const grid = document.getElementById('servicos-grid');
-  // Lista editorial numerada; <wbr> após "/" permite quebra elegante em nomes longos
-  grid.innerHTML = SERVICOS.map((s, i) => `
-    <button type="button" class="servico-item" onclick="abrirModalServico(${i})">
-      <span class="servico-item-num">${String(i + 1).padStart(2, '0')}</span>
-      <span class="servico-item-corpo">
-        <span class="servico-item-nome">${escaparHTML(s.nome).replace(/\//g, '/<wbr>')}</span>
-        <span class="servico-item-duracao"><i class="ti ti-clock" aria-hidden="true"></i>${formatarDuracao(s.duracao)}</span>
-      </span>
-      <span class="servico-item-seta" aria-hidden="true"><i class="ti ti-arrow-up-right"></i></span>
-    </button>
-  `).join('');
-}
-
-// ─── Modal de Serviço ────────────────────────────────────────
-
-let _modalServicoNome = null;
-let _modalServicoTimer = null; // ocultação adiada para a animação de saída
-
-function abrirModalServico(idx) {
-  const s = SERVICOS[idx];
-  _modalServicoNome = s.nome;
-  document.getElementById('modal-servico-titulo').textContent = s.nome;
-  document.getElementById('modal-servico-duracao').textContent = formatarDuracao(s.duracao);
-  document.getElementById('modal-servico-desc').textContent = s.descricao;
-  const modal = document.getElementById('modal-servico');
-  clearTimeout(_modalServicoTimer);
-  modal.classList.remove('fechando', 'hidden');
-  modal.querySelector('.ms-corpo').scrollTop = 0;
-  document.body.style.overflow = 'hidden';
-}
-
-function fecharModalServico() {
-  const modal = document.getElementById('modal-servico');
-  document.body.style.overflow = '';
-  _modalServicoNome = null;
-  if (modal.classList.contains('hidden')) return;
-  const reduzir = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  modal.classList.add('fechando');
-  clearTimeout(_modalServicoTimer);
-  _modalServicoTimer = setTimeout(() => {
-    modal.classList.add('hidden');
-    modal.classList.remove('fechando');
-  }, reduzir ? 0 : 280);
-}
-
-function agendarDoModal() {
-  const nome = _modalServicoNome;
-  fecharModalServico();
-  selecionarServicoEAgendar(nome);
-}
-
+// Leva até a seção "Agendar" já com o serviço escolhido ("Agendar este serviço" na seção Serviços)
 function selecionarServicoEAgendar(nomeServico) {
   const el = document.getElementById('agendar');
-  window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY + 120, behavior: 'smooth' });
-  setTimeout(() => {
-    // Desmarca todos os serviços selecionados
-    document.querySelectorAll('.btn-servico.selecionado').forEach(b => b.classList.remove('selecionado'));
-
-    // Seleciona apenas o clicado
-    const btn = [...document.querySelectorAll('.btn-servico')].find(
-      b => b.querySelector('.btn-servico-nome')?.textContent === nomeServico
-    );
-    if (btn) {
-      btn.classList.add('selecionado');
-      document.getElementById('servico').value = nomeServico;
-      document.getElementById('servico').dispatchEvent(new Event('change'));
-      atualizarResumoServicos([nomeServico]);
-    }
-  }, 600);
-}
-
-function renderizarBotoesServico() {
-  const container = document.getElementById('servicos-botoes');
-  container.innerHTML = '';
-  SERVICOS.forEach(s => {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'btn-servico';
-    // Apresentação: caixa de marcação + nome/duração + etiqueta "Selecionado".
-    // .btn-servico-nome continua contendo apenas o nome (usado pela lógica abaixo).
-    btn.innerHTML = `
-      <span class="btn-servico-check" aria-hidden="true"><i class="ti ti-plus btn-servico-check-mais"></i><i class="ti ti-check btn-servico-check-ok"></i></span>
-      <span class="btn-servico-info">
-        <span class="btn-servico-nome">${escaparHTML(s.nome).replace(/\//g, '/<wbr>')}</span>
-        <span class="btn-servico-meta">
-          <span class="btn-servico-duracao"><i class="ti ti-clock" aria-hidden="true"></i>${formatarDuracao(s.duracao)}</span>
-          <span class="btn-servico-tag" aria-hidden="true"><i class="ti ti-check"></i>Selecionado</span>
-        </span>
-      </span>`;
-    // Acessibilidade: espelha a classe .selecionado em aria-pressed, sem tocar na lógica
-    btn.setAttribute('aria-pressed', 'false');
-    new MutationObserver(() => btn.setAttribute('aria-pressed', String(btn.classList.contains('selecionado'))))
-      .observe(btn, { attributes: true, attributeFilter: ['class'] });
-    btn.addEventListener('click', () => {
-      const EXCLUSIVOS = ['Mechas/Reflexo/Luzes', 'Mechas/Reflexo/Luzes Meia Cabeça'];
-      const esteNome = s.nome;
-
-      // Se este botão é exclusivo e vai ser selecionado, remove o outro exclusivo
-      if (EXCLUSIVOS.includes(esteNome) && !btn.classList.contains('selecionado')) {
-        const outro = EXCLUSIVOS.find(n => n !== esteNome);
-        [...document.querySelectorAll('.btn-servico.selecionado')].forEach(b => {
-          if (b.querySelector('.btn-servico-nome').textContent === outro)
-            b.classList.remove('selecionado');
-        });
-      }
-
-      btn.classList.toggle('selecionado');
-      const selecionados = [...document.querySelectorAll('.btn-servico.selecionado')]
-        .map(b => b.querySelector('.btn-servico-nome').textContent);
-      document.getElementById('servico').value = selecionados.join(' + ');
-      document.getElementById('servico').dispatchEvent(new Event('change'));
-      atualizarResumoServicos(selecionados);
-    });
-    container.appendChild(btn);
-  });
-}
-
-function atualizarResumoServicos(selecionados) {
-  let resumo = document.getElementById('resumo-servicos');
-  if (!resumo) {
-    resumo = document.createElement('div');
-    resumo.id = 'resumo-servicos';
-    resumo.className = 'resumo-servicos';
-    document.getElementById('servicos-botoes').after(resumo);
-  }
-  if (selecionados.length < 2) { resumo.innerHTML = ''; return; }
-  const duracaoTotal = selecionados.reduce((t, nome) => t + (SERVICOS.find(s => s.nome === nome)?.duracao ?? 30), 0);
-  resumo.innerHTML = `<span class="resumo-servicos-texto"><i class="ti ti-clock" aria-hidden="true"></i> Tempo total: <strong>${formatarDuracao(duracaoTotal)}</strong></span>`;
-}
-
-// ─── Formulário ──────────────────────────────────────────────
-
-function configurarFormulario() {
-  document.getElementById('data').min = obterDataISO(new Date());
-
-  document.getElementById('data').addEventListener('change', e => {
-    atualizarHorarios(e.target.value);
-  });
-
-  // Ao mudar o serviço, revela o passo de data e recarrega horários
-  document.getElementById('servico').addEventListener('change', () => {
-    document.getElementById('horario-selecionado').value = '';
-    document.querySelectorAll('.btn-horario.selecionado').forEach(b => b.classList.remove('selecionado'));
-    revelarPassoData();
-    const data = document.getElementById('data').value;
-    if (data) atualizarHorarios(data);
-  });
-
-  document.getElementById('form-agendamento').addEventListener('submit', async e => {
-    e.preventDefault();
-    await submeterAgendamento();
-  });
+  const cabecalho = document.querySelector('.site-header')?.offsetHeight || 0; // cabeçalho fixo
+  const reduzir = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - cabecalho, behavior: reduzir ? 'auto' : 'smooth' });
+  if (window.Agenda) Agenda.escolherApenas(nomeServico);
 }
 
 // ─── Cálculo de disponibilidade ──────────────────────────────
@@ -518,182 +362,79 @@ function isHorarioValido(horarioInicio, duracao, slotsOcupados, horarioLimite = 
   return true;
 }
 
-async function atualizarHorarios(dataStr) {
-  const container = document.getElementById('horario-container');
-  document.getElementById('horario-selecionado').value = '';
-
-  if (!dataStr) { container.innerHTML = ''; return; }
-
+// Consulta o banco e calcula os horários livres de um dia — mesmas consultas
+// e mesmas regras de antes (getSlotsOcupados / isHorarioValido), sem mexer na tela.
+// Retorna { tipo, horarios }:
+//   'fechado'     dia da semana sem atendimento
+//   'sem-servico' nenhum serviço escolhido
+//   'longo'       a combinação não cabe no expediente
+//   'bloqueado'   a Ju bloqueou o dia inteiro
+//   'lotado'      nenhum horário comporta a duração
+//   'ok'          horarios = inícios possíveis ('HH:MM')
+// Lança erro se a consulta falhar.
+async function buscarDisponibilidade(dataStr, servicoNome) {
   const diaSemana = new Date(dataStr + 'T12:00:00').getDay();
-  if (!DIAS_FUNCIONAMENTO.includes(diaSemana)) {
-    container.innerHTML = `
-      <div class="aviso-dia-fechado">
-        <span><i class="ti ti-alert-triangle" aria-hidden="true"></i></span>
-        Não atendemos às ${DIAS_SEMANA[diaSemana]}s.<br>
-        Por favor, escolha entre <strong>terça e sábado</strong>.
-      </div>`;
-    return;
-  }
-
-  const servicoNome = document.getElementById('servico').value;
-  if (!servicoNome) {
-    container.innerHTML = `
-      <div class="aviso-dia-fechado" style="background:var(--primary-light);border-color:var(--primary);color:var(--primary-dark);">
-        <span><i class="ti ti-arrow-up" aria-hidden="true"></i></span>
-        Selecione um serviço acima para ver os horários disponíveis.
-      </div>`;
-    return;
-  }
+  if (!DIAS_FUNCIONAMENTO.includes(diaSemana)) return { tipo: 'fechado', horarios: [] };
+  if (!servicoNome) return { tipo: 'sem-servico', horarios: [] };
 
   const duracao       = getDuracao(servicoNome);
   const horarioLimite = getHorarioLimite(servicoNome);
 
   const maxInicioMin = 20 * 60 - duracao;
-  if (HORARIOS.every(h => horaParaMinutos(h) > maxInicioMin)) {
-    container.innerHTML = `
-      <div class="aviso-dia-fechado">
-        <span><i class="ti ti-alert-triangle" aria-hidden="true"></i></span>
-        A combinação de serviços selecionada é longa demais para o horário de atendimento.<br>
-        Tente desmarcar algum serviço para liberar horários.
-      </div>`;
-    return;
+  if (HORARIOS.every(h => horaParaMinutos(h) > maxInicioMin)) return { tipo: 'longo', horarios: [] };
+
+  const { data: agendamentos, error: errAg } = await db
+    .from('agendamentos')
+    .select('horario, servico_nome')
+    .eq('data', dataStr)
+    .neq('status', 'cancelado');
+  if (errAg) throw errAg;
+
+  const { data: bloqueios, error: errBl } = await db
+    .from('horarios_bloqueados')
+    .select('horario, dia_inteiro')
+    .eq('data', dataStr);
+  if (errBl) throw errBl;
+
+  if (bloqueios?.some(b => b.dia_inteiro)) return { tipo: 'bloqueado', horarios: [] };
+
+  const slotsOcupados = new Set();
+  for (const ag of (agendamentos || []))
+    getSlotsOcupados(ag.horario.substring(0, 5), ag.servico_nome).forEach(s => slotsOcupados.add(s));
+  for (const bl of (bloqueios || []))
+    if (!bl.dia_inteiro && bl.horario) slotsOcupados.add(bl.horario.substring(0, 5));
+
+  if (dataStr === obterDataISO(new Date())) {
+    const agoraMin = new Date().getHours() * 60 + new Date().getMinutes() + 30;
+    HORARIOS.forEach(h => { if (horaParaMinutos(h) <= agoraMin) slotsOcupados.add(h); });
   }
 
-  container.innerHTML = '<div class="carregando-horarios">Verificando disponibilidade...</div>';
-
-  try {
-    const { data: agendamentos, error: errAg } = await db
-      .from('agendamentos')
-      .select('horario, servico_nome')
-      .eq('data', dataStr)
-      .neq('status', 'cancelado');
-    if (errAg) throw errAg;
-
-    const { data: bloqueios, error: errBl } = await db
-      .from('horarios_bloqueados')
-      .select('horario, dia_inteiro')
-      .eq('data', dataStr);
-    if (errBl) throw errBl;
-
-    if (bloqueios?.some(b => b.dia_inteiro)) {
-      container.innerHTML = `
-        <div class="aviso-dia-fechado">
-          <span><i class="ti ti-calendar-off" aria-hidden="true"></i></span>
-          Sem atendimento neste dia. Por favor, escolha outra data.
-        </div>`;
-      return;
-    }
-
-    const slotsOcupados = new Set();
-
-    for (const ag of (agendamentos || []))
-      getSlotsOcupados(ag.horario.substring(0, 5), ag.servico_nome).forEach(s => slotsOcupados.add(s));
-
-    for (const bl of (bloqueios || []))
-      if (!bl.dia_inteiro && bl.horario) slotsOcupados.add(bl.horario.substring(0, 5));
-
-    if (dataStr === obterDataISO(new Date())) {
-      const agoraMin = new Date().getHours() * 60 + new Date().getMinutes() + 30;
-      HORARIOS.forEach(h => { if (horaParaMinutos(h) <= agoraMin) slotsOcupados.add(h); });
-    }
-
-    const temHorario = HORARIOS.some(h => isHorarioValido(h, duracao, slotsOcupados, horarioLimite));
-    if (!temHorario) {
-      const temSlotSemOcupacao = HORARIOS.some(h => horaParaMinutos(h) <= maxInicioMin);
-    container.innerHTML = `
-        <div class="aviso-dia-fechado">
-          <span><i class="ti ti-calendar-off" aria-hidden="true"></i></span>
-          Não há horário disponível para <strong>${escaparHTML(servicoNome)}</strong> nesta data.<br>
-          ${temSlotSemOcupacao ? 'Tente outro dia.' : 'Tente desmarcar algum serviço ou escolher outro dia.'}
-        </div>`;
-      return;
-    }
-
-    container.innerHTML = `
-      <div class="horarios-label">Escolha um horário disponível</div>
-      <div class="horarios-grid">
-        ${HORARIOS.filter(h => isHorarioValido(h, duracao, slotsOcupados, horarioLimite))
-          .map(h => `<button
-            type="button"
-            class="btn-horario disponivel"
-            data-horario="${h}"
-            onclick="selecionarHorario(this)"
-          >${h}</button>`).join('')}
-      </div>`;
-  } catch (err) {
-    console.error('Erro ao buscar horários:', err);
-    container.innerHTML = '<p class="erro-carregamento">Erro ao verificar horários. Tente novamente.</p>';
-  }
-}
-
-function selecionarHorario(btn) {
-  document.querySelectorAll('.btn-horario.selecionado').forEach(b => b.classList.remove('selecionado'));
-  btn.classList.add('selecionado');
-  document.getElementById('horario-selecionado').value = btn.dataset.horario;
+  const horarios = HORARIOS.filter(h => isHorarioValido(h, duracao, slotsOcupados, horarioLimite));
+  return { tipo: horarios.length ? 'ok' : 'lotado', horarios };
 }
 
 // ─── Agendamento ─────────────────────────────────────────────
 
-function submeterAgendamento() {
-  const servicoNome = document.getElementById('servico').value;
-  const data        = document.getElementById('data').value;
-  const horario     = document.getElementById('horario-selecionado').value;
-
-  if (!servicoNome) return mostrarErro('Por favor, selecione um serviço.');
-  if (!data)        return mostrarErro('Por favor, selecione uma data.');
-  if (!horario)     return mostrarErro('Por favor, selecione um horário disponível.');
-
-  const [y, m, d] = data.split('-');
-  const dataFmt = `${d} de ${MESES_CAL[parseInt(m)-1]} de ${y}`;
-
-  document.getElementById('conf-servico').textContent  = servicoNome;
-  document.getElementById('conf-data').textContent     = dataFmt;
-  document.getElementById('conf-horario').textContent  = horario;
-
-  document.getElementById('modal-confirmar-ag').classList.remove('hidden');
-  document.body.style.overflow = 'hidden';
-}
-
-function fecharModalConfirmar() {
-  document.getElementById('modal-confirmar-ag').classList.add('hidden');
-  document.body.style.overflow = '';
-}
-
-async function confirmarAgendamentoFinal() {
-  // Guarda anti-duplo clique — impede segunda chamada antes da primeira terminar
-  const btnConfirmar = document.getElementById('btn-confirmar-final');
-  if (btnConfirmar.disabled) return;
-  btnConfirmar.disabled = true;
-
-  // Revalida a sessão (pode ter expirado)
-  const { data: { session } } = await db.auth.getSession();
-  if (!session) {
-    sessionStorage.setItem('auth_redirect', 'index.html#agendar');
-    window.location.href = 'auth.html';
-    return;
-  }
-
-  fecharModalConfirmar();
-
-  const btn = document.getElementById('btn-agendar');
-  btn.disabled = true;
-  btn.textContent = 'Aguarde...';
-
-  const data = document.getElementById('data').value;
-  if (data < obterDataISO(new Date())) {
-    mostrarErro('Não é possível agendar datas no passado.');
-    btn.disabled = false;
-    btn.textContent = 'Confirmar Agendamento';
-    btnConfirmar.disabled = false;
-    return;
-  }
-
-  const nome        = _perfil?.nome     || '';
-  const whatsapp    = _perfil?.whatsapp || '';
-  const servicoNome = document.getElementById('servico').value;
-  const horario     = document.getElementById('horario-selecionado').value;
-
+// Grava o agendamento (mesmo insert de antes). Retorna { ok: true, nome }
+// ou { ok: false, erro: 'sessao' | 'passado' | 'conflito' | 'outro' }.
+let _gravandoAgendamento = false;
+async function criarAgendamento({ servicoNome, data, horario }) {
+  if (_gravandoAgendamento) return { ok: false, erro: 'andamento' }; // anti-duplo clique
+  _gravandoAgendamento = true;
   try {
+    // Revalida a sessão (pode ter expirado)
+    const { data: { session } } = await db.auth.getSession();
+    if (!session) {
+      sessionStorage.setItem('auth_redirect', 'index.html#agendar');
+      window.location.href = 'auth.html';
+      return { ok: false, erro: 'sessao' };
+    }
+
+    if (data < obterDataISO(new Date())) return { ok: false, erro: 'passado' };
+
+    const nome     = _perfil?.nome     || '';
+    const whatsapp = _perfil?.whatsapp || '';
+
     const { error } = await db
       .from('agendamentos')
       .insert([{
@@ -705,168 +446,18 @@ async function confirmarAgendamentoFinal() {
         horario:      horario + ':00',
         status:       'confirmado'
       }]);
-
     if (error) throw error;
 
-    exibirConfirmacao({ nome, servico: servicoNome, data, horario });
-
+    return { ok: true, nome };
   } catch (err) {
     console.error('Erro ao criar agendamento:', err);
-    if (err.code === '23505') {
-      mostrarErro('Este horário acabou de ser reservado. Escolha outro horário.');
-      await atualizarHorarios(data);
-    } else {
-      mostrarErro('Ocorreu um erro. Por favor, tente novamente.');
-    }
-    btn.disabled = false;
-    btn.textContent = 'Confirmar Agendamento';
-    btnConfirmar.disabled = false;
+    return { ok: false, erro: err.code === '23505' ? 'conflito' : 'outro' };
+  } finally {
+    _gravandoAgendamento = false;
   }
-}
-
-function exibirConfirmacao(dados) {
-  document.getElementById('secao-form').classList.add('hidden');
-
-  const wrap = document.getElementById('confirmacao').querySelector('.confirmacao-wrap');
-  wrap.innerHTML = `
-    <div class="confirmacao-icone"><i class="ti ti-check" aria-hidden="true"></i></div>
-    <h2 class="confirmacao-titulo">Horário Confirmado!</h2>
-    <p class="confirmacao-subtitulo">Seu agendamento está reservado</p>
-
-    <div class="confirmacao-detalhes">
-      <div class="detalhe-item">
-        <span class="detalhe-label">Nome</span>
-        <span class="detalhe-valor">${escaparHTML(dados.nome)}</span>
-      </div>
-      <div class="detalhe-item">
-        <span class="detalhe-label">Serviço</span>
-        <span class="detalhe-valor">${escaparHTML(dados.servico)}</span>
-      </div>
-      <div class="detalhe-item">
-        <span class="detalhe-label">Data</span>
-        <span class="detalhe-valor">${formatarDataExibicao(dados.data)}</span>
-      </div>
-      <div class="detalhe-item">
-        <span class="detalhe-label">Horário</span>
-        <span class="detalhe-valor">${dados.horario}</span>
-      </div>
-    </div>
-
-    <p class="confirmacao-aviso">
-      Até lá! Para cancelar ou remarcar, acesse
-      <a href="meus-agendamentos.html">Meus Agendamentos</a>.
-    </p>
-
-    <div style="display:flex; gap:1rem; justify-content:center; flex-wrap:wrap;">
-      <a href="meus-agendamentos.html" class="btn-primario">Ver meus agendamentos</a>
-      <button class="btn-secundario" onclick="resetarFormulario()">Agendar novamente</button>
-    </div>`;
-
-  document.getElementById('confirmacao').classList.remove('hidden');
-  document.getElementById('confirmacao').scrollIntoView({ behavior: 'smooth', block: 'center' });
-}
-
-function resetarFormulario() {
-  document.getElementById('servico').value = '';
-  document.querySelectorAll('.btn-servico').forEach(b => b.classList.remove('selecionado'));
-  atualizarResumoServicos([]);
-  document.getElementById('data').value = '';
-  _dataSelecionada = null;
-  renderizarCalendario();
-  document.getElementById('horario-container').innerHTML = '';
-  document.getElementById('horario-selecionado').value = '';
-  document.querySelector('.alerta-erro')?.remove();
-  document.getElementById('confirmacao').classList.add('hidden');
-  document.getElementById('btn-agendar').disabled = false;
-  document.getElementById('btn-agendar').textContent = 'Confirmar Agendamento';
-  // Volta passo 2 para oculto
-  const passoDados = document.getElementById('passo-data');
-  if (passoDados) { passoDados.classList.add('oculto-passo'); passoDados.classList.remove('entrando'); }
-  const secao = document.getElementById('secao-form');
-  secao.classList.remove('hidden');
-  document.getElementById('agendar').scrollIntoView({ behavior: 'smooth', block: 'start' });
-}
-
-// ─── Calendário customizado ──────────────────────────────────
-
-function iniciarCalendario() {
-  const hoje = new Date();
-  _calAno = hoje.getFullYear();
-  _calMes = hoje.getMonth();
-  renderizarCalendario();
-}
-
-function renderizarCalendario() {
-  const hoje = new Date(); hoje.setHours(0,0,0,0);
-  const hojeISO = obterDataISO(hoje);
-  const primeiroDia = new Date(_calAno, _calMes, 1).getDay();
-  const diasNoMes   = new Date(_calAno, _calMes + 1, 0).getDate();
-  const podeVoltar  = new Date(_calAno, _calMes, 1) > new Date(hoje.getFullYear(), hoje.getMonth(), 1);
-
-  let html = `
-    <div class="cal-nav-header">
-      <button class="cal-btn-nav" type="button" onclick="event.stopPropagation();calNavMes(-1)" aria-label="Mês anterior" ${!podeVoltar ? 'disabled' : ''}><i class="ti ti-chevron-left" aria-hidden="true"></i></button>
-      <span class="cal-mes-label">${MESES_CAL[_calMes]} ${_calAno}</span>
-      <button class="cal-btn-nav" type="button" onclick="event.stopPropagation();calNavMes(1)" aria-label="Próximo mês"><i class="ti ti-chevron-right" aria-hidden="true"></i></button>
-    </div>
-    <div class="cal-grid">
-      ${DIAS_CAL.map(d => `<div class="cal-dia-label">${d}</div>`).join('')}
-  `;
-
-  for (let i = 0; i < primeiroDia; i++) html += `<div class="cal-dia vazio"></div>`;
-
-  for (let d = 1; d <= diasNoMes; d++) {
-    const iso = `${_calAno}-${String(_calMes+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
-    const passado   = iso < hojeISO;
-    const ehHoje    = iso === hojeISO;
-    const selecionado = iso === _dataSelecionada;
-    let cls = 'cal-dia';
-    if (passado)     cls += ' passado';
-    if (ehHoje && !selecionado) cls += ' hoje';
-    if (selecionado) cls += ' selecionado';
-    const click = passado ? '' : `onclick="selecionarDataCal('${iso}')"`;
-    html += `<div class="${cls}" ${click}>${d}</div>`;
-  }
-
-  html += `</div>`;
-  document.getElementById('calendario').innerHTML = html;
-}
-
-function calNavMes(dir) {
-  _calMes += dir;
-  if (_calMes < 0)  { _calMes = 11; _calAno--; }
-  if (_calMes > 11) { _calMes = 0;  _calAno++; }
-  renderizarCalendario();
-}
-
-function selecionarDataCal(iso) {
-  _dataSelecionada = iso;
-  document.getElementById('data').value = iso;
-  document.getElementById('data').dispatchEvent(new Event('change'));
-  renderizarCalendario();
-  const container = document.getElementById('horario-container');
-  if (container) setTimeout(() => container.scrollIntoView({ behavior: 'smooth', block: 'center' }), 100);
-}
-
-function revelarPassoData() {
-  const passo = document.getElementById('passo-data');
-  if (!passo || !passo.classList.contains('oculto-passo')) return;
-  passo.classList.remove('oculto-passo');
-  requestAnimationFrame(() => requestAnimationFrame(() => passo.classList.add('entrando')));
 }
 
 // ─── Utilitários ─────────────────────────────────────────────
-
-function mostrarErro(msg) {
-  document.querySelector('.alerta-erro')?.remove();
-  const el = document.createElement('div');
-  el.className = 'alerta-erro';
-  el.textContent = msg;
-  const form = document.getElementById('form-agendamento');
-  form.insertBefore(el, form.firstChild);
-  el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-  setTimeout(() => el.remove(), 6000);
-}
 
 function obterDataISO(date) {
   return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;

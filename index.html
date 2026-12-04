@@ -15,6 +15,8 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.47.0/tabler-icons.min.css" integrity="sha384-PwEnNZvp50/uDLtKrd1s2D4Xe/y+fCVtEigigjik/PgHlDXUF1uJ32m7guk/XWYV" crossorigin="anonymous" />
   <link rel="stylesheet" href="style.css" />
   <link rel="stylesheet" href="design.css" />
+  <link rel="stylesheet" href="servicos.css" />
+  <link rel="stylesheet" href="agenda.css" />
   <script src="theme.js"></script>
 </head>
 <body class="pagina-site">
@@ -73,153 +75,174 @@
       </div>
     </section>
 
-    <!-- ─── Seção de Serviços ─── -->
-    <section id="servicos" class="secao-servicos">
+    <!-- ─── Seção de Serviços (interface em servicos.js / servicos.css) ─── -->
+    <section id="servicos" class="secao-servicos sv-secao">
       <div class="container">
-        <h2 class="section-title">Nossos Serviços</h2>
-        <p class="section-subtitle">Escolha o serviço ideal para você</p>
-        <div class="divisor">✦</div>
+        <header class="sv-cabecalho">
+          <p class="sv-sobretitulo">✦ O que fazemos</p>
+          <h2 class="section-title sv-titulo">Nossos serviços</h2>
+          <p class="sv-subtitulo">Do corte à cor, cada atendimento é pensado para você. Toque em um serviço para ver os detalhes.</p>
+          <p class="sv-numeros" id="sv-numeros"></p>
+        </header>
 
-        <!-- Cards carregados dinamicamente por app.js -->
-        <div id="servicos-grid" class="servicos-grid">
-          <!-- Estado de carregamento inicial -->
-          <div class="carregando" style="grid-column: 1 / -1">Carregando serviços...</div>
+        <div class="sv-chips" id="sv-chips" role="group" aria-label="Filtrar serviços por categoria"></div>
+
+        <div class="sv-vitrine">
+          <div class="sv-lista" id="sv-lista">
+            <p class="sv-carregando">Carregando serviços…</p>
+          </div>
+          <!-- Destaque do serviço escolhido (computador) -->
+          <aside class="sv-destaque" id="sv-destaque" aria-live="polite" aria-label="Detalhes do serviço"></aside>
         </div>
       </div>
     </section>
 
-    <!-- ─── Seção de Agendamento ─── -->
-    <section id="agendar" class="secao-agendamento">
+    <!-- ─── Seção de Agendamento (interface em agenda.js / agenda.css) ─── -->
+    <section id="agendar" class="secao-agendamento ag-secao">
       <div class="container">
-        <h2 class="section-title">Agendar Horário</h2>
-        <p class="section-subtitle">Preencha os dados abaixo para reservar seu horário</p>
-        <div class="divisor">✦</div>
+        <header class="ag-cabecalho">
+          <p class="ag-sobretitulo">✦ Reserva online</p>
+          <h2 class="section-title ag-titulo">Agende seu horário</h2>
+          <p class="ag-subtitulo">Escolha os serviços, o dia e a hora. Leva menos de um minuto.</p>
+        </header>
 
-        <!-- Formulário de agendamento (oculto após confirmação) -->
         <!-- Prompt de login (exibido quando a cliente não está autenticada) -->
         <div id="prompt-login" class="hidden">
-          <div class="login-prompt-card">
-            <h3 class="login-prompt-titulo">Faça login para agendar</h3>
-            <p class="login-prompt-texto">
-              Crie sua conta gratuitamente ou entre para reservar seu horário
-              e gerenciar seus agendamentos.
+          <div class="ag-login">
+            <span class="ag-login-icone" aria-hidden="true"><i class="ti ti-calendar-heart"></i></span>
+            <h3 class="ag-login-titulo">Entre para agendar</h3>
+            <p class="ag-login-texto">
+              Com a sua conta você reserva em poucos toques e acompanha, remarca ou cancela seus horários quando quiser.
             </p>
-            <a href="auth.html" class="btn-primario">Entrar / Criar conta</a>
+            <a href="auth.html" class="btn-primario ag-login-btn">Entrar ou criar conta</a>
           </div>
         </div>
 
-        <!-- Formulário de agendamento (exibido após o login) -->
+        <!-- Agendamento (exibido após o login) -->
         <div id="secao-form" class="hidden">
-          <div class="form-agendamento-card">
-            <form id="form-agendamento" novalidate>
+          <form id="form-agendamento" class="ag" data-etapa="servicos" novalidate>
 
-              <!-- Passo 1: Serviço -->
-              <div class="passo-ag" id="passo-servico">
-                <div class="passo-ag-header">
-                  <span class="passo-num">01</span>
-                  <span class="passo-texto">Quais serviços você deseja?</span>
-                </div>
-                <div class="form-group">
-                  <p class="servicos-dica"><i class="ti ti-checks" aria-hidden="true"></i>Selecione um ou mais serviços</p>
-                  <div class="servico-botoes-grid" id="servicos-botoes"></div>
-                  <input type="hidden" id="servico" name="servico">
-                </div>
-              </div>
-
-              <!-- Passo 2: Data (oculto até serviço ser escolhido) -->
-              <div class="passo-ag oculto-passo" id="passo-data">
-                <div class="passo-ag-header">
-                  <span class="passo-num">02</span>
-                  <span class="passo-texto">Quando você quer vir?</span>
-                </div>
-                <div class="form-group">
-                  <div id="calendario" class="calendario-inline"></div>
-                  <input type="hidden" id="data" name="data">
-                </div>
-              </div>
-
-              <!-- Horários + Botão (gerenciados pelo app.js) -->
-              <div class="form-group">
-                <div id="horario-container"></div>
-                <input type="hidden" id="horario-selecionado" name="horario" />
-              </div>
-
-              <button type="submit" id="btn-agendar" class="btn-primario" style="width:100%">
-                Confirmar Agendamento
+            <!-- Progresso (celular: uma etapa por vez) -->
+            <div class="ag-progresso">
+              <button type="button" class="ag-voltar" id="ag-voltar" hidden>
+                <i class="ti ti-arrow-left" aria-hidden="true"></i>Voltar
               </button>
+              <p class="ag-progresso-texto" id="ag-progresso-texto" aria-live="polite"></p>
+              <div class="ag-progresso-barras" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+            </div>
 
-            </form>
+            <div class="ag-alerta" id="ag-alerta" role="alert" hidden></div>
+
+            <div class="ag-principal">
+              <!-- 1. Serviços -->
+              <section class="ag-etapa" id="ag-etapa-servicos" data-etapa="servicos" aria-labelledby="ag-t-servicos">
+                <header class="ag-etapa-cab">
+                  <span class="ag-etapa-num" aria-hidden="true">1</span>
+                  <div>
+                    <h3 class="ag-etapa-titulo" id="ag-t-servicos" tabindex="-1">Escolha os serviços</h3>
+                    <p class="ag-etapa-sub">Pode combinar mais de um</p>
+                  </div>
+                </header>
+                <div class="ag-chips" id="ag-chips" role="group" aria-label="Filtrar por categoria"></div>
+                <div class="ag-carta" id="ag-carta"></div>
+                <div class="ag-dica" id="ag-dica" hidden></div>
+              </section>
+
+              <!-- 2. Dia -->
+              <section class="ag-etapa" id="ag-etapa-dia" data-etapa="dia" aria-labelledby="ag-t-dia">
+                <header class="ag-etapa-cab">
+                  <span class="ag-etapa-num" aria-hidden="true">2</span>
+                  <div>
+                    <h3 class="ag-etapa-titulo" id="ag-t-dia" tabindex="-1">Escolha o dia</h3>
+                    <p class="ag-etapa-sub">Atendemos de terça a sábado</p>
+                  </div>
+                </header>
+                <div class="ag-dias-topo">
+                  <span class="ag-mes-atual" id="ag-mes-atual" aria-hidden="true"></span>
+                  <button type="button" class="ag-link-btn" id="ag-ver-mes" aria-expanded="false" aria-controls="ag-mes">
+                    <i class="ti ti-calendar-month" aria-hidden="true"></i><span>Ver mês inteiro</span>
+                  </button>
+                </div>
+                <div class="ag-faixa-wrap">
+                  <button type="button" class="ag-faixa-nav" data-faixa="-1" aria-label="Dias anteriores"><i class="ti ti-chevron-left" aria-hidden="true"></i></button>
+                  <div class="ag-faixa" id="ag-faixa" role="group" aria-label="Próximos dias"></div>
+                  <button type="button" class="ag-faixa-nav" data-faixa="1" aria-label="Próximos dias"><i class="ti ti-chevron-right" aria-hidden="true"></i></button>
+                </div>
+                <div class="ag-mes" id="ag-mes" hidden></div>
+              </section>
+
+              <!-- 3. Horário -->
+              <section class="ag-etapa" id="ag-etapa-horario" data-etapa="horario" aria-labelledby="ag-t-horario">
+                <header class="ag-etapa-cab">
+                  <span class="ag-etapa-num" aria-hidden="true">3</span>
+                  <div>
+                    <h3 class="ag-etapa-titulo" id="ag-t-horario" tabindex="-1">Escolha o horário</h3>
+                    <p class="ag-etapa-sub">Só aparecem horários em que tudo cabe</p>
+                  </div>
+                </header>
+                <div class="ag-horarios" id="ag-horarios" aria-live="polite"></div>
+              </section>
+
+              <!-- 4. Revisão (celular) -->
+              <section class="ag-etapa ag-etapa--revisao" id="ag-etapa-revisao" data-etapa="revisao" aria-labelledby="ag-t-revisao">
+                <header class="ag-etapa-cab">
+                  <span class="ag-etapa-num" aria-hidden="true">4</span>
+                  <div>
+                    <h3 class="ag-etapa-titulo" id="ag-t-revisao" tabindex="-1">Revise e confirme</h3>
+                    <p class="ag-etapa-sub">Confira tudo antes de reservar</p>
+                  </div>
+                </header>
+                <div class="ag-resumo" id="ag-revisao"></div>
+              </section>
+            </div>
+
+            <!-- Resumo fixo na lateral (computador) -->
+            <aside class="ag-lateral" id="ag-etapa-lateral" aria-labelledby="ag-t-lateral">
+              <h3 class="ag-lateral-titulo" id="ag-t-lateral">Seu horário</h3>
+              <div class="ag-resumo" id="ag-resumo-lateral"></div>
+              <button type="button" id="btn-agendar" class="ag-confirmar" aria-describedby="ag-motivo-lateral">
+                Confirmar agendamento
+              </button>
+              <p class="ag-motivo" id="ag-motivo-lateral"></p>
+            </aside>
+
+            <!-- Barra fixa no rodapé (celular) -->
+            <div class="ag-barra" id="ag-barra">
+              <button type="button" class="ag-barra-info" id="ag-barra-info" aria-haspopup="dialog" aria-controls="ag-sheet">
+                <span class="ag-barra-linha1" id="ag-barra-linha1"></span>
+                <span class="ag-barra-linha2" id="ag-barra-linha2"></span>
+              </button>
+              <button type="button" class="ag-barra-acao" id="ag-barra-acao" aria-describedby="ag-barra-linha2">Continuar</button>
+            </div>
+
+            <!-- Estado lido por quem precisar (mesmos IDs de antes) -->
+            <input type="hidden" id="servico" name="servico">
+            <input type="hidden" id="data" name="data">
+            <input type="hidden" id="horario-selecionado" name="horario">
+          </form>
+
+          <!-- Detalhes do resumo (celular) -->
+          <div class="ag-sheet" id="ag-sheet" role="dialog" aria-modal="true" aria-labelledby="ag-t-sheet" hidden>
+            <div class="ag-sheet-fundo" data-fechar-sheet></div>
+            <div class="ag-sheet-painel">
+              <span class="ag-sheet-alca" aria-hidden="true"></span>
+              <div class="ag-sheet-cab">
+                <h3 class="ag-sheet-titulo" id="ag-t-sheet">Seu agendamento</h3>
+                <button type="button" class="ag-icone-btn" id="ag-sheet-fechar" data-fechar-sheet aria-label="Fechar resumo"><i class="ti ti-x" aria-hidden="true"></i></button>
+              </div>
+              <div class="ag-resumo" id="ag-resumo-sheet"></div>
+            </div>
           </div>
         </div>
 
-        <!-- Tela de confirmação (exibida após o agendamento) -->
+        <!-- Tela de sucesso (exibida após o agendamento) -->
         <div id="confirmacao" class="hidden">
-          <div class="confirmacao-wrap">
-            <!-- Preenchido dinamicamente por app.js -->
-          </div>
+          <div class="confirmacao-wrap"></div>
         </div>
-
       </div>
     </section>
 
   </main>
-
-  <!-- ─── Modal Descrição do Serviço ─── -->
-  <div id="modal-servico" class="modal-overlay hidden">
-    <div class="modal-card modal-card--servico" role="dialog" aria-modal="true" aria-labelledby="modal-servico-titulo">
-      <div class="ms-topo">
-        <span class="ms-alca" aria-hidden="true"></span>
-        <div class="ms-topo-linha">
-          <span class="ms-sobretitulo">✦ Ju Rosa · Serviço</span>
-          <button type="button" class="ms-fechar" onclick="fecharModalServico()" aria-label="Fechar">
-            <i class="ti ti-x" aria-hidden="true"></i>
-          </button>
-        </div>
-        <h3 id="modal-servico-titulo" class="ms-titulo"></h3>
-      </div>
-      <div class="modal-corpo ms-corpo">
-        <div class="ms-meta">
-          <span class="ms-meta-label"><i class="ti ti-clock" aria-hidden="true"></i>Duração</span>
-          <span id="modal-servico-duracao" class="ms-meta-valor"></span>
-        </div>
-        <p id="modal-servico-desc" class="ms-desc"></p>
-      </div>
-      <div class="modal-acoes ms-acoes">
-        <button type="button" class="btn-secundario" onclick="fecharModalServico()">Fechar</button>
-        <button type="button" class="btn-primario" onclick="agendarDoModal()">Agendar este serviço</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ─── Modal Confirmar Agendamento ─── -->
-  <div id="modal-confirmar-ag" class="modal-overlay hidden">
-    <div class="modal-card">
-      <div class="modal-header">
-        <h3 class="modal-titulo">Confirmar agendamento</h3>
-      </div>
-      <div class="modal-corpo">
-        <p class="modal-confirmar-desc">Revise os detalhes antes de confirmar:</p>
-        <div class="modal-confirmar-itens">
-          <div class="modal-confirmar-item">
-            <span class="modal-confirmar-label">Serviço</span>
-            <span class="modal-confirmar-valor" id="conf-servico"></span>
-          </div>
-          <div class="modal-confirmar-item">
-            <span class="modal-confirmar-label">Data</span>
-            <span class="modal-confirmar-valor" id="conf-data"></span>
-          </div>
-          <div class="modal-confirmar-item">
-            <span class="modal-confirmar-label">Horário</span>
-            <span class="modal-confirmar-valor" id="conf-horario"></span>
-          </div>
-        </div>
-      </div>
-      <div class="modal-acoes">
-        <button class="btn-secundario" onclick="fecharModalConfirmar()">Voltar</button>
-        <button class="btn-primario" id="btn-confirmar-final" onclick="confirmarAgendamentoFinal()">Confirmar</button>
-      </div>
-    </div>
-  </div>
 
   <!-- ─── Modal Editar Perfil ─── -->
   <div id="modal-perfil" class="modal-overlay hidden">
@@ -316,6 +339,9 @@
 
   <!-- Lógica da página pública -->
   <script src="app.js"></script>
+  <script src="catalogo.js"></script>
+  <script src="servicos.js"></script>
+  <script src="agenda.js"></script>
   <script src="anim.js"></script>
 
 </body>
