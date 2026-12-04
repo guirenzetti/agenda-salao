@@ -1,9 +1,9 @@
 // ============================================================
-// servicos.js — Seção "Serviços" como uma exposição
-// Cada categoria é uma "sala"; cada serviço, uma "obra": um quadro
-// abstrato desenhado só com CSS (servicos.css) e uma placa de museu
-// com nome, texto, duração e valor. É só vitrine: o botão "Agendar"
-// leva para a seção Agendar com o serviço já escolhido
+// servicos.js — Seção "Serviços" (vitrine)
+// Serviços agrupados por categoria. Cada serviço tem um quadro
+// abstrato desenhado só com CSS (servicos.css) e um cartão com
+// nome, texto, duração e valor. É só vitrine: o botão "Agendar"
+// abre a página Agendar com o serviço já escolhido
 // (selecionarServicoEAgendar, em app.js).
 // Dados em SERVICOS (app.js); categorias em catalogo.js.
 // ============================================================
@@ -12,10 +12,11 @@
 
   const { servico, opcoes, chave, preco, textoPreco, duracaoFalada } = window.Catalogo;
   const TESTE_MECHAS = 'Teste de Mechas';
-  const ROMANOS = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
+  const ICONES = { corte: 'ti-scissors', cor: 'ti-palette', tratamentos: 'ti-droplet' };
+  const icone = c => ICONES[c.id] || 'ti-sparkles';
 
   // Qual "pintura" cada serviço ganha (classes em servicos.css).
-  // Serviço novo sem pintura própria usa a da sala (ou uma neutra).
+  // Serviço novo sem pintura própria usa uma neutra.
   const ARTE = {
     'Corte': 'corte',
     'Corte Bordado': 'bordado',
@@ -25,7 +26,7 @@
     'Hidratação': 'hidratacao',
     'Escova Temporária': 'escova',
   };
-  // Formato do quadro, para a parede não ficar repetitiva
+  // Formato do quadro, para a página não ficar repetitiva
   const FORMATOS = ['retrato', 'paisagem', 'quadrado'];
 
   const $  = (sel, raiz = document) => raiz.querySelector(sel);
@@ -33,7 +34,7 @@
   const esc = s => escaparHTML(s);
   const idDe = k => 'sv-obra-' + k.normalize('NFD').replace(/[^\w]+/g, '-').replace(/^-|-$/g, '').toLowerCase();
 
-  // ─── Placa de museu ──────────────────────────────────────────
+  // ─── Cartão do serviço ──────────────────────────────────────────
   function htmlFicha(it) {
     if (!it.variantes) {
       const s = servico(it.nome);
@@ -81,7 +82,6 @@
           <div class="sv-tela sv-arte-${arte}"></div>
         </div>
         <div class="sv-placa">
-          <p class="sv-placa-num">Nº ${String(n + 1).padStart(2, '0')}</p>
           <h4 class="sv-placa-nome" id="${idDe(k)}-t">${esc(nome)}</h4>
           <p class="sv-placa-texto">${esc(s.descricao)}</p>
           ${veja}
@@ -93,24 +93,22 @@
   // ─── Montagem ────────────────────────────────────────────────
   function montar(CATALOGO) {
     const temTeste = !!servico(TESTE_MECHAS);
-    const totalObras = CATALOGO.reduce((t, c) => t + c.itens.length, 0);
+    const total = CATALOGO.reduce((t, c) => t + c.itens.length, 0);
 
     $('#sv-ficha-expo').innerHTML = [
-      `<span><strong>${totalObras}</strong> obras</span>`,
-      `<span><strong>${CATALOGO.length}</strong> ${CATALOGO.length > 1 ? 'salas' : 'sala'}</span>`,
-      '<span>aberta de <strong>terça a sábado</strong></span>',
+      `<span><strong>${total}</strong> serviços</span>`,
+      '<span>atendimento de <strong>terça a sábado</strong></span>',
     ].join('<i aria-hidden="true"></i>');
 
     $('#sv-indice').innerHTML = `
       <ol class="sv-indice-lista" role="list">
-        ${CATALOGO.map((c, i) => `
+        ${CATALOGO.map(c => `
           <li>
             <a class="sv-porta" href="#sv-sala-${c.id}">
-              <span class="sv-porta-num" aria-hidden="true">${ROMANOS[i] || i + 1}</span>
+              <span class="sv-porta-num" aria-hidden="true"><i class="ti ${icone(c)}"></i></span>
               <span class="sv-porta-texto">
-                <span class="sv-porta-rotulo">Sala ${ROMANOS[i] || i + 1}</span>
                 <span class="sv-porta-nome">${esc(c.nome)}</span>
-                <span class="sv-porta-qtd">${c.itens.length} ${c.itens.length > 1 ? 'obras' : 'obra'}</span>
+                <span class="sv-porta-qtd">${c.itens.length} ${c.itens.length > 1 ? 'serviços' : 'serviço'}</span>
               </span>
               <i class="ti ti-arrow-down sv-porta-seta" aria-hidden="true"></i>
             </a>
@@ -118,12 +116,11 @@
       </ol>`;
 
     let n = 0;
-    $('#sv-galeria').innerHTML = CATALOGO.map((c, i) => `
+    $('#sv-galeria').innerHTML = CATALOGO.map(c => `
       <section class="sv-sala" id="sv-sala-${c.id}" aria-labelledby="sv-sala-${c.id}-t">
         <header class="sv-sala-cab">
-          <span class="sv-sala-num" aria-hidden="true">${ROMANOS[i] || i + 1}</span>
+          <span class="sv-sala-num" aria-hidden="true"><i class="ti ${icone(c)}"></i></span>
           <div class="sv-sala-textos">
-            <p class="sv-sala-rotulo">Sala ${ROMANOS[i] || i + 1}</p>
             <h3 class="sv-sala-nome" id="sv-sala-${c.id}-t">${esc(c.nome)}</h3>
             ${c.frase ? `<p class="sv-sala-frase">${esc(c.frase)}</p>` : ''}
           </div>
@@ -134,7 +131,7 @@
       </section>`).join('');
   }
 
-  // ─── As obras "acendem" quando chegam na tela ────────────────
+  // ─── Os serviços surgem quando chegam na tela ────────────────
   function revelar() {
     const obras = $$('.sv-obra');
     const reduz = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -159,7 +156,7 @@
         selecionarServicoEAgendar(b.dataset.agendar);
         return;
       }
-      // Links internos (salas, "veja também"): rola descontando o cabeçalho fixo
+      // Links internos (categorias, "Teste de Mechas"): rola descontando o cabeçalho fixo
       const a = e.target.closest('a[href^="#sv-"]');
       if (!a) return;
       const alvo = document.getElementById(a.getAttribute('href').slice(1));

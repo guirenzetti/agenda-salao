@@ -1,8 +1,8 @@
 /* ============================================================
-   servicos.css — Seção "Serviços" como exposição de arte
-   Salas (categorias) → obras (serviços). Cada obra é um quadro
-   abstrato feito só com CSS, numa moldura com passe-partout,
-   e uma placa de museu ao lado. Mobile-first; escopado em .sv-secao.
+   servicos.css — Seção "Serviços" (vitrine)
+   Categorias → serviços. Cada serviço tem um quadro abstrato feito
+   só com CSS, numa moldura com passe-partout, e um cartão ao lado.
+   Mobile-first; escopado em .sv-secao.
    Estrutura gerada por servicos.js.
    ============================================================ */
 
@@ -15,7 +15,7 @@
   --sv-placa-bg: #FFFDFA;
   --sv-linha: var(--border);
   --sv-curva: cubic-bezier(0.22, 1, 0.36, 1);
-  /* Molduras por sala */
+  /* Molduras por categoria */
   --sv-moldura-corte: #2A1820;
   --sv-moldura-cor: #B8894F;
   --sv-moldura-tratamentos: #8C4459;
@@ -58,7 +58,7 @@
   outline-offset: 3px;
 }
 
-/* ─── Cabeçalho da exposição ─── */
+/* ─── Cabeçalho ─── */
 .sv-cabecalho {
   max-width: 620px;
   margin: 0 auto clamp(2.25rem, 5vw, 3.25rem);
@@ -116,7 +116,7 @@
   opacity: 0.7;
 }
 
-/* ─── Índice: as "portas" das salas ─── */
+/* ─── Atalhos para as categorias ─── */
 .sv-indice-lista {
   display: grid;
   max-width: 920px;
@@ -137,24 +137,18 @@
   transition: background-color 0.25s ease;
 }
 .sv-porta-num {
+  display: grid;
+  place-items: center;
   flex-shrink: 0;
-  width: 3.2rem;
-  font-family: var(--font-display);
-  font-size: 2.3rem;
-  font-style: italic;
-  font-weight: 300;
-  line-height: 1;
-  text-align: center;
-  color: var(--accent);
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--primary-light);
+  color: var(--primary-dark);
+  font-size: 1.4rem;
 }
+[data-theme="dark"] .sv-porta-num { color: var(--primary); }
 .sv-porta-texto { display: flex; flex-direction: column; flex: 1; min-width: 0; }
-.sv-porta-rotulo {
-  font-size: 0.7rem;
-  font-weight: 800;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--text-muted);
-}
 .sv-porta-nome {
   font-family: var(--font-display);
   font-size: 1.3rem;
@@ -172,7 +166,7 @@
   .sv-porta:hover .sv-porta-seta { transform: translateY(3px); }
 }
 
-/* ─── Sala ─── */
+/* ─── Categoria ─── */
 .sv-sala {
   margin-top: clamp(4rem, 11vw, 7.5rem);
   scroll-margin-top: 90px;
@@ -181,37 +175,25 @@
   position: relative;
   z-index: 1;
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   gap: clamp(0.9rem, 3vw, 1.75rem);
   margin-bottom: clamp(2.5rem, 7vw, 4.5rem);
   padding-bottom: 1.25rem;
   border-bottom: 1px solid var(--sv-linha);
 }
 .sv-sala-num {
+  display: grid;
+  place-items: center;
   flex-shrink: 0;
-  font-family: var(--font-display);
-  font-size: clamp(4.75rem, 16vw, 9.5rem);
-  font-style: italic;
-  font-weight: 300;
-  line-height: 0.78;
-  letter-spacing: -0.04em;
-  color: var(--accent);
+  width: clamp(56px, 12vw, 72px);
+  height: clamp(56px, 12vw, 72px);
+  border-radius: 50%;
+  background: var(--primary-light);
+  color: var(--primary-dark);
+  font-size: clamp(1.6rem, 4vw, 2rem);
 }
-@supports (-webkit-text-stroke: 1px black) {
-  .sv-sala-num {
-    color: transparent;
-    -webkit-text-stroke: 1.25px var(--accent);
-  }
-}
+[data-theme="dark"] .sv-sala-num { color: var(--primary); }
 .sv-sala-textos { min-width: 0; padding-bottom: 0.2rem; }
-.sv-sala-rotulo {
-  margin: 0 0 0.3rem;
-  font-size: 0.72rem;
-  font-weight: 800;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--accent);
-}
 .pagina-site .sv-secao .sv-sala-nome {
   margin: 0;
   font-family: var(--font-display);
@@ -231,7 +213,7 @@
 }
 .sv-sala-nome:focus { outline: none; }
 
-/* ─── Parede e obras ─── */
+/* ─── Serviços ─── */
 .sv-parede {
   display: grid;
   gap: clamp(4rem, 11vw, 7rem);
@@ -285,7 +267,7 @@
 .sv-tela::before,
 .sv-tela::after { content: ''; position: absolute; }
 
-/* Placa de museu */
+/* Cartão do serviço */
 .sv-placa {
   position: relative;
   max-width: 30rem;
@@ -296,15 +278,8 @@
   box-shadow: 0 1px 2px rgba(var(--shadow-rgb), 0.06);
 }
 .sv-obra--espelho .sv-placa { margin-left: auto; }
-.sv-placa-num {
-  margin: 0;
-  font-size: 0.72rem;
-  font-weight: 800;
-  letter-spacing: 0.18em;
-  color: var(--accent);
-}
 .pagina-site .sv-secao .sv-placa-nome {
-  margin: 0.35rem 0 0.75rem;
+  margin: 0 0 0.75rem;
   font-family: var(--font-display);
   font-size: clamp(1.55rem, 4.5vw, 1.9rem);
   font-style: italic;
@@ -419,7 +394,7 @@
   font-size: 0.92rem;
 }
 
-/* ─── Saída da exposição ─── */
+/* ─── Chamada final ─── */
 .sv-saida {
   margin-top: clamp(4.5rem, 11vw, 7rem);
   padding-top: 2.5rem;
@@ -571,7 +546,7 @@
     var(--a-creme);
 }
 
-/* ─── Entrada das obras (só com movimento permitido) ─── */
+/* ─── Entrada dos serviços (só com movimento permitido) ─── */
 .sv-animar .sv-obra .sv-quadro,
 .sv-animar .sv-obra .sv-placa {
   opacity: 0;
@@ -594,7 +569,7 @@
   }
 }
 
-/* ─── Tablet: portas lado a lado, em arco ─── */
+/* ─── Tablet: atalhos lado a lado, em arco ─── */
 @media (min-width: 760px) {
   .sv-indice-lista {
     grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
@@ -611,7 +586,7 @@
     border-radius: 999px 999px 4px 4px;   /* porta em arco */
     text-align: center;
   }
-  .sv-porta-num { width: auto; font-size: 2.8rem; }
+  .sv-porta-num { width: 56px; height: 56px; font-size: 1.6rem; }
   .sv-porta-texto { align-items: center; flex: 0 0 auto; }
   .sv-placa { padding: 1.6rem 1.6rem 1.7rem; }
 }
@@ -647,7 +622,7 @@
   .sv-obra--espelho.sv-obra--paisagem .sv-placa  { grid-column: 1 / 5; }
   .sv-obra--espelho .sv-placa { margin-left: 0; }
 
-  /* a placa "pendurada" um pouco abaixo do centro, como num museu */
+  /* o cartão fica um pouco abaixo do centro do quadro */
   .sv-placa { align-self: end; margin-bottom: 8%; }
 }
 
