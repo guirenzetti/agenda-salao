@@ -1,3 +1,8 @@
+-- ATENÇÃO (2026-12-04): a parte C1 já foi resolvida de forma independente por
+-- 20261204000001_horarios_ocupados.sql e 20261204000002_privacidade_leitura.sql.
+-- Antes de aplicar ESTE arquivo, troque o "create or replace function horarios_ocupados"
+-- por "drop function public.horarios_ocupados(date, uuid);" seguido da nova versão
+-- (o tipo de retorno muda: servico_nome → duracao_min).
 -- ============================================================
 -- 20261202000003_privacidade_rls.sql
 -- C1: cada cliente lê só os próprios agendamentos; a Ju lê todos.

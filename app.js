@@ -383,11 +383,10 @@ async function buscarDisponibilidade(dataStr, servicoNome) {
   const maxInicioMin = 20 * 60 - duracao;
   if (HORARIOS.every(h => horaParaMinutos(h) > maxInicioMin)) return { tipo: 'longo', horarios: [] };
 
+  // Horários ocupados do dia, sem dados pessoais (função do banco; ver
+  // supabase/migrations/20261204000001_horarios_ocupados.sql)
   const { data: agendamentos, error: errAg } = await db
-    .from('agendamentos')
-    .select('horario, servico_nome')
-    .eq('data', dataStr)
-    .neq('status', 'cancelado');
+    .rpc('horarios_ocupados', { p_data: dataStr });
   if (errAg) throw errAg;
 
   const { data: bloqueios, error: errBl } = await db

@@ -438,11 +438,10 @@ async function carregarHorariosReag(dataStr) {
     return;
   }
 
+  // Horários ocupados do dia, sem dados pessoais; p_ignorar tira da conta o
+  // próprio agendamento que está sendo remarcado (o banco só aceita se for dela)
   const { data: agendamentos, error: errAg } = await db
-    .from('agendamentos')
-    .select('horario, servico_nome, id')
-    .eq('data', dataStr)
-    .neq('status', 'cancelado');
+    .rpc('horarios_ocupados', { p_data: dataStr, p_ignorar: _reagExclId || null });
 
   const { data: bloqueios, error: errBl } = await db
     .from('horarios_bloqueados')
@@ -463,7 +462,6 @@ async function carregarHorariosReag(dataStr) {
 
   const ocupados = new Set();
   for (const ag of (agendamentos || []))
-    if (ag.id !== _reagExclId) // ignora o próprio agendamento atual
       reagSlotsOcupados(ag.horario.substring(0,5), ag.servico_nome).forEach(s => ocupados.add(s));
   for (const bl of (bloqueios || []))
     if (!bl.dia_inteiro && bl.horario) ocupados.add(bl.horario.substring(0,5));
