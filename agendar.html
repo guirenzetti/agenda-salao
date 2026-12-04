@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Agende online seu horário no Ju Rosa Salão de Beleza, em Hortolândia - SP: escolha os serviços, o dia e a hora." />
+  <title>Agendar horário — Ju Rosa Salão de Beleza</title>
+  <link rel="icon" type="image/png" href="assets/favicon.png" />
+
+  <!-- Google Fonts: Fraunces (títulos) + Manrope (texto) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..500&family=Manrope:wght@400..700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.47.0/tabler-icons.min.css" integrity="sha384-PwEnNZvp50/uDLtKrd1s2D4Xe/y+fCVtEigigjik/PgHlDXUF1uJ32m7guk/XWYV" crossorigin="anonymous" />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="design.css" />
+  <link rel="stylesheet" href="agenda.css" />
+  <script src="theme.js"></script>
+</head>
+<body class="pagina-site pagina-agendar">
+
+  <!-- ─── Cabeçalho ─── -->
+  <header class="site-header">
+    <div class="container">
+      <div class="header-inner">
+        <a href="index.html" style="text-decoration:none;" class="logo">
+          <div class="logo-nome">Ju <span>Rosa</span></div>
+          <div class="logo-sub">Salão de Beleza · Hortolândia</div>
+        </a>
+        <nav>
+          <ul class="header-nav">
+            <li><a href="index.html">Início</a></li>
+            <li><a href="index.html#servicos">Serviços</a></li>
+            <li><a href="agendar.html" aria-current="page">Agendar</a></li>
+          </ul>
+        </nav>
+        <!-- Estado de autenticação — preenchido dinamicamente por app.js -->
+        <div id="header-auth" class="header-auth"></div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- ─── Seção de Agendamento (interface em agenda.js / agenda.css) ─── -->
+    <section id="agendar" class="secao-agendamento ag-secao">
+      <div class="container">
+        <header class="ag-cabecalho">
+          <p class="ag-sobretitulo">✦ Reserva online</p>
+          <h1 class="section-title ag-titulo">Agende seu horário</h1>
+          <p class="ag-subtitulo">Escolha os serviços, o dia e a hora. Leva menos de um minuto.</p>
+        </header>
+
+        <!-- Prompt de login (exibido quando a cliente não está autenticada) -->
+        <div id="prompt-login" class="hidden">
+          <div class="ag-login">
+            <span class="ag-login-icone" aria-hidden="true"><i class="ti ti-calendar-heart"></i></span>
+            <h3 class="ag-login-titulo">Entre para agendar</h3>
+            <p class="ag-login-texto">
+              Com a sua conta você reserva em poucos toques e acompanha, remarca ou cancela seus horários quando quiser.
+            </p>
+            <a href="auth.html" class="btn-primario ag-login-btn">Entrar ou criar conta</a>
+          </div>
+        </div>
+
+        <!-- Agendamento (exibido após o login) -->
+        <div id="secao-form" class="hidden">
+          <form id="form-agendamento" class="ag" data-etapa="servicos" novalidate>
+
+            <!-- Progresso (celular: uma etapa por vez) -->
+            <div class="ag-progresso">
+              <button type="button" class="ag-voltar" id="ag-voltar" hidden>
+                <i class="ti ti-arrow-left" aria-hidden="true"></i>Voltar
+              </button>
+              <p class="ag-progresso-texto" id="ag-progresso-texto" aria-live="polite"></p>
+              <div class="ag-progresso-barras" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+            </div>
+
+            <div class="ag-alerta" id="ag-alerta" role="alert" hidden></div>
+
+            <div class="ag-principal">
+              <!-- 1. Serviços -->
+              <section class="ag-etapa" id="ag-etapa-servicos" data-etapa="servicos" aria-labelledby="ag-t-servicos">
+                <header class="ag-etapa-cab">
+                  <span class="ag-etapa-num" aria-hidden="true">1</span>
+                  <div>
+                    <h3 class="ag-etapa-titulo" id="ag-t-servicos" tabindex="-1">Escolha os serviços</h3>
+                    <p class="ag-etapa-sub">Toque no que você quer fazer. Pode escolher mais de um.</p>
+                  </div>
+                </header>
+                <div class="ag-carta" id="ag-carta"></div>
+                <div class="ag-dica" id="ag-dica" hidden></div>
+              </section>
+
+              <!-- 2. Dia -->
+              <section class="ag-etapa" id="ag-etapa-dia" data-etapa="dia" aria-labelledby="ag-t-dia">
+                <header class="ag-etapa-cab">
+                  <span class="ag-etapa-num" aria-hidden="true">2</span>
+                  <div>
+                    <h3 class="ag-etapa-titulo" id="ag-t-dia" tabindex="-1">Escolha o dia</h3>
+                    <p class="ag-etapa-sub">Atendemos de terça a sábado</p>
+                  </div>
+                </header>
+                <div class="ag-dias-topo">
+                  <span class="ag-mes-atual" id="ag-mes-atual" aria-hidden="true"></span>
+                  <button type="button" class="ag-link-btn" id="ag-ver-mes" aria-expanded="false" aria-controls="ag-mes">
+                    <i class="ti ti-calendar-month" aria-hidden="true"></i><span>Ver mês inteiro</span>
+                  </button>
+                </div>
+                <div class="ag-faixa-wrap">
+                  <button type="button" class="ag-faixa-nav" data-faixa="-1" aria-label="Dias anteriores"><i class="ti ti-chevron-left" aria-hidden="true"></i></button>
+                  <div class="ag-faixa" id="ag-faixa" role="group" aria-label="Próximos dias"></div>
+                  <button type="button" class="ag-faixa-nav" data-faixa="1" aria-label="Próximos dias"><i class="ti ti-chevron-right" aria-hidden="true"></i></button>
+                </div>
+                <div class="ag-mes" id="ag-mes" hidden></div>
+              </section>
+
+              <!-- 3. Horário -->
+              <section class="ag-etapa" id="ag-etapa-horario" data-etapa="horario" aria-labelledby="ag-t-horario">
+                <header class="ag-etapa-cab">
+                  <span class="ag-etapa-num" aria-hidden="true">3</span>
+                  <div>
+                    <h3 class="ag-etapa-titulo" id="ag-t-horario" tabindex="-1">Escolha o horário</h3>
+                    <p class="ag-etapa-sub">Só aparecem horários em que tudo cabe</p>
+                  </div>
+                </header>
+                <div class="ag-horarios" id="ag-horarios" aria-live="polite"></div>
+              </section>
+
+              <!-- 4. Revisão (celular) -->
+              <section class="ag-etapa ag-etapa--revisao" id="ag-etapa-revisao" data-etapa="revisao" aria-labelledby="ag-t-revisao">
+                <header class="ag-etapa-cab">
+                  <span class="ag-etapa-num" aria-hidden="true">4</span>
+                  <div>
+                    <h3 class="ag-etapa-titulo" id="ag-t-revisao" tabindex="-1">Revise e confirme</h3>
+                    <p class="ag-etapa-sub">Confira tudo antes de reservar</p>
+                  </div>
+                </header>
+                <div class="ag-resumo" id="ag-revisao"></div>
+              </section>
+            </div>
+
+            <!-- Resumo fixo na lateral (computador) -->
+            <aside class="ag-lateral" id="ag-etapa-lateral" aria-labelledby="ag-t-lateral">
+              <h3 class="ag-lateral-titulo" id="ag-t-lateral">Seu horário</h3>
+              <div class="ag-resumo" id="ag-resumo-lateral"></div>
+              <button type="button" id="btn-agendar" class="ag-confirmar" aria-describedby="ag-motivo-lateral">
+                Confirmar agendamento
+              </button>
+              <p class="ag-motivo" id="ag-motivo-lateral"></p>
+            </aside>
+
+            <!-- Barra fixa no rodapé (celular) -->
+            <div class="ag-barra" id="ag-barra">
+              <button type="button" class="ag-barra-info" id="ag-barra-info" aria-haspopup="dialog" aria-controls="ag-sheet">
+                <span class="ag-barra-linha1" id="ag-barra-linha1"></span>
+                <span class="ag-barra-linha2" id="ag-barra-linha2"></span>
+              </button>
+              <button type="button" class="ag-barra-acao" id="ag-barra-acao" aria-describedby="ag-barra-linha2">Continuar</button>
+            </div>
+
+            <!-- Estado lido por quem precisar (mesmos IDs de antes) -->
+            <input type="hidden" id="servico" name="servico">
+            <input type="hidden" id="data" name="data">
+            <input type="hidden" id="horario-selecionado" name="horario">
+          </form>
+
+          <!-- Detalhes do resumo (celular) -->
+          <div class="ag-sheet" id="ag-sheet" role="dialog" aria-modal="true" aria-labelledby="ag-t-sheet" hidden>
+            <div class="ag-sheet-fundo" data-fechar-sheet></div>
+            <div class="ag-sheet-painel">
+              <span class="ag-sheet-alca" aria-hidden="true"></span>
+              <div class="ag-sheet-cab">
+                <h3 class="ag-sheet-titulo" id="ag-t-sheet">Seu agendamento</h3>
+                <button type="button" class="ag-icone-btn" id="ag-sheet-fechar" data-fechar-sheet aria-label="Fechar resumo"><i class="ti ti-x" aria-hidden="true"></i></button>
+              </div>
+              <div class="ag-resumo" id="ag-resumo-sheet"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tela de sucesso (exibida após o agendamento) -->
+        <div id="confirmacao" class="hidden">
+          <div class="confirmacao-wrap"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ─── Modal Editar Perfil ─── -->
+  <div id="modal-perfil" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-titulo">Editar informações</h3>
+        <button class="modal-fechar" onclick="fecharModalPerfil()" aria-label="Fechar"><i class="ti ti-x" aria-hidden="true"></i></button>
+      </div>
+      <div class="modal-corpo">
+        <div class="form-group">
+          <label for="perfil-nome">Nome</label>
+          <input type="text" id="perfil-nome" placeholder="Seu nome completo" maxlength="45" />
+        </div>
+        <div class="form-group">
+          <label for="perfil-whatsapp">WhatsApp</label>
+          <input type="tel" id="perfil-whatsapp" placeholder="(19) 99999-9999" maxlength="15" />
+        </div>
+        <div class="form-group">
+          <label for="perfil-email">E-mail</label>
+          <input type="email" id="perfil-email" placeholder="seu@email.com" maxlength="45" />
+        </div>
+        <p class="modal-secao-label" style="margin-top:0.25rem;margin-bottom:0.75rem;">
+          Alterar senha <span style="font-weight:400;text-transform:none;letter-spacing:0;font-size:0.78rem;">(opcional)</span>
+        </p>
+        <div class="form-group">
+          <label for="perfil-nova-senha">Nova senha</label>
+          <input type="password" id="perfil-nova-senha" placeholder="Deixe em branco para não alterar" minlength="6" maxlength="20" autocomplete="new-password" />
+        </div>
+        <div class="form-group">
+          <label for="perfil-confirmar-senha">Confirmar nova senha</label>
+          <input type="password" id="perfil-confirmar-senha" placeholder="Repita a nova senha" maxlength="20" autocomplete="new-password" />
+        </div>
+        <div id="perfil-erro" class="alerta-erro" style="display:none"></div>
+      </div>
+      <div class="modal-acoes">
+        <button class="btn-secundario" onclick="fecharModalPerfil()">Cancelar</button>
+        <button class="btn-primario" id="btn-salvar-perfil" onclick="salvarPerfil()">Salvar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── Modal Confirmar Saída ─── -->
+  <div id="modal-sair" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-titulo">Sair da conta</h3>
+      </div>
+      <div class="modal-corpo">
+        <p style="color:var(--text); font-size:1rem; font-weight:500; margin-bottom:0.5rem;">
+          Tem certeza que deseja sair?
+        </p>
+        <p style="color:var(--text-muted); font-size:0.95rem; line-height:1.6;">
+          Você precisará inserir seu e-mail e senha novamente para entrar.
+        </p>
+      </div>
+      <div class="modal-acoes">
+        <button class="btn-secundario" onclick="fecharModalSair()">Cancelar</button>
+        <button class="btn-cancelar" onclick="confirmarSaida()">Sair</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── Rodapé ─── -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-inner">
+        <div class="footer-logo">Ju Rosa</div>
+        <div class="footer-info" style="font-size:1.1rem;">
+          Hortolândia · São Paulo
+        </div>
+        <div class="footer-info">
+          Rua Marcelina Ramos Meira, 204 — Sala 2
+        </div>
+        <div class="footer-instagram">
+          <a href="https://www.instagram.com/jurosahair/" target="_blank" rel="noopener noreferrer">
+            Instagram
+          </a>
+          <a href="https://l.instagram.com/?u=https%3A%2F%2Fwa.me%2F5519996365809%3Futm_source%3Dig%26utm_medium%3Dsocial%26utm_content%3Dlink_in_bio%26fbclid%3DPAZXh0bgNhZW0CMTEAc3J0YwZhcHBfaWQPOTM2NjE5NzQzMzkyNDU5AAGnM7Muek3vi7aVtHv-sdG4MrFJg_dyyp7Pg5jJzf9Xa596AMEUGiQNrb8gUF4_aem_YWdncwCc8agH6H84fhoTa0IWVlZ5%26brid%3DYWdncwEJ7FwmB7TxAl3Z6fV12NQX&e=AUDO8L3j6F9bwnTKhNbvzMEXgpbTZ7ZrJcwxbMARRllJKtmCdVcg6C_acM5ZOCFkTWNkXUR1lKEzE2eDM6qZpMsRANsZRexS-mJ8Ukm9zrs6tSAOep1C9D_mWVVJDPVD1I-gjHPdtFNb0gg2IwpDV5I" target="_blank" rel="noopener noreferrer">
+            WhatsApp
+          </a>
+        </div>
+        <div class="footer-copy">
+          &copy; 2025 Ju Rosa Salão de Beleza. Todos os direitos reservados.
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Biblioteca Supabase (CDN) — deve vir antes dos scripts do site -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js" integrity="sha384-WNkkpSDVun++lc5olg6hk3UJoG6WIndnfdfLtjOTYBJYWqroRMUETn46wGgXAmM5" crossorigin="anonymous"></script>
+
+  <!-- Configuração do banco de dados -->
+  <script src="supabase.js"></script>
+
+  <!-- Lógica da página pública -->
+  <script src="app.js"></script>
+  <script src="catalogo.js"></script>
+  <script src="agenda.js"></script>
+  <script src="anim.js"></script>
+
+</body>
+</html>

@@ -834,6 +834,10 @@
     ligarEventos();
     irParaEtapa(0, { focar: false, rolar: false });
     atualizarTudo();
+
+    // Vindo de "Agendar" numa obra da seção Serviços: agendar.html?servico=Nome
+    const pedido = new URLSearchParams(window.location.search).get('servico');
+    if (pedido && servico(pedido)) escolherApenas(pedido);
   }
 
   // Vindo da seção Serviços: deixa só ele escolhido

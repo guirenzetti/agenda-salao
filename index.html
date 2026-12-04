@@ -16,7 +16,7 @@
   <link rel="stylesheet" href="style.css" />
   <link rel="stylesheet" href="design.css" />
   <link rel="stylesheet" href="servicos.css" />
-  <link rel="stylesheet" href="agenda.css" />
+  <script>if (location.hash === '#agendar') location.replace('agendar.html');</script>
   <script src="theme.js"></script>
 </head>
 <body class="pagina-site">
@@ -33,7 +33,7 @@
           <ul class="header-nav">
             <li><a href="index.html">Início</a></li>
             <li><a href="#servicos">Serviços</a></li>
-            <li><a href="#agendar">Agendar</a></li>
+            <li><a href="agendar.html">Agendar</a></li>
           </ul>
         </nav>
         <!-- Estado de autenticação — preenchido dinamicamente por app.js -->
@@ -57,7 +57,7 @@
             Agende seu horário de forma rápida e simples, direto pelo site.
           </p>
           <div class="hero-acoes">
-            <a href="#agendar" class="btn-primario">Agendar Horário</a>
+            <a href="agendar.html" class="btn-primario">Agendar Horário</a>
             <span class="hero-ou">ou</span>
             <a href="meus-agendamentos.html" class="btn-primario btn-contorno">Meus Agendamentos</a>
           </div>
@@ -96,152 +96,8 @@
 
         <footer class="sv-saida">
           <p class="sv-saida-texto">Gostou de alguma obra?</p>
-          <a href="#agendar" class="sv-saida-btn">Agendar meu horário<i class="ti ti-arrow-right" aria-hidden="true"></i></a>
+          <a href="agendar.html" class="sv-saida-btn">Agendar meu horário<i class="ti ti-arrow-right" aria-hidden="true"></i></a>
         </footer>
-      </div>
-    </section>
-
-    <!-- ─── Seção de Agendamento (interface em agenda.js / agenda.css) ─── -->
-    <section id="agendar" class="secao-agendamento ag-secao">
-      <div class="container">
-        <header class="ag-cabecalho">
-          <p class="ag-sobretitulo">✦ Reserva online</p>
-          <h2 class="section-title ag-titulo">Agende seu horário</h2>
-          <p class="ag-subtitulo">Escolha os serviços, o dia e a hora. Leva menos de um minuto.</p>
-        </header>
-
-        <!-- Prompt de login (exibido quando a cliente não está autenticada) -->
-        <div id="prompt-login" class="hidden">
-          <div class="ag-login">
-            <span class="ag-login-icone" aria-hidden="true"><i class="ti ti-calendar-heart"></i></span>
-            <h3 class="ag-login-titulo">Entre para agendar</h3>
-            <p class="ag-login-texto">
-              Com a sua conta você reserva em poucos toques e acompanha, remarca ou cancela seus horários quando quiser.
-            </p>
-            <a href="auth.html" class="btn-primario ag-login-btn">Entrar ou criar conta</a>
-          </div>
-        </div>
-
-        <!-- Agendamento (exibido após o login) -->
-        <div id="secao-form" class="hidden">
-          <form id="form-agendamento" class="ag" data-etapa="servicos" novalidate>
-
-            <!-- Progresso (celular: uma etapa por vez) -->
-            <div class="ag-progresso">
-              <button type="button" class="ag-voltar" id="ag-voltar" hidden>
-                <i class="ti ti-arrow-left" aria-hidden="true"></i>Voltar
-              </button>
-              <p class="ag-progresso-texto" id="ag-progresso-texto" aria-live="polite"></p>
-              <div class="ag-progresso-barras" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-            </div>
-
-            <div class="ag-alerta" id="ag-alerta" role="alert" hidden></div>
-
-            <div class="ag-principal">
-              <!-- 1. Serviços -->
-              <section class="ag-etapa" id="ag-etapa-servicos" data-etapa="servicos" aria-labelledby="ag-t-servicos">
-                <header class="ag-etapa-cab">
-                  <span class="ag-etapa-num" aria-hidden="true">1</span>
-                  <div>
-                    <h3 class="ag-etapa-titulo" id="ag-t-servicos" tabindex="-1">Escolha os serviços</h3>
-                    <p class="ag-etapa-sub">Toque no que você quer fazer. Pode escolher mais de um.</p>
-                  </div>
-                </header>
-                <div class="ag-carta" id="ag-carta"></div>
-                <div class="ag-dica" id="ag-dica" hidden></div>
-              </section>
-
-              <!-- 2. Dia -->
-              <section class="ag-etapa" id="ag-etapa-dia" data-etapa="dia" aria-labelledby="ag-t-dia">
-                <header class="ag-etapa-cab">
-                  <span class="ag-etapa-num" aria-hidden="true">2</span>
-                  <div>
-                    <h3 class="ag-etapa-titulo" id="ag-t-dia" tabindex="-1">Escolha o dia</h3>
-                    <p class="ag-etapa-sub">Atendemos de terça a sábado</p>
-                  </div>
-                </header>
-                <div class="ag-dias-topo">
-                  <span class="ag-mes-atual" id="ag-mes-atual" aria-hidden="true"></span>
-                  <button type="button" class="ag-link-btn" id="ag-ver-mes" aria-expanded="false" aria-controls="ag-mes">
-                    <i class="ti ti-calendar-month" aria-hidden="true"></i><span>Ver mês inteiro</span>
-                  </button>
-                </div>
-                <div class="ag-faixa-wrap">
-                  <button type="button" class="ag-faixa-nav" data-faixa="-1" aria-label="Dias anteriores"><i class="ti ti-chevron-left" aria-hidden="true"></i></button>
-                  <div class="ag-faixa" id="ag-faixa" role="group" aria-label="Próximos dias"></div>
-                  <button type="button" class="ag-faixa-nav" data-faixa="1" aria-label="Próximos dias"><i class="ti ti-chevron-right" aria-hidden="true"></i></button>
-                </div>
-                <div class="ag-mes" id="ag-mes" hidden></div>
-              </section>
-
-              <!-- 3. Horário -->
-              <section class="ag-etapa" id="ag-etapa-horario" data-etapa="horario" aria-labelledby="ag-t-horario">
-                <header class="ag-etapa-cab">
-                  <span class="ag-etapa-num" aria-hidden="true">3</span>
-                  <div>
-                    <h3 class="ag-etapa-titulo" id="ag-t-horario" tabindex="-1">Escolha o horário</h3>
-                    <p class="ag-etapa-sub">Só aparecem horários em que tudo cabe</p>
-                  </div>
-                </header>
-                <div class="ag-horarios" id="ag-horarios" aria-live="polite"></div>
-              </section>
-
-              <!-- 4. Revisão (celular) -->
-              <section class="ag-etapa ag-etapa--revisao" id="ag-etapa-revisao" data-etapa="revisao" aria-labelledby="ag-t-revisao">
-                <header class="ag-etapa-cab">
-                  <span class="ag-etapa-num" aria-hidden="true">4</span>
-                  <div>
-                    <h3 class="ag-etapa-titulo" id="ag-t-revisao" tabindex="-1">Revise e confirme</h3>
-                    <p class="ag-etapa-sub">Confira tudo antes de reservar</p>
-                  </div>
-                </header>
-                <div class="ag-resumo" id="ag-revisao"></div>
-              </section>
-            </div>
-
-            <!-- Resumo fixo na lateral (computador) -->
-            <aside class="ag-lateral" id="ag-etapa-lateral" aria-labelledby="ag-t-lateral">
-              <h3 class="ag-lateral-titulo" id="ag-t-lateral">Seu horário</h3>
-              <div class="ag-resumo" id="ag-resumo-lateral"></div>
-              <button type="button" id="btn-agendar" class="ag-confirmar" aria-describedby="ag-motivo-lateral">
-                Confirmar agendamento
-              </button>
-              <p class="ag-motivo" id="ag-motivo-lateral"></p>
-            </aside>
-
-            <!-- Barra fixa no rodapé (celular) -->
-            <div class="ag-barra" id="ag-barra">
-              <button type="button" class="ag-barra-info" id="ag-barra-info" aria-haspopup="dialog" aria-controls="ag-sheet">
-                <span class="ag-barra-linha1" id="ag-barra-linha1"></span>
-                <span class="ag-barra-linha2" id="ag-barra-linha2"></span>
-              </button>
-              <button type="button" class="ag-barra-acao" id="ag-barra-acao" aria-describedby="ag-barra-linha2">Continuar</button>
-            </div>
-
-            <!-- Estado lido por quem precisar (mesmos IDs de antes) -->
-            <input type="hidden" id="servico" name="servico">
-            <input type="hidden" id="data" name="data">
-            <input type="hidden" id="horario-selecionado" name="horario">
-          </form>
-
-          <!-- Detalhes do resumo (celular) -->
-          <div class="ag-sheet" id="ag-sheet" role="dialog" aria-modal="true" aria-labelledby="ag-t-sheet" hidden>
-            <div class="ag-sheet-fundo" data-fechar-sheet></div>
-            <div class="ag-sheet-painel">
-              <span class="ag-sheet-alca" aria-hidden="true"></span>
-              <div class="ag-sheet-cab">
-                <h3 class="ag-sheet-titulo" id="ag-t-sheet">Seu agendamento</h3>
-                <button type="button" class="ag-icone-btn" id="ag-sheet-fechar" data-fechar-sheet aria-label="Fechar resumo"><i class="ti ti-x" aria-hidden="true"></i></button>
-              </div>
-              <div class="ag-resumo" id="ag-resumo-sheet"></div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Tela de sucesso (exibida após o agendamento) -->
-        <div id="confirmacao" class="hidden">
-          <div class="confirmacao-wrap"></div>
-        </div>
       </div>
     </section>
 
@@ -344,7 +200,6 @@
   <script src="app.js"></script>
   <script src="catalogo.js"></script>
   <script src="servicos.js"></script>
-  <script src="agenda.js"></script>
   <script src="anim.js"></script>
 
 </body>

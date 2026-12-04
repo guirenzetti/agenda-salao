@@ -217,6 +217,8 @@
 }
 .pagina-site .header-nav a:hover { color: var(--on-ink); }
 .pagina-site .header-nav a::after { background: var(--ink-rose); }
+.pagina-site .header-nav a[aria-current="page"] { color: var(--on-ink); }
+.pagina-site .header-nav a[aria-current="page"]::after { width: 100%; }
 
 /* Botão "Entrar" sobre o fundo ameixa */
 .pagina-site .header-auth .btn-secundario {

@@ -35,7 +35,7 @@ let _perfil    = null;
 
 document.addEventListener('DOMContentLoaded', async () => {
   if (window.Servicos) Servicos.iniciar(); // seção "Serviços" (servicos.js)
-  if (window.Agenda) Agenda.iniciar(); // interface da seção "Agendar" (agenda.js)
+  if (window.Agenda) Agenda.iniciar(); // página agendar.html (agenda.js)
   await verificarAuth();
   // Rola para o hash após tudo carregar — necessário quando se vem de outra página,
   // pois o JS modifica o DOM depois que o browser já tentou posicionar o scroll
@@ -50,10 +50,18 @@ document.addEventListener('DOMContentLoaded', async () => {
 async function verificarAuth() {
   const { data: { session } } = await db.auth.getSession();
 
+  const naAgenda = !!document.getElementById('secao-form'); // só existe em agendar.html
+
   if (!session) {
-    // Não está logada: mostra o prompt de login
-    document.getElementById('prompt-login').classList.remove('hidden');
-    document.getElementById('secao-form').classList.add('hidden');
+    // Na página de agendar: mostra o convite de login e, depois de entrar,
+    // a cliente volta para cá (com o serviço escolhido, se houver)
+    if (naAgenda) {
+      document.getElementById('prompt-login').classList.remove('hidden');
+      document.getElementById('secao-form').classList.add('hidden');
+      sessionStorage.setItem('auth_redirect', 'agendar.html' + window.location.search);
+    } else {
+      sessionStorage.removeItem('auth_redirect'); // entrar pela página inicial volta para ela
+    }
     atualizarHeaderDeslogado();
     return;
   }
@@ -72,8 +80,10 @@ async function verificarAuth() {
 
 
   // Esconde o prompt e mostra o formulário
-  document.getElementById('prompt-login').classList.add('hidden');
-  document.getElementById('secao-form').classList.remove('hidden');
+  if (naAgenda) {
+    document.getElementById('prompt-login').classList.add('hidden');
+    document.getElementById('secao-form').classList.remove('hidden');
+  }
 
   atualizarHeaderLogado(perfil);
   atualizarIconeDropdown();
@@ -299,9 +309,13 @@ async function confirmarSaida() {
   window.location.reload();
 }
 
-// Leva até a seção "Agendar" já com o serviço escolhido ("Agendar este serviço" na seção Serviços)
+// Leva à página Agendar já com o serviço escolhido ("Agendar" nas obras da seção Serviços)
 function selecionarServicoEAgendar(nomeServico) {
   const el = document.getElementById('agendar');
+  if (!el) {
+    window.location.href = 'agendar.html?servico=' + encodeURIComponent(nomeServico);
+    return;
+  }
   const cabecalho = document.querySelector('.site-header')?.offsetHeight || 0; // cabeçalho fixo
   const reduzir = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - cabecalho, behavior: reduzir ? 'auto' : 'smooth' });
@@ -424,7 +438,7 @@ async function criarAgendamento({ servicoNome, data, horario }) {
     // Revalida a sessão (pode ter expirado)
     const { data: { session } } = await db.auth.getSession();
     if (!session) {
-      sessionStorage.setItem('auth_redirect', 'index.html#agendar');
+      sessionStorage.setItem('auth_redirect', 'agendar.html');
       window.location.href = 'auth.html';
       return { ok: false, erro: 'sessao' };
     }

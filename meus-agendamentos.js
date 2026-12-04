@@ -111,7 +111,7 @@ function renderizarLista(elId, agendamentos, podeCancelar) {
       <div class="sem-agendamentos">
         <h3>Nenhum agendamento</h3>
         <p>Você não tem horários reservados no momento.</p>
-        <a href="index.html#agendar" class="btn-primario">Agendar agora</a>
+        <a href="agendar.html" class="btn-primario">Agendar agora</a>
       </div>`;
     return;
   }
@@ -607,7 +607,7 @@ function atualizarHeader(perfil) {
             <span class="user-dropdown-item-texto">Painel</span>
             <i class="ti ti-chevron-right user-dropdown-item-seta" aria-hidden="true"></i>
           </a>` : `
-          <a role="menuitem" href="index.html#agendar" class="user-dropdown-item">
+          <a role="menuitem" href="agendar.html" class="user-dropdown-item">
             <span class="user-dropdown-item-icon"><i class="ti ti-calendar-plus" aria-hidden="true"></i></span>
             <span class="user-dropdown-item-texto">Agendar horário</span>
             <i class="ti ti-chevron-right user-dropdown-item-seta" aria-hidden="true"></i>
