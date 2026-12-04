@@ -562,11 +562,10 @@ async function atualizarHorarios(dataStr) {
   container.innerHTML = '<div class="carregando-horarios">Verificando disponibilidade...</div>';
 
   try {
+    // Horários ocupados do dia, sem dados pessoais (função do banco; ver
+    // supabase/migrations/20261204000001_horarios_ocupados.sql)
     const { data: agendamentos, error: errAg } = await db
-      .from('agendamentos')
-      .select('horario, servico_nome')
-      .eq('data', dataStr)
-      .neq('status', 'cancelado');
+      .rpc('horarios_ocupados', { p_data: dataStr });
     if (errAg) throw errAg;
 
     const { data: bloqueios, error: errBl } = await db
