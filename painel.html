@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Painel — Ju Rosa</title>
   <link rel="icon" type="image/png" href="assets/favicon.png" />
+  <!-- Impede que robôs de busca indexem o painel -->
+  <meta name="robots" content="noindex, nofollow" />
 
   <!-- Google Fonts: Fraunces (títulos) + Manrope (texto) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -12,374 +14,290 @@
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..500&family=Manrope:wght@400..700&display=swap" rel="stylesheet" />
 
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.47.0/tabler-icons.min.css" integrity="sha384-PwEnNZvp50/uDLtKrd1s2D4Xe/y+fCVtEigigjik/PgHlDXUF1uJ32m7guk/XWYV" crossorigin="anonymous" />
+  <!-- style.css e design.css: base e variáveis do tema (compartilhadas com o site) -->
   <link rel="stylesheet" href="style.css" />
-  <link rel="stylesheet" href="painel.css" />
   <link rel="stylesheet" href="design.css" />
+  <!-- painel.css: tudo do painel, escopado em .pn -->
+  <link rel="stylesheet" href="painel.css" />
   <script src="theme.js"></script>
-
-  <!-- Impede que robôs de busca indexem o painel -->
-  <meta name="robots" content="noindex, nofollow" />
 </head>
-<body class="pagina-painel">
+<body class="pagina-painel pn" data-estado="verificando">
 
-  <!-- ═══════════════════════════════════════════════
-       TELA DE LOGIN
-       ═══════════════════════════════════════════════ -->
-  <div id="tela-login" class="tela-login">
-    <div class="login-card">
+  <!-- Enquanto a sessão é verificada, nada do painel nem do login aparece -->
+  <div class="pn-verificando" id="pn-verificando" role="status" aria-live="polite">
+    <span class="pn-marca">Ju <em>Rosa</em></span>
+    <span class="pn-sr">Verificando acesso…</span>
+  </div>
 
-      <div class="login-logo">Ju <span>Rosa</span></div>
-      <p class="login-sub">Acesso ao Painel</p>
+  <!-- ═══════════════════════════ LOGIN ═══════════════════════════ -->
+  <main class="pn-login" id="tela-login" hidden>
+    <div class="pn-login-cartao">
+      <p class="pn-marca pn-marca--grande">Ju <em>Rosa</em></p>
+      <h1 class="pn-login-titulo">Painel do salão</h1>
 
-      <!-- Mensagem de erro de senha -->
-      <div id="erro-login" class="erro-login"></div>
+      <div id="erro-login" class="pn-login-erro" role="alert" hidden></div>
 
-      <form id="form-login">
-        <div class="form-group">
+      <form id="form-login" class="pn-form" novalidate>
+        <div class="pn-campo">
           <label for="email-login">E-mail</label>
-          <input
-            type="email"
-            id="email-login"
-            placeholder="seu@email.com"
-            required
-            autocomplete="email"
-          />
+          <input type="email" id="email-login" required autocomplete="email" inputmode="email" />
         </div>
-        <div class="form-group">
+        <div class="pn-campo">
           <label for="senha-login">Senha</label>
-          <input
-            type="password"
-            id="senha-login"
-            placeholder="Digite sua senha"
-            required
-            autocomplete="current-password"
-          />
+          <input type="password" id="senha-login" required autocomplete="current-password" />
         </div>
-
-        <button type="submit" class="btn-primario" style="width:100%">
-          Entrar
-        </button>
+        <button type="submit" class="pn-btn pn-btn--primario pn-btn--bloco" id="btn-entrar">Entrar</button>
       </form>
 
-      <p style="margin-top:1.5rem; text-align:center;">
-        <a href="index.html" style="font-size:0.82rem; color:var(--text-muted);">
-          Voltar ao site
-        </a>
-      </p>
+      <button type="button" class="pn-link" id="btn-sair-outra" hidden>Sair desta conta</button>
+      <a href="index.html" class="pn-link">Voltar ao site</a>
     </div>
-  </div>
+  </main>
 
+  <!-- ═══════════════════════════ PAINEL ═══════════════════════════ -->
+  <div class="pn-app" id="painel-principal" hidden>
 
-  <!-- ═══════════════════════════════════════════════
-       PAINEL PRINCIPAL (visível após o login)
-       ═══════════════════════════════════════════════ -->
-  <div id="painel-principal" class="hidden">
-
-    <!-- Cabeçalho do painel -->
-    <header class="painel-header">
-      <div class="container">
-        <div class="painel-header-inner">
-          <div class="painel-logo">
-            <div class="painel-logo-nome">Ju Rosa</div>
-            <span class="painel-tag">Painel</span>
-          </div>
-          <div class="painel-header-acoes">
-            <a href="index.html" class="btn-voltar-site" aria-label="Voltar ao site">
-              <i class="ti ti-arrow-left" aria-hidden="true"></i>
-              <span>Voltar ao site</span>
-            </a>
-            <button id="btn-logout" class="btn-logout">Sair</button>
-          </div>
-        </div>
+    <!-- Navegação: barra lateral (computador) / barra inferior (celular) -->
+    <nav class="pn-nav" aria-label="Seções do painel">
+      <div class="pn-nav-topo">
+        <span class="pn-marca">Ju <em>Rosa</em></span>
+        <span class="pn-nav-tag">Painel</span>
       </div>
-    </header>
-
-    <!-- Abas de navegação -->
-    <nav class="painel-tabs">
-      <button class="tab-btn ativo" data-tab="agendamentos">
-        <i class="ti ti-calendar-event" aria-hidden="true"></i> Agendamentos
-      </button>
-      <button class="tab-btn" data-tab="bloquear">
-        <i class="ti ti-lock" aria-hidden="true"></i> Bloquear
-      </button>
-      <button class="tab-btn" data-tab="dados">
-        <i class="ti ti-chart-bar" aria-hidden="true"></i> Dados
-      </button>
+      <ul class="pn-nav-lista" role="list">
+        <li><a href="#hoje" class="pn-nav-item" data-tela="hoje"><i class="ti ti-sun" aria-hidden="true"></i><span>Hoje</span></a></li>
+        <li><a href="#agenda" class="pn-nav-item" data-tela="agenda"><i class="ti ti-calendar-week" aria-hidden="true"></i><span>Agenda</span></a></li>
+        <li><a href="#bloquear" class="pn-nav-item" data-tela="bloquear"><i class="ti ti-lock" aria-hidden="true"></i><span>Bloquear</span></a></li>
+        <li><a href="#clientes" class="pn-nav-item" data-tela="clientes"><i class="ti ti-users" aria-hidden="true"></i><span>Clientes</span></a></li>
+        <li class="pn-so-desktop"><a href="#resumo" class="pn-nav-item" data-tela="resumo"><i class="ti ti-chart-bar" aria-hidden="true"></i><span>Resumo</span></a></li>
+        <li class="pn-so-desktop"><a href="#historico" class="pn-nav-item" data-tela="historico"><i class="ti ti-history" aria-hidden="true"></i><span>Histórico</span></a></li>
+        <li class="pn-so-celular"><a href="#mais" class="pn-nav-item" data-tela="mais"><i class="ti ti-dots" aria-hidden="true"></i><span>Mais</span></a></li>
+      </ul>
+      <div class="pn-nav-rodape">
+        <a href="index.html" class="pn-nav-item pn-nav-item--sec"><i class="ti ti-arrow-left" aria-hidden="true"></i><span>Voltar ao site</span></a>
+        <button type="button" class="pn-nav-item pn-nav-item--sec" data-acao="sair"><i class="ti ti-logout" aria-hidden="true"></i><span>Sair</span></button>
+      </div>
     </nav>
 
-    <!-- ─── ABA: AGENDAMENTOS ─── -->
-    <div id="aba-agendamentos" class="conteudo-aba painel-conteudo">
+    <main class="pn-conteudo" id="pn-conteudo">
 
-      <!-- Navegação por data -->
-      <div class="nav-data">
-        <button id="btn-data-anterior" class="btn-nav-data" title="Dia anterior" aria-label="Dia anterior"><i class="ti ti-chevron-left" aria-hidden="true"></i></button>
-        <div style="display:flex; flex-direction:column; align-items:center; gap:4px;">
-          <span id="titulo-data" class="nav-data-titulo">—</span>
+      <!-- ─── HOJE ─── -->
+      <section class="pn-tela" id="tela-hoje" data-tela="hoje" aria-labelledby="t-hoje" hidden>
+        <header class="pn-cab">
+          <p class="pn-cab-pre" id="hoje-data"></p>
+          <h1 class="pn-cab-titulo" id="t-hoje" tabindex="-1">Olá, Ju</h1>
+        </header>
+        <div id="hoje-proximo"></div>
+        <div class="pn-bloco pn-bloco--linha">
+          <div class="pn-bloco-cab">
+            <h2 class="pn-bloco-titulo">Linha do tempo</h2>
+            <a href="#bloquear" class="pn-btn pn-btn--fantasma pn-btn--pequeno"><i class="ti ti-lock" aria-hidden="true"></i>Bloquear</a>
+          </div>
+          <div id="hoje-linha" class="pn-linha"></div>
+          <div id="hoje-extras"></div>
         </div>
-        <div style="display:flex; gap:8px; align-items:center;">
-          <div class="btn-hoje-wrapper" id="btn-hoje-wrapper">
-            <button class="btn-hoje" id="btn-hoje" onclick="toggleHojeDropdown(event)">
-              Hoje <i class="ti ti-chevron-down" style="font-size:0.65rem;margin-left:2px;"></i>
-            </button>
-            <div class="hoje-dropdown hidden" id="hoje-dropdown">
-              <button class="hoje-dropdown-item" onclick="filtrarPeriodo('dia')">Hoje</button>
-              <button class="hoje-dropdown-item" onclick="filtrarPeriodo('semana')">Esta semana</button>
-              <button class="hoje-dropdown-item" onclick="filtrarPeriodo('mes')">Este mês</button>
-              <button class="hoje-dropdown-item" onclick="filtrarPeriodo('ano')">Este ano</button>
+        <div class="pn-bloco pn-bloco--dias">
+          <div class="pn-bloco-cab">
+            <h2 class="pn-bloco-titulo">Próximos dias</h2>
+            <a href="#agenda" class="pn-link pn-link--seta">Agenda completa<i class="ti ti-arrow-right" aria-hidden="true"></i></a>
+          </div>
+          <ul id="hoje-proximos" class="pn-dias" role="list"></ul>
+        </div>
+      </section>
+
+      <!-- ─── AGENDA ─── -->
+      <section class="pn-tela" id="tela-agenda" data-tela="agenda" aria-labelledby="t-agenda" hidden>
+        <header class="pn-cab pn-cab--linha">
+          <h1 class="pn-cab-titulo" id="t-agenda" tabindex="-1">Agenda</h1>
+          <div class="pn-seg" role="radiogroup" aria-label="Visualização">
+            <button type="button" role="radio" class="pn-seg-op" data-visao="dia" aria-checked="true">Dia</button>
+            <button type="button" role="radio" class="pn-seg-op" data-visao="semana" aria-checked="false">Semana</button>
+          </div>
+        </header>
+
+        <div class="pn-dianav">
+          <button type="button" class="pn-icone-btn" data-mover="-1" aria-label="Anterior"><i class="ti ti-chevron-left" aria-hidden="true"></i></button>
+          <div class="pn-dianav-centro">
+            <p class="pn-dianav-titulo" id="agenda-titulo" aria-live="polite"></p>
+            <div class="pn-dianav-acoes">
+              <button type="button" class="pn-link" id="agenda-hoje">Hoje</button>
+              <label class="pn-link pn-data-escolher">
+                <i class="ti ti-calendar" aria-hidden="true"></i><span class="pn-sr">Escolher data</span>
+                <input type="date" id="agenda-data" class="pn-data-input" />
+              </label>
             </div>
           </div>
-          <button id="btn-data-proxima" class="btn-nav-data" title="Próximo dia" aria-label="Próximo dia"><i class="ti ti-chevron-right" aria-hidden="true"></i></button>
+          <button type="button" class="pn-icone-btn" data-mover="1" aria-label="Próximo"><i class="ti ti-chevron-right" aria-hidden="true"></i></button>
         </div>
-      </div>
 
-      <!-- Lista de agendamentos do dia -->
-      <div id="lista-agendamentos">
-        <div class="carregando">Carregando agendamentos...</div>
-      </div>
+        <div class="pn-faixa" id="agenda-faixa" role="group" aria-label="Dias"></div>
 
-    </div>
+        <div class="pn-filtros" id="agenda-filtros" role="group" aria-label="Filtrar por status"></div>
 
-    <!-- ─── ABA: BLOQUEAR HORÁRIOS ─── -->
-    <div id="aba-bloquear" class="conteudo-aba painel-conteudo hidden">
+        <div class="pn-divide">
+          <div class="pn-divide-lista" id="agenda-lista" aria-live="polite"></div>
+          <aside class="pn-divide-detalhe" id="agenda-lado" aria-label="Detalhes"></aside>
+        </div>
+      </section>
 
-      <h2 class="aba-titulo">Bloquear Horários</h2>
-      <p style="color:var(--text-muted); margin-bottom:1.5rem; font-size:0.92rem;">
-        Use esta seção para bloquear horários de folga, almoço, feriados, etc.<br>
-        Os horários bloqueados não aparecerão para as clientes.
-      </p>
+      <!-- ─── BLOQUEAR ─── -->
+      <section class="pn-tela" id="tela-bloquear" data-tela="bloquear" aria-labelledby="t-bloquear" hidden>
+        <header class="pn-cab">
+          <h1 class="pn-cab-titulo" id="t-bloquear" tabindex="-1">Bloquear horários</h1>
+          <p class="pn-cab-sub">Horários bloqueados não aparecem para as clientes.</p>
+        </header>
 
-      <div class="bloquear-layout">
+        <div class="pn-colunas">
+          <form id="form-bloquear" class="pn-bloco pn-form" novalidate>
+            <fieldset class="pn-fieldset">
+              <legend class="pn-passo"><span>1</span>Escolha o dia</legend>
+              <div class="pn-faixa pn-faixa--compacta" id="bloq-faixa" role="group" aria-label="Dias"></div>
+              <label class="pn-link pn-data-escolher">
+                <i class="ti ti-calendar" aria-hidden="true"></i><span>Outra data</span>
+                <input type="date" id="bloquear-data" class="pn-data-input" />
+              </label>
+              <p class="pn-dia-escolhido" id="bloq-dia-texto"></p>
+              <div id="bloq-aviso"></div>
+            </fieldset>
 
-        <!-- Formulário para adicionar novo bloqueio -->
-        <div class="bloquear-form-card">
-          <h3 class="card-titulo">Adicionar Bloqueio</h3>
+            <div id="bloq-campos">
+              <fieldset class="pn-fieldset">
+                <legend class="pn-passo"><span>2</span>O que bloquear</legend>
+                <div class="pn-seg pn-seg--bloco" role="radiogroup" aria-label="Tipo de bloqueio">
+                  <button type="button" role="radio" class="pn-seg-op" data-modo="horarios" aria-checked="true">Alguns horários</button>
+                  <button type="button" role="radio" class="pn-seg-op" data-modo="dia" aria-checked="false">Dia inteiro</button>
+                </div>
+                <div id="bloq-horarios" class="pn-horas" role="group" aria-label="Horários"></div>
+                <p class="pn-dica" id="bloq-horarios-dica">Toque nos horários. Pode marcar vários.</p>
+              </fieldset>
 
-          <form id="form-bloquear">
-            <div class="form-group">
-              <label>Data</label>
-              <div id="cal-bloquear" class="calendario-inline"></div>
-              <input type="hidden" id="bloquear-data" />
-            </div>
+              <fieldset class="pn-fieldset">
+                <legend class="pn-passo"><span>3</span>Motivo <small>(opcional)</small></legend>
+                <div class="pn-campo">
+                  <label for="bloq-motivo" class="pn-sr">Motivo</label>
+                  <input type="text" id="bloq-motivo" maxlength="80" placeholder="Ex.: consulta médica, almoço, feriado" autocomplete="off" />
+                </div>
+              </fieldset>
 
-            <!-- Banner: dia inteiro já bloqueado -->
-            <div id="banner-dia-bloqueado" class="banner-dia-bloqueado hidden">
-              <span><i class="ti ti-lock" aria-hidden="true"></i> Você bloqueou esse dia inteiro.</span>
-              <button type="button" class="banner-desfazer" onclick="desfazerBloqueioInteiro()">Desfazer</button>
-            </div>
-
-            <!-- Campos normais (ocultados quando dia inteiro está bloqueado) -->
-            <div id="form-bloquear-campos">
-              <!-- Opção de bloquear o dia inteiro -->
-              <div class="checkbox-group" style="margin-bottom:1rem;">
-                <input type="checkbox" id="bloquear-dia-inteiro" />
-                <label for="bloquear-dia-inteiro">Bloquear o dia inteiro</label>
-              </div>
-
-              <!-- Campo de horário (oculto quando "dia inteiro" está marcado) -->
-              <div id="campo-horario-bloquear" class="form-group">
-                <label>Horário específico</label>
-                <div id="horarios-bloquear" class="horarios-grid"></div>
-                <input type="hidden" id="bloquear-horario-valor" />
-              </div>
-
-              <button type="submit" class="btn-primario" style="width:100%">
-                Bloquear Horário
-              </button>
+              <button type="submit" class="pn-btn pn-btn--primario pn-btn--bloco" id="btn-bloquear" disabled>Escolha os horários</button>
             </div>
           </form>
-        </div>
 
-        <!-- Lista de bloqueios já existentes para a data selecionada -->
-        <div class="bloquear-lista-card">
-          <div class="bloquear-lista-header">
-            <h3 class="card-titulo" style="margin-bottom:0; border-bottom:none;">Bloqueios Existentes</h3>
-            <button type="button" class="btn-remover-todos" onclick="confirmarRemoverTodosBloqueios()">
-              <i class="ti ti-trash"></i> Remover todos
+          <div class="pn-bloco">
+            <div class="pn-bloco-cab">
+              <h2 class="pn-bloco-titulo">Bloqueios deste dia</h2>
+            </div>
+            <div id="lista-bloqueios" aria-live="polite"></div>
+
+            <div class="pn-bloco-cab pn-bloco-cab--sep">
+              <h2 class="pn-bloco-titulo">Próximos bloqueios</h2>
+            </div>
+            <div id="bloq-proximos"></div>
+            <button type="button" class="pn-btn pn-btn--perigo-fantasma pn-btn--pequeno" id="btn-remover-todos">
+              <i class="ti ti-trash" aria-hidden="true"></i>Remover todos os bloqueios
             </button>
           </div>
-          <div id="lista-bloqueios">
-            <p class="sem-dados-pequeno">Selecione uma data para ver os bloqueios.</p>
-          </div>
         </div>
+      </section>
 
-      </div>
-    </div>
-
-    <!-- ─── ABA: DADOS ─── -->
-    <div id="aba-dados" class="conteudo-aba painel-conteudo hidden">
-      <h2 class="aba-titulo">Dados</h2>
-      <div id="dados-conteudo">
-        <div class="carregando">Carregando estatísticas...</div>
-      </div>
-    </div>
-
-  </div><!-- /painel-principal -->
-
-  <!-- ─── Modal Agendamentos (aba Dados) ─── -->
-  <div id="modal-dados-ags" class="modal-overlay hidden">
-    <div class="modal-card">
-      <div class="modal-header">
-        <h3 class="modal-titulo" id="modal-dados-ags-titulo">Agendamentos</h3>
-        <button class="modal-fechar" onclick="fecharModalDadosAgs()" aria-label="Fechar"><i class="ti ti-x" aria-hidden="true"></i></button>
-      </div>
-      <div class="modal-corpo" id="modal-dados-ags-lista"></div>
-    </div>
-  </div>
-
-  <!-- ─── Modal Confirmar Cancelamento ─── -->
-  <div id="modal-confirmar-cancelar" class="modal-overlay hidden">
-    <div class="modal-card">
-      <div class="modal-header">
-        <h3 class="modal-titulo">Cancelar agendamento</h3>
-      </div>
-      <div class="modal-corpo">
-        <p style="color:var(--text);font-size:1rem;font-weight:500;margin-bottom:1rem;">
-          Tem certeza que deseja cancelar?
-        </p>
-        <div class="modal-confirmar-itens" id="confirm-cancel-detalhes"></div>
-      </div>
-      <div class="modal-acoes">
-        <button class="btn-secundario" onclick="fecharConfirmarCancelar()">Voltar</button>
-        <button class="btn-cancelar" onclick="confirmarCancelamentoModal()">Sim, cancelar</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ─── Modal Pós-Cancelamento ─── -->
-  <div id="modal-pos-cancelar" class="modal-overlay hidden">
-    <div class="modal-card">
-      <div class="modal-header">
-        <h3 class="modal-titulo">Agendamento cancelado</h3>
-      </div>
-      <div class="modal-corpo">
-        <p style="color:var(--text-muted);margin-bottom:1.25rem;">
-          Você cancelou esse agendamento.
-        </p>
-        <div class="modal-confirmar-itens" id="pos-cancel-detalhes"></div>
-      </div>
-      <div class="modal-acoes">
-        <button class="btn-primario" onclick="fecharPosCancelar()">OK</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ─── Modal Confirmar Bloqueio ─── -->
-  <div id="modal-confirmar-bloqueio" class="modal-overlay hidden">
-    <div class="modal-card">
-      <div class="modal-header">
-        <h3 class="modal-titulo">Confirmar bloqueio</h3>
-      </div>
-      <div class="modal-corpo">
-        <div class="modal-confirmar-itens" id="confirm-bloqueio-detalhes"></div>
-      </div>
-      <div class="modal-acoes">
-        <button class="btn-secundario" onclick="fecharConfirmarBloqueio()">Cancelar</button>
-        <button class="btn-primario" onclick="confirmarBloqueio()">Bloquear</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ─── Modal Confirmar Remoção de Todos os Bloqueios ─── -->
-  <div id="modal-confirmar-remover-todos" class="modal-overlay hidden">
-    <div class="modal-card">
-      <div class="modal-header">
-        <h3 class="modal-titulo">Remover todos os bloqueios</h3>
-      </div>
-      <div class="modal-corpo">
-        <p style="color:var(--text);font-size:1rem;font-weight:500;margin-bottom:0.5rem;">
-          Tem certeza que deseja remover <strong>todos</strong> os bloqueios de horário?
-        </p>
-        <p style="color:var(--text-muted);font-size:0.92rem;margin-top:0.5rem;">
-          Esta ação não pode ser desfeita. Todos os horários bloqueados serão liberados para agendamento.
-        </p>
-      </div>
-      <div class="modal-acoes">
-        <button class="btn-secundario" onclick="fecharConfirmarRemoverTodos()">Cancelar</button>
-        <button class="btn-cancelar" onclick="executarRemoverTodosBloqueios()">Sim, remover todos</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ─── Modal Confirmar Remoção de Bloqueio ─── -->
-  <div id="modal-confirmar-remover" class="modal-overlay hidden">
-    <div class="modal-card">
-      <div class="modal-header">
-        <h3 class="modal-titulo">Remover bloqueio</h3>
-      </div>
-      <div class="modal-corpo">
-        <p style="color:var(--text);font-size:1rem;font-weight:500;margin-bottom:0.5rem;">
-          Tem certeza que deseja remover esse bloqueio?
-        </p>
-        <p id="confirm-remover-detalhe" style="color:var(--text-muted);font-size:0.92rem;margin-top:0.5rem;"></p>
-      </div>
-      <div class="modal-acoes">
-        <button class="btn-secundario" onclick="fecharConfirmarRemover()">Cancelar</button>
-        <button class="btn-cancelar" onclick="confirmarRemocaoBloqueio()">Sim, remover</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ─── Modal Detalhes do Agendamento ─── -->
-  <div id="modal-detalhe-painel" class="modal-overlay hidden">
-    <div class="modal-card">
-      <div class="modal-header">
-        <h3 class="modal-titulo">Detalhes do agendamento</h3>
-        <button class="modal-fechar" onclick="fecharDetalhesPainel()" aria-label="Fechar"><i class="ti ti-x" aria-hidden="true"></i></button>
-      </div>
-      <div class="modal-corpo">
-        <div class="modal-confirmar-itens">
-          <div class="modal-confirmar-item">
-            <span class="modal-confirmar-label">Cliente</span>
-            <span class="modal-confirmar-valor" id="dp-nome"></span>
-          </div>
-          <div class="modal-confirmar-item">
-            <span class="modal-confirmar-label">Serviço</span>
-            <span class="modal-confirmar-valor" id="dp-servico"></span>
-          </div>
-          <div class="modal-confirmar-item">
-            <span class="modal-confirmar-label">Data</span>
-            <span class="modal-confirmar-valor" id="dp-data"></span>
-          </div>
-          <div class="modal-confirmar-item">
-            <span class="modal-confirmar-label">Horário</span>
-            <span class="modal-confirmar-valor" id="dp-horario"></span>
-          </div>
-          <div class="modal-confirmar-item">
-            <span class="modal-confirmar-label">WhatsApp</span>
-            <span class="modal-confirmar-valor" id="dp-whatsapp"></span>
-          </div>
-          <div class="modal-confirmar-item">
-            <span class="modal-confirmar-label">Status</span>
-            <span class="modal-confirmar-valor" id="dp-status"></span>
-          </div>
-          <div class="modal-confirmar-item" id="dp-reag-row" style="display:none">
-            <span class="modal-confirmar-label" id="dp-reag-label">Reagendado de</span>
-            <span class="modal-confirmar-valor" id="dp-reag-valor"></span>
-          </div>
-          <div class="modal-confirmar-item" id="dp-obs-row" style="display:none">
-            <span class="modal-confirmar-label">Observação</span>
-            <span class="modal-confirmar-valor" id="dp-obs"></span>
-          </div>
+      <!-- ─── CLIENTES ─── -->
+      <section class="pn-tela" id="tela-clientes" data-tela="clientes" aria-labelledby="t-clientes" hidden>
+        <header class="pn-cab">
+          <h1 class="pn-cab-titulo" id="t-clientes" tabindex="-1">Clientes</h1>
+          <p class="pn-cab-sub" id="clientes-total"></p>
+        </header>
+        <div class="pn-busca">
+          <i class="ti ti-search" aria-hidden="true"></i>
+          <label for="clientes-busca" class="pn-sr">Buscar cliente</label>
+          <input type="search" id="clientes-busca" placeholder="Buscar por nome ou WhatsApp" autocomplete="off" />
         </div>
-      </div>
-      <div class="modal-acoes">
-        <button class="btn-secundario" onclick="fecharDetalhesPainel()">Fechar</button>
-        <button class="btn-excluir" id="dp-btn-excluir" onclick="excluirDoDetalhe()" style="display:none">
-          <i class="ti ti-trash"></i> Excluir
-        </button>
-        <button class="btn-cancelar" id="dp-btn-cancelar" onclick="cancelarDoDetalhe()">Cancelar agendamento</button>
+        <div class="pn-divide">
+          <div class="pn-divide-lista" id="clientes-lista" aria-live="polite"></div>
+          <aside class="pn-divide-detalhe" id="clientes-lado" aria-label="Cliente"></aside>
+        </div>
+      </section>
+
+      <!-- ─── RESUMO ─── -->
+      <section class="pn-tela" id="tela-resumo" data-tela="resumo" aria-labelledby="t-resumo" hidden>
+        <header class="pn-cab pn-cab--linha">
+          <h1 class="pn-cab-titulo" id="t-resumo" tabindex="-1">Resumo</h1>
+          <div class="pn-mesnav">
+            <button type="button" class="pn-icone-btn" data-mes="-1" aria-label="Mês anterior"><i class="ti ti-chevron-left" aria-hidden="true"></i></button>
+            <span id="resumo-mes" aria-live="polite"></span>
+            <button type="button" class="pn-icone-btn" data-mes="1" aria-label="Próximo mês"><i class="ti ti-chevron-right" aria-hidden="true"></i></button>
+          </div>
+        </header>
+        <div id="dados-conteudo"></div>
+      </section>
+
+      <!-- ─── HISTÓRICO ─── -->
+      <section class="pn-tela" id="tela-historico" data-tela="historico" aria-labelledby="t-historico" hidden>
+        <header class="pn-cab">
+          <h1 class="pn-cab-titulo" id="t-historico" tabindex="-1">Histórico</h1>
+        </header>
+        <div class="pn-busca">
+          <i class="ti ti-search" aria-hidden="true"></i>
+          <label for="hist-busca" class="pn-sr">Buscar no histórico</label>
+          <input type="search" id="hist-busca" placeholder="Buscar por cliente ou serviço" autocomplete="off" />
+        </div>
+        <div class="pn-filtros" id="hist-periodos" role="group" aria-label="Período"></div>
+        <div class="pn-periodo-livre" id="hist-livre" hidden>
+          <div class="pn-campo"><label for="hist-de">De</label><input type="date" id="hist-de" /></div>
+          <div class="pn-campo"><label for="hist-ate">Até</label><input type="date" id="hist-ate" /></div>
+        </div>
+        <div class="pn-filtros" id="hist-status" role="group" aria-label="Status"></div>
+        <div class="pn-divide">
+          <div class="pn-divide-lista" id="hist-lista" aria-live="polite"></div>
+          <aside class="pn-divide-detalhe" id="hist-lado" aria-label="Detalhes"></aside>
+        </div>
+      </section>
+
+      <!-- ─── MAIS (celular) ─── -->
+      <section class="pn-tela" id="tela-mais" data-tela="mais" aria-labelledby="t-mais" hidden>
+        <header class="pn-cab">
+          <h1 class="pn-cab-titulo" id="t-mais" tabindex="-1">Mais</h1>
+        </header>
+        <ul class="pn-menu" role="list">
+          <li><a href="#resumo" class="pn-menu-item"><i class="ti ti-chart-bar" aria-hidden="true"></i><span><strong>Resumo do mês</strong><small>Atendimentos, clientes e serviços mais pedidos</small></span><i class="ti ti-chevron-right" aria-hidden="true"></i></a></li>
+          <li><a href="#historico" class="pn-menu-item"><i class="ti ti-history" aria-hidden="true"></i><span><strong>Histórico</strong><small>Buscar agendamentos por período e status</small></span><i class="ti ti-chevron-right" aria-hidden="true"></i></a></li>
+          <li><a href="index.html" class="pn-menu-item"><i class="ti ti-world" aria-hidden="true"></i><span><strong>Voltar ao site</strong><small>Ver o site como as clientes veem</small></span><i class="ti ti-chevron-right" aria-hidden="true"></i></a></li>
+          <li><button type="button" class="pn-menu-item" data-acao="tema"><i class="ti ti-moon" aria-hidden="true"></i><span><strong>Tema escuro</strong><small id="tema-texto">Desligado</small></span></button></li>
+          <li><button type="button" class="pn-menu-item pn-menu-item--perigo" data-acao="sair"><i class="ti ti-logout" aria-hidden="true"></i><span><strong>Sair</strong><small>Encerrar a sessão neste aparelho</small></span></button></li>
+        </ul>
+      </section>
+    </main>
+  </div>
+
+  <!-- Painel de detalhes: sobe de baixo no celular; lateral no computador -->
+  <div class="pn-folha" id="pn-folha" hidden>
+    <div class="pn-folha-fundo" data-fechar></div>
+    <div class="pn-folha-caixa" role="dialog" aria-modal="true" aria-labelledby="pn-folha-titulo">
+      <div class="pn-folha-alca" aria-hidden="true"></div>
+      <button type="button" class="pn-icone-btn pn-folha-fechar" data-fechar aria-label="Fechar"><i class="ti ti-x" aria-hidden="true"></i></button>
+      <div class="pn-folha-corpo" id="pn-folha-corpo"></div>
+    </div>
+  </div>
+
+  <!-- Confirmação de ações destrutivas -->
+  <div class="pn-confirma" id="pn-confirma" hidden>
+    <div class="pn-folha-fundo" data-confirma="nao"></div>
+    <div class="pn-confirma-caixa" role="alertdialog" aria-modal="true" aria-labelledby="pn-confirma-titulo" aria-describedby="pn-confirma-texto">
+      <h2 class="pn-confirma-titulo" id="pn-confirma-titulo"></h2>
+      <div class="pn-confirma-texto" id="pn-confirma-texto"></div>
+      <div class="pn-confirma-acoes">
+        <button type="button" class="pn-btn pn-btn--fantasma" data-confirma="nao">Voltar</button>
+        <button type="button" class="pn-btn pn-btn--perigo" data-confirma="sim" id="pn-confirma-sim"></button>
       </div>
     </div>
   </div>
+
+  <!-- Avisos rápidos -->
+  <div class="pn-toast" id="pn-toast" role="status" aria-live="polite"></div>
 
   <!-- Biblioteca Supabase (CDN) -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js" integrity="sha384-WNkkpSDVun++lc5olg6hk3UJoG6WIndnfdfLtjOTYBJYWqroRMUETn46wGgXAmM5" crossorigin="anonymous"></script>
-
   <!-- Configuração do banco de dados -->
   <script src="supabase.js"></script>
-
   <!-- Lógica do painel -->
   <script src="painel.js"></script>
-
 </body>
 </html>
