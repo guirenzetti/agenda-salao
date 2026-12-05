@@ -639,3 +639,91 @@
   .sv-secao *::before,
   .sv-secao *::after { transition: none !important; animation: none !important; }
 }
+
+/* ════════════════════════════════════════════════════════════
+   Fotos dos serviços em destaque
+   ════════════════════════════════════════════════════════════ */
+.sv-quadro--foto {
+  margin: 0 0 1.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 22px;
+  overflow: hidden;
+  background: var(--surface-alt, #eee);
+}
+.sv-quadro--foto::before { display: none; }
+.sv-foto {
+  display: block;
+  width: 100%;
+  height: auto;            /* proporção real da foto: nada esticado nem cortado */
+  transition: transform 0.8s var(--sv-curva);
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .sv-quadro--foto:hover .sv-foto { transform: scale(1.03); }
+}
+.sv-obra--retrato .sv-quadro--foto { width: 88%; }
+
+.sv-veja-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--primary-dark);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+[data-theme="dark"] .sv-veja-link { color: var(--primary); }
+
+/* ─── E muito mais ─── */
+.sv-mais {
+  margin-top: clamp(4.5rem, 11vw, 7rem);
+  text-align: center;
+}
+.pagina-site .sv-secao .sv-mais-titulo {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 6vw, 2.8rem);
+  font-weight: 380;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+.sv-mais-titulo em { font-style: italic; color: var(--primary); }
+.sv-mais-texto { margin: 0.5rem 0 1.25rem; font-size: 1.02rem; color: var(--text-muted); }
+.sv-mais-lista {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6rem;
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+}
+.sv-mais-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 48px;
+  padding: 0 1.15rem;
+  border: 1.5px solid var(--sv-linha);
+  border-radius: 999px;
+  background: var(--sv-placa-bg);
+  color: var(--text);
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.25s ease, background-color 0.25s ease;
+}
+.sv-mais-item .ti { color: var(--primary); transition: transform 0.25s var(--sv-curva); }
+@media (hover: hover) {
+  .sv-mais-item:hover { border-color: var(--primary); }
+  .sv-mais-item:hover .ti { transform: translate(2px, -2px); }
+}
+.sv-mais + .sv-saida { margin-top: 3rem; }
+
+@media (min-width: 900px) {
+  .sv-obra--retrato .sv-quadro--foto { width: auto; margin: 0; }
+}

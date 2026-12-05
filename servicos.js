@@ -1,33 +1,24 @@
 // ============================================================
 // servicos.js — Seção "Serviços" (vitrine)
-// Serviços agrupados por categoria. Cada serviço tem um quadro
-// abstrato desenhado só com CSS (servicos.css) e um cartão com
-// nome, texto, duração e valor. É só vitrine: o botão "Agendar"
-// abre a página Agendar com o serviço já escolhido
-// (selecionarServicoEAgendar, em app.js).
-// Dados em SERVICOS (app.js); categorias em catalogo.js.
+// Mostra os serviços principais (Mechas, Corte e Coloração), cada
+// um com uma foto de trabalho do salão e um cartão com nome, texto,
+// duração e valor. Os demais aparecem no fim, em "E muito mais".
+// É só vitrine: os botões abrem a página Agendar com o serviço já
+// escolhido (selecionarServicoEAgendar, em app.js).
+// Dados em SERVICOS (app.js); catálogo em catalogo.js.
 // ============================================================
 (function () {
   'use strict';
 
   const { servico, opcoes, chave, preco, textoPreco, duracaoFalada } = window.Catalogo;
   const TESTE_MECHAS = 'Teste de Mechas';
-  const ICONES = { corte: 'ti-scissors', cor: 'ti-palette', tratamentos: 'ti-droplet' };
-  const icone = c => ICONES[c.id] || 'ti-sparkles';
 
-  // Qual "pintura" cada serviço ganha (classes em servicos.css).
-  // Serviço novo sem pintura própria usa uma neutra.
-  const ARTE = {
-    'Corte': 'corte',
-    'Corte Bordado': 'bordado',
-    'mechas': 'mechas',
-    'Coloração': 'coloracao',
-    'Teste de Mechas': 'teste',
-    'Hidratação': 'hidratacao',
-    'Escova Temporária': 'escova',
-  };
-  // Formato do quadro, para a página não ficar repetitiva
-  const FORMATOS = ['retrato', 'paisagem', 'quadrado'];
+  // Serviços em destaque, nesta ordem, com a foto de cada um (chave do catálogo)
+  const DESTAQUES = [
+    { chave: 'mechas',    foto: 'assets/servico-mechas.jpg',    w: 750, h: 933, alt: 'Cabelo longo loiro com mechas e ondas, feito no salão' },
+    { chave: 'Corte',     foto: 'assets/servico-corte.jpg',     w: 750, h: 782, alt: 'Cabelo castanho com corte em camadas e pontas onduladas' },
+    { chave: 'Coloração', foto: 'assets/servico-coloracao.jpg', w: 750, h: 924, alt: 'Cabelo com coloração loiro-dourada e ondas' },
+  ];
 
   const $  = (sel, raiz = document) => raiz.querySelector(sel);
   const $$ = (sel, raiz = document) => [...raiz.querySelectorAll(sel)];
@@ -67,22 +58,20 @@
       </ul>`;
   }
 
-  function htmlObra(it, cat, n, temTeste) {
+  function htmlObra(it, d, n, temTeste) {
     const k = chave(it);
     const nome = it.titulo || it.nome;
     const s = servico(opcoes(it)[0].nome);
-    const arte = ARTE[k] || ARTE[it.nome] || 'neutra';
-    const formato = FORMATOS[n % FORMATOS.length];
     const veja = it.id === 'mechas' && temTeste
-      ? `<p class="sv-veja"><i class="ti ti-sparkles" aria-hidden="true"></i><span>Primeira vez? Comece pelo <a href="#${idDe(TESTE_MECHAS)}">Teste de Mechas</a>, que é grátis.</span></p>`
+      ? `<p class="sv-veja"><i class="ti ti-sparkles" aria-hidden="true"></i><span>Primeira vez? Comece pelo <button type="button" class="sv-veja-link" data-agendar="${esc(TESTE_MECHAS)}">Teste de Mechas</button>, que é grátis.</span></p>`
       : '';
     return `
-      <article class="sv-obra sv-obra--${formato}${n % 2 ? ' sv-obra--espelho' : ''}" id="${idDe(k)}" aria-labelledby="${idDe(k)}-t">
-        <div class="sv-quadro sv-quadro--${cat.id}" aria-hidden="true">
-          <div class="sv-tela sv-arte-${arte}"></div>
-        </div>
+      <article class="sv-obra sv-obra--retrato${n % 2 ? ' sv-obra--espelho' : ''}" id="${idDe(k)}" aria-labelledby="${idDe(k)}-t">
+        <figure class="sv-quadro sv-quadro--foto">
+          <img class="sv-foto" src="${d.foto}" alt="${esc(d.alt)}" width="${d.w}" height="${d.h}" loading="lazy" decoding="async" />
+        </figure>
         <div class="sv-placa">
-          <h4 class="sv-placa-nome" id="${idDe(k)}-t">${esc(nome)}</h4>
+          <h3 class="sv-placa-nome" id="${idDe(k)}-t">${esc(nome)}</h3>
           <p class="sv-placa-texto">${esc(s.descricao)}</p>
           ${veja}
           ${htmlFicha(it)}
@@ -93,42 +82,31 @@
   // ─── Montagem ────────────────────────────────────────────────
   function montar(CATALOGO) {
     const temTeste = !!servico(TESTE_MECHAS);
-    const total = CATALOGO.reduce((t, c) => t + c.itens.length, 0);
+    const itens = CATALOGO.flatMap(c => c.itens);
+    const porChave = new Map(itens.map(it => [chave(it), it]));
+    const destaques = DESTAQUES.filter(d => porChave.has(d.chave));
+    const usados = new Set(destaques.map(d => d.chave));
+    const outros = itens.filter(it => !usados.has(chave(it)));
 
-    $('#sv-ficha-expo').innerHTML = [
-      `<span><strong>${total}</strong> serviços</span>`,
-      '<span>atendimento de <strong>terça a sábado</strong></span>',
-    ].join('<i aria-hidden="true"></i>');
+    $('#sv-ficha-expo').innerHTML = '<span>atendimento de <strong>terça a sábado</strong></span>';
 
-    $('#sv-indice').innerHTML = `
-      <ol class="sv-indice-lista" role="list">
-        ${CATALOGO.map(c => `
-          <li>
-            <a class="sv-porta" href="#sv-sala-${c.id}">
-              <span class="sv-porta-num" aria-hidden="true"><i class="ti ${icone(c)}"></i></span>
-              <span class="sv-porta-texto">
-                <span class="sv-porta-nome">${esc(c.nome)}</span>
-                <span class="sv-porta-qtd">${c.itens.length} ${c.itens.length > 1 ? 'serviços' : 'serviço'}</span>
-              </span>
-              <i class="ti ti-arrow-down sv-porta-seta" aria-hidden="true"></i>
-            </a>
-          </li>`).join('')}
-      </ol>`;
+    const muitoMais = outros.length ? `
+      <section class="sv-mais" aria-labelledby="sv-mais-t">
+        <h3 class="sv-mais-titulo" id="sv-mais-t">E muito <em>mais</em></h3>
+        <p class="sv-mais-texto">Também fazemos:</p>
+        <ul class="sv-mais-lista" role="list">
+          ${outros.map(it => `
+            <li><button type="button" class="sv-mais-item" data-agendar="${esc(opcoes(it)[0].nome)}">
+              ${esc(it.titulo || it.nome)}<i class="ti ti-arrow-up-right" aria-hidden="true"></i>
+            </button></li>`).join('')}
+        </ul>
+      </section>` : '';
 
-    let n = 0;
-    $('#sv-galeria').innerHTML = CATALOGO.map(c => `
-      <section class="sv-sala" id="sv-sala-${c.id}" aria-labelledby="sv-sala-${c.id}-t">
-        <header class="sv-sala-cab">
-          <span class="sv-sala-num" aria-hidden="true"><i class="ti ${icone(c)}"></i></span>
-          <div class="sv-sala-textos">
-            <h3 class="sv-sala-nome" id="sv-sala-${c.id}-t">${esc(c.nome)}</h3>
-            ${c.frase ? `<p class="sv-sala-frase">${esc(c.frase)}</p>` : ''}
-          </div>
-        </header>
-        <div class="sv-parede">
-          ${c.itens.map(it => htmlObra(it, c, n++, temTeste)).join('')}
-        </div>
-      </section>`).join('');
+    $('#sv-galeria').innerHTML = `
+      <div class="sv-parede">
+        ${destaques.map((d, n) => htmlObra(porChave.get(d.chave), d, n, temTeste)).join('')}
+      </div>
+      ${muitoMais}`;
   }
 
   // ─── Os serviços surgem quando chegam na tela ────────────────
@@ -149,26 +127,9 @@
 
   // ─── Eventos ─────────────────────────────────────────────────
   function ligarEventos() {
-    const secao = $('#servicos');
-    secao.addEventListener('click', e => {
+    $('#servicos').addEventListener('click', e => {
       const b = e.target.closest('[data-agendar]');
-      if (b && typeof selecionarServicoEAgendar === 'function') {
-        selecionarServicoEAgendar(b.dataset.agendar);
-        return;
-      }
-      // Links internos (categorias, "Teste de Mechas"): rola descontando o cabeçalho fixo
-      const a = e.target.closest('a[href^="#sv-"]');
-      if (!a) return;
-      const alvo = document.getElementById(a.getAttribute('href').slice(1));
-      if (!alvo) return;
-      e.preventDefault();
-      const cab = document.querySelector('.site-header');
-      const topo = alvo.getBoundingClientRect().top + window.scrollY - (cab ? cab.offsetHeight : 0) - 16;
-      const reduz = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      window.scrollTo({ top: topo, behavior: reduz ? 'auto' : 'smooth' });
-      alvo.classList.add('visto');
-      const foco = alvo.querySelector('h3, h4');
-      if (foco) { foco.setAttribute('tabindex', '-1'); foco.focus({ preventScroll: true }); }
+      if (b && typeof selecionarServicoEAgendar === 'function') selecionarServicoEAgendar(b.dataset.agendar);
     });
   }
 
