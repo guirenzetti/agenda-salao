@@ -1,0 +1,729 @@
+/* ============================================================
+   servicos.css — Seção "Serviços" (vitrine)
+   Categorias → serviços. Cada serviço tem um quadro abstrato feito
+   só com CSS, numa moldura com passe-partout, e um cartão ao lado.
+   Mobile-first; escopado em .sv-secao.
+   Estrutura gerada por servicos.js.
+   ============================================================ */
+
+.sv-secao {
+  /* Parede, luz e acabamentos */
+  --sv-parede: #F3ECE4;
+  --sv-parede-2: #EBE1D7;
+  --sv-luz: rgba(255, 252, 246, 0.95);
+  --sv-passe: #FBF8F3;
+  --sv-placa-bg: #FFFDFA;
+  --sv-linha: var(--border);
+  --sv-curva: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Molduras por categoria */
+  --sv-moldura-corte: #2A1820;
+  --sv-moldura-cor: #B8894F;
+  --sv-moldura-tratamentos: #8C4459;
+  /* Tintas dos quadros (iguais nos dois temas — a obra não muda) */
+  --a-creme: #F3E9DE;
+  --a-papel: #EEE2D3;
+  --a-rosa: #E6A3B3;
+  --a-rosa2: #C4607A;
+  --a-vinho: #5A2133;
+  --a-tinta: #2A1820;
+  --a-ouro: #C89B5E;
+  --a-areia: #DFC3A1;
+}
+[data-theme="dark"] .sv-secao {
+  --sv-parede: #171114;
+  --sv-parede-2: #110C0F;
+  --sv-luz: rgba(255, 226, 196, 0.13);
+  --sv-passe: #E3D8CC;
+  --sv-placa-bg: var(--surface);
+  --sv-moldura-corte: #0A0608;
+  --sv-moldura-cor: #9C7443;
+  --sv-moldura-tratamentos: #6E3243;
+}
+
+.sv-secao [hidden] { display: none !important; }
+
+.pagina-site .secao-servicos.sv-secao {
+  padding: clamp(4rem, 9vw, 7rem) 0 clamp(4rem, 9vw, 6.5rem);
+  background:
+    linear-gradient(180deg, var(--sv-parede) 0%, var(--sv-parede-2) 100%);
+  overflow: clip;
+}
+
+.sv-secao button,
+.sv-secao a { -webkit-tap-highlight-color: transparent; }
+.sv-secao button { font-family: var(--font-body); }
+.sv-secao button:focus-visible,
+.sv-secao a:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+}
+
+/* ─── Cabeçalho ─── */
+.sv-cabecalho {
+  max-width: 620px;
+  margin: 0 auto clamp(2.25rem, 5vw, 3.25rem);
+  text-align: center;
+}
+.sv-sobretitulo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.9rem;
+  margin: 0 0 0.9rem;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.sv-sobretitulo::before,
+.sv-sobretitulo::after {
+  content: '';
+  width: 2.25rem;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.6;
+}
+.pagina-site .sv-cabecalho .sv-titulo {
+  margin-bottom: 0.8rem;
+  font-size: clamp(2.5rem, 7vw, 4.2rem);
+  font-weight: 300;
+}
+.sv-titulo em { font-style: italic; color: var(--primary); }
+.sv-subtitulo {
+  margin: 0 auto;
+  max-width: 30rem;
+  font-size: 1.05rem;
+  line-height: 1.65;
+  color: var(--text-muted);
+}
+.sv-ficha-expo {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.3rem 0.8rem;
+  margin: 1.25rem 0 0;
+  font-size: 0.88rem;
+  color: var(--text-muted);
+}
+.sv-ficha-expo strong { color: var(--text); font-weight: 700; }
+.sv-ficha-expo i {
+  width: 5px;
+  height: 5px;
+  background: var(--accent);
+  transform: rotate(45deg);
+  opacity: 0.7;
+}
+
+/* ─── Atalhos para as categorias ─── */
+.sv-indice-lista {
+  display: grid;
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--sv-linha);
+}
+.sv-porta {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-height: 76px;
+  padding: 0.85rem 0.5rem;
+  border-bottom: 1px solid var(--sv-linha);
+  color: var(--text);
+  text-decoration: none;
+  transition: background-color 0.25s ease;
+}
+.sv-porta-num {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--primary-light);
+  color: var(--primary-dark);
+  font-size: 1.4rem;
+}
+[data-theme="dark"] .sv-porta-num { color: var(--primary); }
+.sv-porta-texto { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.sv-porta-nome {
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  line-height: 1.25;
+}
+.sv-porta-qtd { font-size: 0.85rem; color: var(--text-muted); }
+.sv-porta-seta {
+  flex-shrink: 0;
+  font-size: 1.2rem;
+  color: var(--primary);
+  transition: transform 0.3s var(--sv-curva);
+}
+@media (hover: hover) {
+  .sv-porta:hover { background: rgba(var(--primary-rgb), 0.05); }
+  .sv-porta:hover .sv-porta-seta { transform: translateY(3px); }
+}
+
+/* ─── Categoria ─── */
+.sv-sala {
+  margin-top: clamp(4rem, 11vw, 7.5rem);
+  scroll-margin-top: 90px;
+}
+.sv-sala-cab {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: clamp(0.9rem, 3vw, 1.75rem);
+  margin-bottom: clamp(2.5rem, 7vw, 4.5rem);
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid var(--sv-linha);
+}
+.sv-sala-num {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: clamp(56px, 12vw, 72px);
+  height: clamp(56px, 12vw, 72px);
+  border-radius: 50%;
+  background: var(--primary-light);
+  color: var(--primary-dark);
+  font-size: clamp(1.6rem, 4vw, 2rem);
+}
+[data-theme="dark"] .sv-sala-num { color: var(--primary); }
+.sv-sala-textos { min-width: 0; padding-bottom: 0.2rem; }
+.pagina-site .sv-secao .sv-sala-nome {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 5vw, 2.7rem);
+  font-weight: 380;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+.sv-sala-frase {
+  margin: 0.5rem 0 0;
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-style: italic;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+.sv-sala-nome:focus { outline: none; }
+
+/* ─── Serviços ─── */
+.sv-parede {
+  display: grid;
+  gap: clamp(4rem, 11vw, 7rem);
+}
+.sv-obra {
+  position: relative;
+  isolation: isolate;
+  scroll-margin-top: 90px;
+}
+
+/* Moldura + passe-partout */
+.sv-quadro {
+  position: relative;
+  width: 86%;
+  margin-bottom: 1.75rem;
+  padding: clamp(14px, 4vw, 26px);
+  border: clamp(7px, 1.6vw, 11px) solid var(--sv-moldura-corte);
+  background: var(--sv-passe);
+  box-shadow:
+    0 26px 40px -22px rgba(var(--shadow-rgb), 0.6),
+    0 6px 12px -6px rgba(var(--shadow-rgb), 0.3);
+  transition: transform 0.6s var(--sv-curva), box-shadow 0.6s var(--sv-curva);
+}
+.sv-quadro--cor         { border-color: var(--sv-moldura-cor); }
+.sv-quadro--tratamentos { border-color: var(--sv-moldura-tratamentos); }
+/* Luz de galeria vinda de cima */
+.sv-quadro::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  left: -22%;
+  right: -22%;
+  top: -30%;
+  height: 115%;
+  background: radial-gradient(50% 55% at 50% 0%, var(--sv-luz), transparent 72%);
+  pointer-events: none;
+}
+.sv-obra--retrato  .sv-quadro { width: 78%; }
+.sv-obra--paisagem .sv-quadro { width: 100%; }
+.sv-obra--espelho  .sv-quadro { margin-left: auto; }
+
+.sv-tela {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 1 / 1;
+  background-color: var(--a-creme);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.06);
+}
+.sv-obra--retrato  .sv-tela { aspect-ratio: 4 / 5; }
+.sv-obra--paisagem .sv-tela { aspect-ratio: 4 / 3; }
+.sv-tela::before,
+.sv-tela::after { content: ''; position: absolute; }
+
+/* Cartão do serviço */
+.sv-placa {
+  position: relative;
+  max-width: 30rem;
+  padding: 1.35rem 1.35rem 1.45rem;
+  border: 1px solid var(--sv-linha);
+  border-radius: 3px;
+  background: var(--sv-placa-bg);
+  box-shadow: 0 1px 2px rgba(var(--shadow-rgb), 0.06);
+}
+.sv-obra--espelho .sv-placa { margin-left: auto; }
+.pagina-site .sv-secao .sv-placa-nome {
+  margin: 0 0 0.75rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.55rem, 4.5vw, 1.9rem);
+  font-style: italic;
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  color: var(--text);
+}
+.sv-placa-nome:focus { outline: none; }
+.sv-placa-texto {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.65;
+  color: var(--text-muted);
+}
+
+.sv-veja {
+  display: flex;
+  gap: 0.5rem;
+  margin: 1rem 0 0;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: var(--text);
+}
+.sv-veja .ti { flex-shrink: 0; margin-top: 0.15rem; color: var(--primary); }
+.sv-veja a {
+  color: var(--primary-dark);
+  font-weight: 700;
+  text-underline-offset: 3px;
+}
+
+/* Ficha: duração e valor */
+.sv-ficha {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin: 1.2rem 0 1.25rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--sv-linha);
+}
+.sv-ficha dt {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.sv-ficha dd {
+  margin: 0.2rem 0 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+/* Tamanhos (mechas) */
+.sv-tamanhos {
+  margin: 1.2rem 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--sv-linha);
+}
+.sv-tamanho {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.85rem 0;
+  border-bottom: 1px dashed var(--sv-linha);
+}
+.sv-tamanho:last-child { border-bottom: 0; padding-bottom: 0; }
+.sv-tamanho-info { display: flex; flex-direction: column; min-width: 0; }
+.sv-tamanho-info strong { font-size: 1.02rem; color: var(--text); }
+.sv-tamanho-info span { font-size: 0.92rem; color: var(--text-muted); }
+
+/* Botão Agendar */
+.sv-agendar,
+.sv-saida-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  min-height: 50px;
+  padding: 0 1.4rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--on-ink);
+  font-size: 0.98rem;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.25s ease, transform 0.25s var(--sv-curva);
+}
+[data-theme="dark"] .sv-agendar,
+[data-theme="dark"] .sv-saida-btn { background: var(--primary); color: var(--on-primary); }
+.sv-agendar .ti,
+.sv-saida-btn .ti { transition: transform 0.3s var(--sv-curva); }
+@media (hover: hover) {
+  .sv-agendar:hover,
+  .sv-saida-btn:hover { background: var(--primary-dark); }
+  [data-theme="dark"] .sv-agendar:hover,
+  [data-theme="dark"] .sv-saida-btn:hover { background: var(--primary-dark); color: var(--on-primary); }
+  .sv-agendar:hover .ti,
+  .sv-saida-btn:hover .ti { transform: translateX(4px); }
+}
+.sv-agendar:active,
+.sv-saida-btn:active { transform: scale(0.97); }
+.sv-agendar--mini {
+  flex-shrink: 0;
+  min-height: 46px;
+  padding: 0 1.05rem;
+  font-size: 0.92rem;
+}
+
+/* ─── Chamada final ─── */
+.sv-saida {
+  margin-top: clamp(4.5rem, 11vw, 7rem);
+  padding-top: 2.5rem;
+  border-top: 1px solid var(--sv-linha);
+  text-align: center;
+}
+.sv-saida-texto {
+  margin: 0 0 1.1rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 4vw, 2rem);
+  font-style: italic;
+  font-weight: 300;
+  color: var(--text);
+}
+.sv-saida-btn { min-height: 54px; padding: 0 1.9rem; font-size: 1.02rem; }
+
+.sv-carregando { text-align: center; color: var(--text-muted); }
+
+/* ════════════════════════════════════════════════════════════
+   As pinturas (só gradientes e formas; nenhuma imagem)
+   ════════════════════════════════════════════════════════════ */
+
+/* Corte — fios cortados por uma linha firme */
+.sv-arte-corte {
+  background:
+    repeating-linear-gradient(90deg, rgba(90, 33, 51, 0.8) 0 1.5px, transparent 1.5px 7px),
+    linear-gradient(180deg, var(--a-rosa) 0%, var(--a-rosa2) 100%);
+}
+.sv-arte-corte::before {
+  inset: 0;
+  background: var(--a-creme);
+  clip-path: polygon(0 70%, 100% 44%, 100% 100%, 0 100%);
+}
+.sv-arte-corte::after {
+  inset: 0;
+  background: var(--a-tinta);
+  clip-path: polygon(0 68.8%, 100% 42.8%, 100% 44.4%, 0 70.4%);
+}
+
+/* Corte Bordado — fios longos atravessados por pontos de costura */
+.sv-arte-bordado {
+  background:
+    repeating-linear-gradient(90deg, rgba(243, 233, 222, 0.22) 0 1px, transparent 1px 6px),
+    linear-gradient(165deg, var(--a-vinho) 0%, var(--a-rosa2) 62%, var(--a-rosa) 100%);
+}
+.sv-arte-bordado::before,
+.sv-arte-bordado::after {
+  left: -5%;
+  right: -5%;
+  height: 3px;
+  transform: rotate(-7deg);
+}
+.sv-arte-bordado::before {
+  top: 50%;
+  background: repeating-linear-gradient(90deg, var(--a-creme) 0 13px, transparent 13px 22px);
+}
+.sv-arte-bordado::after {
+  top: 60%;
+  background: repeating-linear-gradient(90deg, var(--a-ouro) 0 7px, transparent 7px 16px);
+}
+
+/* Mechas, Reflexo e Luzes — faixas de luz em vários tons */
+.sv-arte-mechas {
+  background:
+    linear-gradient(180deg, rgba(42, 24, 32, 0) 40%, rgba(42, 24, 32, 0.38) 100%),
+    repeating-linear-gradient(97deg,
+      var(--a-ouro) 0 11px, var(--a-areia) 11px 17px, var(--a-vinho) 17px 35px,
+      var(--a-creme) 35px 40px, var(--a-rosa2) 40px 53px, var(--a-areia) 53px 58px,
+      var(--a-vinho) 58px 72px);
+}
+
+/* Coloração — dois campos de cor que se dissolvem */
+.sv-arte-coloracao {
+  background:
+    radial-gradient(120% 90% at 50% 40%, #6B2A3D 0%, var(--a-vinho) 70%);
+}
+.sv-arte-coloracao::before,
+.sv-arte-coloracao::after {
+  left: 11%;
+  right: 11%;
+  border-radius: 4px;
+  filter: blur(1.5px);
+}
+.sv-arte-coloracao::before {
+  top: 10%;
+  height: 46%;
+  background: var(--a-rosa2);
+  box-shadow: 0 0 18px 6px var(--a-rosa2);
+}
+.sv-arte-coloracao::after {
+  top: 64%;
+  bottom: 10%;
+  background: var(--a-ouro);
+  box-shadow: 0 0 18px 6px var(--a-ouro);
+}
+
+/* Teste de Mechas — uma mecha só, no meio do silêncio */
+.sv-arte-teste {
+  background: radial-gradient(120% 90% at 30% 20%, #F8F1E8 0%, var(--a-papel) 100%);
+}
+.sv-arte-teste::before {
+  top: 18%;
+  bottom: 14%;
+  left: 60%;
+  width: 4.5%;
+  border-radius: 2px 2px 40% 40%;
+  background: linear-gradient(180deg, var(--a-areia) 0%, var(--a-ouro) 55%, var(--a-rosa2) 100%);
+}
+.sv-arte-teste::after {
+  top: 15%;
+  left: calc(60% - 1.5%);
+  width: 7.5%;
+  height: 3.5%;
+  border-radius: 2px;
+  background: var(--a-tinta);
+}
+
+/* Hidratação — uma gota e as ondas que ela espalha */
+.sv-arte-hidratacao {
+  background:
+    repeating-radial-gradient(circle at 38% 66%, transparent 0 14px, rgba(255, 255, 255, 0.5) 14px 16px),
+    radial-gradient(circle at 38% 66%, #F6DCE2 0%, var(--a-rosa) 42%, var(--a-rosa2) 100%);
+}
+.sv-arte-hidratacao::before {
+  top: 13%;
+  left: calc(38% - 5%);
+  width: 10%;
+  aspect-ratio: 1;
+  border-radius: 50% 0 50% 50%;
+  background: linear-gradient(135deg, #FFFFFF, #F6DCE2);
+  transform: rotate(-45deg);
+  box-shadow: 0 4px 10px rgba(90, 33, 51, 0.25);
+}
+
+/* Escova Temporária — o movimento da escova em arcos */
+.sv-arte-escova {
+  background:
+    repeating-radial-gradient(ellipse 160% 100% at -10% 112%,
+      transparent 0 16px, rgba(90, 33, 51, 0.65) 16px 18px,
+      transparent 18px 26px, rgba(243, 233, 222, 0.75) 26px 27px),
+    linear-gradient(135deg, var(--a-ouro) 0%, var(--a-rosa) 55%, var(--a-rosa2) 100%);
+}
+
+/* Serviço novo, ainda sem pintura própria */
+.sv-arte-neutra {
+  background:
+    radial-gradient(circle at 32% 34%, var(--a-rosa) 0 22%, transparent 22.5%),
+    radial-gradient(circle at 68% 66%, var(--a-ouro) 0 17%, transparent 17.5%),
+    var(--a-creme);
+}
+
+/* ─── Entrada dos serviços (só com movimento permitido) ─── */
+.sv-animar .sv-obra .sv-quadro,
+.sv-animar .sv-obra .sv-placa {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 0.9s var(--sv-curva), transform 0.9s var(--sv-curva), box-shadow 0.6s var(--sv-curva);
+}
+.sv-animar .sv-obra .sv-placa { transition-delay: 0.15s; }
+.sv-animar .sv-obra.visto .sv-quadro,
+.sv-animar .sv-obra.visto .sv-placa {
+  opacity: 1;
+  transform: none;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .sv-obra.visto .sv-quadro:hover,
+  .sv-secao:not(.sv-animar) .sv-quadro:hover {
+    transform: translateY(-5px);
+    box-shadow:
+      0 36px 50px -24px rgba(var(--shadow-rgb), 0.6),
+      0 8px 16px -8px rgba(var(--shadow-rgb), 0.3);
+  }
+}
+
+/* ─── Tablet: atalhos lado a lado, em arco ─── */
+@media (min-width: 760px) {
+  .sv-indice-lista {
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1.25rem;
+    border-top: 0;
+  }
+  .sv-porta {
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 0.6rem;
+    min-height: 190px;
+    padding: 2rem 1rem 1.25rem;
+    border: 1px solid var(--sv-linha);
+    border-radius: 999px 999px 4px 4px;   /* porta em arco */
+    text-align: center;
+  }
+  .sv-porta-num { width: 56px; height: 56px; font-size: 1.6rem; }
+  .sv-porta-texto { align-items: center; flex: 0 0 auto; }
+  .sv-placa { padding: 1.6rem 1.6rem 1.7rem; }
+}
+
+/* ─── Computador: parede em zigue-zague ─── */
+@media (min-width: 900px) {
+  .sv-obra {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: 1.5rem;
+    align-items: center;
+  }
+  .sv-quadro,
+  .sv-obra--retrato .sv-quadro,
+  .sv-obra--paisagem .sv-quadro,
+  .sv-obra--espelho .sv-quadro { width: auto; margin: 0; grid-row: 1; }
+  .sv-placa { grid-row: 1; margin: 0; max-width: none; }
+
+  /* quadro à esquerda */
+  .sv-obra--retrato  .sv-quadro { grid-column: 1 / 6; }
+  .sv-obra--retrato  .sv-placa  { grid-column: 7 / 12; }
+  .sv-obra--quadrado .sv-quadro { grid-column: 1 / 7; }
+  .sv-obra--quadrado .sv-placa  { grid-column: 8 / 13; }
+  .sv-obra--paisagem .sv-quadro { grid-column: 1 / 8; }
+  .sv-obra--paisagem .sv-placa  { grid-column: 9 / 13; }
+
+  /* quadro à direita (espelho) */
+  .sv-obra--espelho.sv-obra--retrato  .sv-quadro { grid-column: 8 / 13; }
+  .sv-obra--espelho.sv-obra--retrato  .sv-placa  { grid-column: 2 / 7; }
+  .sv-obra--espelho.sv-obra--quadrado .sv-quadro { grid-column: 7 / 13; }
+  .sv-obra--espelho.sv-obra--quadrado .sv-placa  { grid-column: 1 / 6; }
+  .sv-obra--espelho.sv-obra--paisagem .sv-quadro { grid-column: 6 / 13; }
+  .sv-obra--espelho.sv-obra--paisagem .sv-placa  { grid-column: 1 / 5; }
+  .sv-obra--espelho .sv-placa { margin-left: 0; }
+
+  /* o cartão fica um pouco abaixo do centro do quadro */
+  .sv-placa { align-self: end; margin-bottom: 8%; }
+}
+
+/* ─── Telas bem estreitas ─── */
+@media (max-width: 380px) {
+  .sv-placa { padding: 1.15rem 1.05rem 1.25rem; }
+  .sv-tamanho { flex-wrap: wrap; }
+  .sv-agendar--mini { width: 100%; }
+}
+
+/* ─── Movimento reduzido ─── */
+@media (prefers-reduced-motion: reduce) {
+  .sv-secao *,
+  .sv-secao *::before,
+  .sv-secao *::after { transition: none !important; animation: none !important; }
+}
+
+/* ════════════════════════════════════════════════════════════
+   Fotos dos serviços em destaque
+   ════════════════════════════════════════════════════════════ */
+.sv-quadro--foto {
+  margin: 0 0 1.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 22px;
+  overflow: hidden;
+  background: var(--surface-alt, #eee);
+}
+.sv-quadro--foto::before { display: none; }
+.sv-foto {
+  display: block;
+  width: 100%;
+  height: auto;            /* proporção real da foto: nada esticado nem cortado */
+  transition: transform 0.8s var(--sv-curva);
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .sv-quadro--foto:hover .sv-foto { transform: scale(1.03); }
+}
+.sv-obra--retrato .sv-quadro--foto { width: 88%; }
+
+.sv-veja-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--primary-dark);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+[data-theme="dark"] .sv-veja-link { color: var(--primary); }
+
+/* ─── E muito mais ─── */
+.sv-mais {
+  margin-top: clamp(4.5rem, 11vw, 7rem);
+  text-align: center;
+}
+.pagina-site .sv-secao .sv-mais-titulo {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 6vw, 2.8rem);
+  font-weight: 380;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+.sv-mais-titulo em { font-style: italic; color: var(--primary); }
+.sv-mais-texto { margin: 0.5rem 0 1.25rem; font-size: 1.02rem; color: var(--text-muted); }
+.sv-mais-lista {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6rem;
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+}
+.sv-mais-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 48px;
+  padding: 0 1.15rem;
+  border: 1.5px solid var(--sv-linha);
+  border-radius: 999px;
+  background: var(--sv-placa-bg);
+  color: var(--text);
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.25s ease, background-color 0.25s ease;
+}
+.sv-mais-item .ti { color: var(--primary); transition: transform 0.25s var(--sv-curva); }
+@media (hover: hover) {
+  .sv-mais-item:hover { border-color: var(--primary); }
+  .sv-mais-item:hover .ti { transform: translate(2px, -2px); }
+}
+.sv-mais + .sv-saida { margin-top: 3rem; }
+
+@media (min-width: 900px) {
+  .sv-obra--retrato .sv-quadro--foto { width: auto; margin: 0; }
+}

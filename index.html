@@ -7,16 +7,20 @@
   <title>Ju Rosa — Salão de Beleza</title>
   <link rel="icon" type="image/png" href="assets/favicon.png" />
 
-  <!-- Google Fonts: Cormorant Garamond (elegante serif) + Jost (sans limpo) -->
+  <!-- Google Fonts: Fraunces (títulos) + Manrope (texto) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Jost:wght@300;400;500;600&family=Nunito:ital,wght@1,300;1,400&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..500&family=Manrope:wght@400..700&display=swap" rel="stylesheet" />
 
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.47.0/tabler-icons.min.css" integrity="sha384-PwEnNZvp50/uDLtKrd1s2D4Xe/y+fCVtEigigjik/PgHlDXUF1uJ32m7guk/XWYV" crossorigin="anonymous" />
   <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="design.css" />
+  <link rel="stylesheet" href="servicos.css" />
+  <link rel="stylesheet" href="contato.css" />
+  <script>if (location.hash === '#agendar') location.replace('agendar.html');</script>
   <script src="theme.js"></script>
 </head>
-<body>
+<body class="pagina-site">
 
   <!-- ─── Cabeçalho ─── -->
   <header class="site-header">
@@ -30,7 +34,7 @@
           <ul class="header-nav">
             <li><a href="index.html">Início</a></li>
             <li><a href="#servicos">Serviços</a></li>
-            <li><a href="#agendar">Agendar</a></li>
+            <li><a href="#contato">Contato</a></li>
           </ul>
         </nav>
         <!-- Estado de autenticação — preenchido dinamicamente por app.js -->
@@ -43,170 +47,105 @@
 
     <!-- ─── Seção Hero ─── -->
     <section class="hero">
-      <div class="container">
-        <p class="hero-pre">✦ Salão de Beleza em Hortolândia</p>
-        <h1 class="hero-titulo">
-          Beleza que cuida,<br>
-          resultado que transforma
-        </h1>
-        <p class="hero-subtitulo">
-          Agende seu horário de forma rápida e simples, direto pelo site.
-        </p>
-        <div class="hero-acoes">
-          <a href="#agendar" class="btn-primario">Agendar Horário</a>
-          <span class="hero-ou">ou</span>
-          <a href="meus-agendamentos.html" class="btn-primario">Meus Agendamentos</a>
+      <div class="container hero-grade">
+        <div class="hero-texto">
+          <h1 class="hero-titulo">
+            Beleza que cuida,<br>
+            resultado que <em>transforma</em>
+          </h1>
+          <p class="hero-subtitulo">
+            Agende seu horário de forma rápida e simples, direto pelo site.
+          </p>
+          <div class="hero-acoes">
+            <a href="agendar.html" class="btn-primario">Agendar Horário</a>
+            <span class="hero-ou">ou</span>
+            <a href="meus-agendamentos.html" class="btn-primario btn-contorno">Meus Agendamentos</a>
+          </div>
         </div>
+
+        <!-- Informações práticas (regras de funcionamento já usadas no agendamento) -->
+        <aside class="hero-info" aria-label="Informações do salão">
+          <span class="hero-info-estrela" aria-hidden="true">✦</span>
+          <ul>
+            <li><i class="ti ti-calendar-event" aria-hidden="true"></i><div><strong>Terça a sábado</strong><span>Dias de atendimento</span></div></li>
+            <li><i class="ti ti-clock" aria-hidden="true"></i><div><strong>A partir das 9h</strong><span>Horários a cada 30 minutos</span></div></li>
+            <li><i class="ti ti-map-pin" aria-hidden="true"></i><div><strong>Hortolândia · SP</strong><span>Rua Marcelina Ramos Meira, 204</span></div></li>
+          </ul>
+        </aside>
       </div>
     </section>
 
-    <!-- ─── Seção de Serviços ─── -->
-    <section id="servicos" class="secao-servicos">
+    <!-- ─── Seção de Serviços (interface em servicos.js / servicos.css) ─── -->
+    <section id="servicos" class="secao-servicos sv-secao">
       <div class="container">
-        <h2 class="section-title">Nossos Serviços</h2>
-        <p class="section-subtitle">Escolha o serviço ideal para você</p>
-        <div class="divisor">✦</div>
+        <!-- Vitrine: Mechas, Corte e Coloração com foto e cartão (texto, duração,
+             valor) e, no fim, "E muito mais" com os outros serviços.
+             Conteúdo gerado por servicos.js a partir de SERVICOS/catalogo.js -->
+        <header class="sv-cabecalho">
+          <p class="sv-sobretitulo">O que fazemos</p>
+          <h2 class="section-title sv-titulo">Nossos <em>serviços</em></h2>
+          <p class="sv-subtitulo">Do corte à cor, cada atendimento é feito com tempo, cuidado e atenção a você.</p>
+          <p class="sv-ficha-expo" id="sv-ficha-expo"></p>
+        </header>
 
-        <!-- Cards carregados dinamicamente por app.js -->
-        <div id="servicos-grid" class="servicos-grid">
-          <!-- Estado de carregamento inicial -->
-          <div class="carregando" style="grid-column: 1 / -1">Carregando serviços...</div>
+        <div class="sv-galeria" id="sv-galeria">
+          <p class="sv-carregando">Carregando serviços…</p>
         </div>
+
+        <footer class="sv-saida">
+          <p class="sv-saida-texto">Já sabe o que quer fazer?</p>
+          <a href="agendar.html" class="sv-saida-btn">Agendar meu horário<i class="ti ti-arrow-right" aria-hidden="true"></i></a>
+        </footer>
       </div>
     </section>
 
-    <!-- ─── Seção de Agendamento ─── -->
-    <section id="agendar" class="secao-agendamento">
+    <!-- ─── Seção de Contato (estilos em contato.css) ─── -->
+    <section id="contato" class="secao-contato ct-secao" aria-labelledby="ct-titulo">
       <div class="container">
-        <h2 class="section-title">Agendar Horário</h2>
-        <p class="section-subtitle">Preencha os dados abaixo para reservar seu horário</p>
-        <div class="divisor">✦</div>
+        <header class="ct-cabecalho">
+          <p class="ct-sobretitulo">Fale com a Ju</p>
+          <h2 class="section-title ct-titulo" id="ct-titulo">Contato</h2>
+          <p class="ct-subtitulo">Ficou com alguma dúvida, quer saber um valor ou precisa de ajuda para agendar? É só chamar.</p>
+        </header>
 
-        <!-- Formulário de agendamento (oculto após confirmação) -->
-        <!-- Prompt de login (exibido quando a cliente não está autenticada) -->
-        <div id="prompt-login" class="hidden">
-          <div class="login-prompt-card">
-            <h3 class="login-prompt-titulo">Faça login para agendar</h3>
-            <p class="login-prompt-texto">
-              Crie sua conta gratuitamente ou entre para reservar seu horário
-              e gerenciar seus agendamentos.
-            </p>
-            <a href="auth.html" class="btn-primario">Entrar / Criar conta</a>
+        <div class="ct-grade">
+          <a class="ct-cartao ct-cartao--whatsapp" href="https://wa.me/5519996365809?text=Ol%C3%A1%2C%20Ju!%20Vim%20pelo%20site." target="_blank" rel="noopener noreferrer">
+            <span class="ct-icone" aria-hidden="true"><i class="ti ti-brand-whatsapp"></i></span>
+            <span class="ct-rotulo">WhatsApp</span>
+            <strong class="ct-valor">(19) 99636-5809</strong>
+            <span class="ct-acao">Chamar no WhatsApp<i class="ti ti-arrow-right" aria-hidden="true"></i></span>
+            <span class="ct-sr">(abre em outra aba)</span>
+          </a>
+
+          <a class="ct-cartao" href="https://www.instagram.com/jurosahair/" target="_blank" rel="noopener noreferrer">
+            <span class="ct-icone" aria-hidden="true"><i class="ti ti-brand-instagram"></i></span>
+            <span class="ct-rotulo">Instagram</span>
+            <strong class="ct-valor">@jurosahair</strong>
+            <span class="ct-acao">Ver os trabalhos<i class="ti ti-arrow-right" aria-hidden="true"></i></span>
+            <span class="ct-sr">(abre em outra aba)</span>
+          </a>
+
+          <a class="ct-cartao" href="https://www.google.com/maps/search/?api=1&amp;query=Rua%20Marcelina%20Ramos%20Meira%2C%20204%2C%20Hortol%C3%A2ndia%20-%20SP" target="_blank" rel="noopener noreferrer">
+            <span class="ct-icone" aria-hidden="true"><i class="ti ti-map-pin"></i></span>
+            <span class="ct-rotulo">Endereço</span>
+            <strong class="ct-valor">Rua Marcelina Ramos Meira, 204 — Sala 2</strong>
+            <span class="ct-detalhe">Hortolândia · SP</span>
+            <span class="ct-acao">Abrir no mapa<i class="ti ti-arrow-right" aria-hidden="true"></i></span>
+            <span class="ct-sr">(abre em outra aba)</span>
+          </a>
+
+          <div class="ct-cartao ct-cartao--info">
+            <span class="ct-icone" aria-hidden="true"><i class="ti ti-clock"></i></span>
+            <span class="ct-rotulo">Atendimento</span>
+            <strong class="ct-valor">Terça a sábado</strong>
+            <span class="ct-detalhe">A partir das 9h</span>
+            <a class="ct-acao" href="agendar.html">Agendar pelo site<i class="ti ti-arrow-right" aria-hidden="true"></i></a>
           </div>
         </div>
-
-        <!-- Formulário de agendamento (exibido após o login) -->
-        <div id="secao-form" class="hidden">
-          <div class="form-agendamento-card">
-            <form id="form-agendamento" novalidate>
-
-              <!-- Passo 1: Serviço -->
-              <div class="passo-ag" id="passo-servico">
-                <div class="passo-ag-header">
-                  <span class="passo-num">01</span>
-                  <span class="passo-texto">Quais serviços você deseja?</span>
-                </div>
-                <div class="form-group">
-                  <p class="servicos-dica"><i class="ti ti-checks" aria-hidden="true"></i>Selecione um ou mais serviços</p>
-                  <div class="servico-botoes-grid" id="servicos-botoes"></div>
-                  <input type="hidden" id="servico" name="servico">
-                </div>
-              </div>
-
-              <!-- Passo 2: Data (oculto até serviço ser escolhido) -->
-              <div class="passo-ag oculto-passo" id="passo-data">
-                <div class="passo-ag-header">
-                  <span class="passo-num">02</span>
-                  <span class="passo-texto">Quando você quer vir?</span>
-                </div>
-                <div class="form-group">
-                  <div id="calendario" class="calendario-inline"></div>
-                  <input type="hidden" id="data" name="data">
-                </div>
-              </div>
-
-              <!-- Horários + Botão (gerenciados pelo app.js) -->
-              <div class="form-group">
-                <div id="horario-container"></div>
-                <input type="hidden" id="horario-selecionado" name="horario" />
-              </div>
-
-              <button type="submit" id="btn-agendar" class="btn-primario" style="width:100%">
-                Confirmar Agendamento
-              </button>
-
-            </form>
-          </div>
-        </div>
-
-        <!-- Tela de confirmação (exibida após o agendamento) -->
-        <div id="confirmacao" class="hidden">
-          <div class="confirmacao-wrap">
-            <!-- Preenchido dinamicamente por app.js -->
-          </div>
-        </div>
-
       </div>
     </section>
 
   </main>
-
-  <!-- ─── Modal Descrição do Serviço ─── -->
-  <div id="modal-servico" class="modal-overlay hidden">
-    <div class="modal-card modal-card--servico" role="dialog" aria-modal="true" aria-labelledby="modal-servico-titulo">
-      <div class="ms-topo">
-        <span class="ms-alca" aria-hidden="true"></span>
-        <div class="ms-topo-linha">
-          <span class="ms-sobretitulo">✦ Ju Rosa · Serviço</span>
-          <button type="button" class="ms-fechar" onclick="fecharModalServico()" aria-label="Fechar">
-            <i class="ti ti-x" aria-hidden="true"></i>
-          </button>
-        </div>
-        <h3 id="modal-servico-titulo" class="ms-titulo"></h3>
-      </div>
-      <div class="modal-corpo ms-corpo">
-        <div class="ms-meta">
-          <span class="ms-meta-label"><i class="ti ti-clock" aria-hidden="true"></i>Duração</span>
-          <span id="modal-servico-duracao" class="ms-meta-valor"></span>
-        </div>
-        <p id="modal-servico-desc" class="ms-desc"></p>
-      </div>
-      <div class="modal-acoes ms-acoes">
-        <button type="button" class="btn-secundario" onclick="fecharModalServico()">Fechar</button>
-        <button type="button" class="btn-primario" onclick="agendarDoModal()">Agendar este serviço</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ─── Modal Confirmar Agendamento ─── -->
-  <div id="modal-confirmar-ag" class="modal-overlay hidden">
-    <div class="modal-card">
-      <div class="modal-header">
-        <h3 class="modal-titulo">Confirmar agendamento</h3>
-      </div>
-      <div class="modal-corpo">
-        <p class="modal-confirmar-desc">Revise os detalhes antes de confirmar:</p>
-        <div class="modal-confirmar-itens">
-          <div class="modal-confirmar-item">
-            <span class="modal-confirmar-label">Serviço</span>
-            <span class="modal-confirmar-valor" id="conf-servico"></span>
-          </div>
-          <div class="modal-confirmar-item">
-            <span class="modal-confirmar-label">Data</span>
-            <span class="modal-confirmar-valor" id="conf-data"></span>
-          </div>
-          <div class="modal-confirmar-item">
-            <span class="modal-confirmar-label">Horário</span>
-            <span class="modal-confirmar-valor" id="conf-horario"></span>
-          </div>
-        </div>
-      </div>
-      <div class="modal-acoes">
-        <button class="btn-secundario" onclick="fecharModalConfirmar()">Voltar</button>
-        <button class="btn-primario" id="btn-confirmar-final" onclick="confirmarAgendamentoFinal()">Confirmar</button>
-      </div>
-    </div>
-  </div>
 
   <!-- ─── Modal Editar Perfil ─── -->
   <div id="modal-perfil" class="modal-overlay hidden">
@@ -303,6 +242,8 @@
 
   <!-- Lógica da página pública -->
   <script src="app.js"></script>
+  <script src="catalogo.js"></script>
+  <script src="servicos.js"></script>
   <script src="anim.js"></script>
 
 </body>

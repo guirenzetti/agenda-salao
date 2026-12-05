@@ -64,15 +64,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  function observarCardsServico() {
-    document.querySelectorAll('.servico-item:not(.reveal)').forEach((el, i) => {
-      revelar(el, (i % 4) * 0.07);
-    });
-  }
-  const gridServicos = document.getElementById('servicos-grid');
-  if (gridServicos) {
-    observarCardsServico();
-    new MutationObserver(observarCardsServico).observe(gridServicos, { childList: true });
-  }
+  // A lista da seção "Serviços" anima pelo próprio CSS (servicos.css) quando
+  // a seção recebe .secao-visivel (observador acima).
 
 });
