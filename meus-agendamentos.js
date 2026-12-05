@@ -64,7 +64,6 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   window._perfilAtual = { ...(perfil || {}), email: session.user.email };
   atualizarHeader(perfil);
-  atualizarIconeDropdown();
   await carregarAgendamentos();
 });
 
@@ -612,13 +611,6 @@ function atualizarHeader(perfil) {
             <span class="user-dropdown-item-texto">Agendar horário</span>
             <i class="ti ti-chevron-right user-dropdown-item-seta" aria-hidden="true"></i>
           </a>`}
-          <button type="button" role="menuitemcheckbox" aria-checked="false" id="item-tema"
-                  class="user-dropdown-item user-dropdown-tema"
-                  onclick="event.stopPropagation();alternarTema();atualizarIconeDropdown()">
-            <span class="user-dropdown-item-icon"><i class="ti ti-moon" aria-hidden="true"></i></span>
-            <span class="user-dropdown-item-texto">Modo escuro</span>
-            <span class="toggle-tema" id="toggle-tema" aria-hidden="true"><span class="toggle-tema-bolinha"></span></span>
-          </button>
         </div>
         <div class="user-dropdown-divider" role="separator"></div>
         <div class="user-dropdown-lista">
@@ -769,13 +761,6 @@ document.addEventListener('keydown', e => {
   }
 });
 
-function atualizarIconeDropdown() {
-  const escuro  = document.documentElement.getAttribute('data-theme') === 'dark';
-  const toggle  = document.getElementById('toggle-tema');
-  const item    = document.getElementById('item-tema');
-  if (toggle) toggle.classList.toggle('ativo', escuro);
-  if (item)   item.setAttribute('aria-checked', String(escuro));
-}
 
 function mostrarToast(mensagem, tipo = 'info') {
   document.querySelector('.toast')?.remove();
