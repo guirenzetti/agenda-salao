@@ -279,30 +279,29 @@ O site não envia mensagens automáticas: novos agendamentos, cancelamentos e re
 
 ## 8. Testes automatizados
 
-O projeto inclui uma suite de testes com **Playwright** cobrindo 32 cenários: autenticação, fluxo de agendamento, cancelamento, segurança do painel e XSS.
+Os testes usam **Playwright** e rodam contra um **Supabase simulado**: nenhum teste acessa o banco de produção nem a internet.
 
-### Pré-requisitos
+- `tests/apoio/supabase-falso.js`: banco simulado com estado, contas de exemplo (Maria, Ana, Célia e a Ju) e as mesmas regras de acesso da produção (cada cliente só vê os seus agendamentos, só a Ju grava bloqueios, horário duplicado é recusado, `horarios_ocupados`).
+- `tests/apoio/servidor.cjs`: servidor local sem dependências (serve `/agendar` como o Cloudflare).
+- `tests/apoio/teste.js`: base dos testes; corta qualquer requisição que não seja ao servidor local.
 
-1. Criar usuário de teste no Supabase Auth: `testecliente@exemplo.com` / `senha123`
-2. Executar o SQL para adicionar à tabela `clientes`:
-   ```sql
-   INSERT INTO clientes (id, nome, whatsapp)
-   SELECT id, 'Cliente Teste', '(19) 99999-9999'
-   FROM auth.users
-   WHERE email = 'testecliente@exemplo.com'
-   ON CONFLICT (id) DO NOTHING;
-   ```
+| Arquivo | O que cobre |
+|---|---|
+| `auth.spec.js` | entrar, criar conta, limites dos campos, sair, páginas que exigem login |
+| `agendamento.spec.js` | página Agendar no celular e no computador, horário ocupado, dia bloqueado, duplo clique, conflito, atalhos da seção Serviços |
+| `cancelamento.spec.js` | Meus agendamentos: listar, cancelar, reagendar, não mexer no agendamento de outra cliente |
+| `painel.spec.js` | proteção do painel, Hoje, Agenda, remarcar, bloquear, calendário, clientes, resumo, histórico, 5 larguras de tela |
+| `seguranca.spec.js` | XSS, limites de campos, chaves e arquivos sensíveis no repositório |
 
 ### Rodar os testes
 
 ```bash
 npm install
 npx playwright install chromium
-# Abrir o projeto com Live Server (porta 5500)
-npm test
+npm test                 # sobe o servidor local sozinho (porta 5510)
+npm run test:report      # abre o relatório visual
 ```
 
-```bash
-# Ver relatório visual
-npm run test:report
-```
+### Regras de acesso do banco real
+
+O simulado só imita as políticas (RLS). Para conferir as de verdade, rode no SQL Editor do Supabase o script **somente leitura** `supabase/tests/verificar_rls.sql`: ele simula uma cliente, uma conta qualquer e a Ju lendo a tabela `agendamentos` e desfaz tudo no final.

@@ -1,242 +1,131 @@
-// tests/seguranca.spec.js — Testes de segurança (XSS, limite de campos, chaves)
-// Verifica vetores de ataque comuns no frontend
+// tests/seguranca.spec.js — XSS, limites de campos e segredos no código
+// (Supabase simulado: ver tests/apoio/supabase-falso.js)
+//
+// As regras de acesso (RLS) DE VERDADE ficam no banco e não dá para testá-las
+// aqui: o simulado só as imita. Para conferir o banco real, rode o script
+// somente-leitura supabase/tests/verificar_rls.sql no SQL Editor.
+import { test, expect, logadaComo, simulado, banco, datas } from './apoio/teste.js';
+import { execSync } from 'node:child_process';
+import fs from 'node:fs';
 
-import { test, expect } from '@playwright/test';
+const XSS = '<img src=x onerror="window.__xss=1">';
+const XSS2 = '"><script>window.__xss=2</script>';
 
-const EMAIL_VALIDO = 'testecliente@exemplo.com';
-const SENHA_VALIDA = 'senha123';
-
-async function fazerLogin(page) {
-  await page.addInitScript(() => {
-    window.localStorage.setItem('jurosa_tem_conta', '1');
+// Cliente com nome e observação maliciosos, com agendamento hoje
+async function clienteMaliciosa(page) {
+  await simulado(page, {
+    __FALSO_EXTRA: {
+      usuarios: [{ id: 'u-mal', email: 'mal@teste.com', senha: 'senha123' }],
+      clientes: [{ id: 'u-mal', nome: XSS, whatsapp: '19900001111', created_at: '2026-01-01T10:00:00Z' }],
+      agendamentos: [{
+        id: 'a-mal', cliente_id: 'u-mal', nome_cliente: XSS, whatsapp: '19900001111', servico_nome: 'Corte',
+        data: '__HOJE__', horario: '10:30:00', status: 'confirmado', observacoes: XSS2, data_original: null, horario_original: null,
+      }],
+    },
   });
-  await page.goto('/auth.html');
-  await expect(page.locator('#campos-login')).not.toHaveClass(/hidden/, { timeout: 5000 });
-  await page.fill('#login-email', EMAIL_VALIDO);
-  await page.fill('#login-senha', SENHA_VALIDA);
-  await page.click('#btn-login');
-  await page.waitForURL('**/index.html', { timeout: 10000 });
+  // A data de hoje só é conhecida dentro da página
+  await page.addInitScript(() => {
+    const x = window.__FALSO_EXTRA; if (!x) return;
+    x.agendamentos.forEach(a => { if (a.data === '__HOJE__') a.data = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date()); });
+  });
 }
 
-test.describe('XSS — Cross-Site Scripting', () => {
+test.describe('XSS — texto vindo do banco nunca vira código', () => {
+  test.use({ viewport: { width: 1280, height: 900 } });
 
-  test('Campo motivo de bloqueio no painel não executa XSS', async ({ page }) => {
-    // O campo #bloquear-motivo no painel tem escapamento via escaparHTML()
-    // Este teste confirma que o conteúdo escapado não executa scripts
-    let xssExecuted = false;
-    page.on('dialog', async (dialog) => {
-      xssExecuted = true;
-      await dialog.dismiss();
-    });
-
-    // Acessa o painel sem autenticação admin (campo de motivo é público no HTML)
-    await page.goto('/painel.html');
-
-    // Verifica se o campo existe no DOM
-    const campoMotivo = page.locator('#bloquear-motivo');
-    if (await campoMotivo.isVisible()) {
-      await campoMotivo.fill('<img src=x onerror=alert(1)>');
+  test('nome e observação maliciosos no painel (Hoje, Agenda, detalhe, Clientes)', async ({ page }) => {
+    await clienteMaliciosa(page);
+    await logadaComo(page, 'ju');
+    for (const tela of ['hoje', 'agenda', 'clientes', 'historico']) {
+      await page.goto(`/painel.html#${tela}`);
+      await page.waitForTimeout(400);
     }
-
-    await page.waitForTimeout(2000);
-    expect(xssExecuted).toBe(false);
+    await page.goto('/painel.html#agenda');
+    await page.locator('#agenda-lista [data-abrir="a-mal"]').click();
+    await expect(page.locator('#agenda-lado')).toContainText('<img src=x');     // aparece como texto
+    await expect(page.locator('#agenda-lado')).toContainText('<script>');
+    await page.goto('/painel.html#clientes');
+    await expect(page.locator('#clientes-lista')).toContainText('<img src=x');
+    expect(await page.evaluate(() => window.__xss)).toBeUndefined();
+    expect(await page.locator('.pn-app img[src="x"], .pn-app script').count()).toBe(0);
   });
 
-  test('Nome de cliente com payload XSS não executa ao ser exibido no painel', async ({ page }) => {
-    // Verifica que escaparHTML() em renderizarCardAgendamento protege contra XSS
-    let xssExecuted = false;
-    page.on('dialog', async (dialog) => {
-      xssExecuted = true;
-      await dialog.dismiss();
-    });
-
-    // Injeta diretamente no DOM para simular dado malicioso vindo do banco
-    await page.goto('/painel.html');
-    await page.evaluate(() => {
-      // Simula um agendamento com nome contendo payload XSS
-      const lista = document.getElementById('lista-agendamentos');
-      if (lista) {
-        // A função escaparHTML() deve proteger contra isso
-        const payload = '<img src=x onerror=alert(1)>';
-        const escaped = typeof escaparHTML === 'function' ? escaparHTML(payload) : payload;
-        lista.innerHTML = `<div class="ag-nome">${escaped}</div>`;
-      }
-    });
-
-    await page.waitForTimeout(2000);
-    expect(xssExecuted).toBe(false);
+  test('motivo de bloqueio malicioso no painel', async ({ page }) => {
+    await logadaComo(page, 'ju');
+    await page.goto('/painel.html#bloquear');
+    const { util } = await datas(page);
+    await page.locator(`#bloq-faixa [data-bloq-dia="${util[0]}"]`).click();
+    await page.locator('#bloq-horarios [data-bloq-hora="16:00"]').click();
+    await page.fill('#bloq-motivo', XSS);
+    await page.locator('#btn-bloquear').click();
+    await expect(page.locator('#lista-bloqueios')).toContainText('<img src=x');
+    await page.goto('/painel.html#agenda');
+    expect(await page.evaluate(() => window.__xss)).toBeUndefined();
   });
 
-  test('Campos do formulário de cadastro com XSS não executa script', async ({ page }) => {
-    let xssExecuted = false;
-    page.on('dialog', async (dialog) => {
-      xssExecuted = true;
-      await dialog.dismiss();
-    });
+  test('nome malicioso no site da cliente (início e Meus agendamentos)', async ({ page }) => {
+    await clienteMaliciosa(page);
+    await logadaComo(page, 'u-mal');
+    await page.goto('/index.html');
+    await page.click('#user-dropdown-btn');
+    await page.goto('/meus-agendamentos.html');
+    await page.waitForTimeout(500);
+    expect(await page.evaluate(() => window.__xss)).toBeUndefined();
+    expect(await page.locator('img[src="x"]').count()).toBe(0);
+  });
 
+  test('cadastro com XSS no nome é gravado como texto', async ({ page }) => {
     await page.goto('/auth.html');
-    const tabReg = page.locator('[data-aba="registro"]');
-    if (await tabReg.isVisible()) await tabReg.click();
-
-    // Preenche campos com payload XSS
-    await page.fill('#reg-nome', '<script>alert(1)</script>');
-    await page.fill('#reg-whatsapp', '(19) 99999-9999');
-    await page.fill('#reg-email', 'xss-test@exemplo.com');
+    await page.evaluate(() => trocarAba('registro'));
+    await page.fill('#reg-nome', XSS.slice(0, 45));
+    await page.fill('#reg-whatsapp', '19911112222');
+    await page.fill('#reg-email', 'xss@teste.com');
     await page.fill('#reg-senha', 'senha123');
     await page.fill('#reg-confirmar', 'senha123');
-
-    await page.waitForTimeout(2000);
-    expect(xssExecuted).toBe(false);
+    await page.click('#btn-registro');
+    await page.waitForURL('**/index.html');
+    await page.click('#user-dropdown-btn');
+    expect(await page.evaluate(() => window.__xss)).toBeUndefined();
   });
-
-  test('Campo de observações no modal do painel não executa XSS via innerHTML', async ({ page }) => {
-    let xssExecuted = false;
-    page.on('dialog', async (dialog) => {
-      xssExecuted = true;
-      await dialog.dismiss();
-    });
-
-    await page.goto('/painel.html');
-
-    // Simula abertura do modal de detalhes com observação maliciosa
-    // A linha 361 em painel.js usa .textContent para dp-obs — seguro
-    await page.evaluate(() => {
-      const obsEl = document.getElementById('dp-obs');
-      const obsRow = document.getElementById('dp-obs-row');
-      if (obsEl && obsRow) {
-        obsEl.textContent = '<img src=x onerror=alert(1)>'; // textContent é seguro
-        obsRow.style.display = '';
-      }
-    });
-
-    await page.waitForTimeout(2000);
-    expect(xssExecuted).toBe(false);
-  });
-
 });
 
-test.describe('Limite de tamanho de campos', () => {
-
-  test('Campo nome no cadastro respeita maxlength="45"', async ({ page }) => {
+test.describe('Limites de campos', () => {
+  test('login: e-mail até 45 e senha até 20 caracteres', async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('jurosa_tem_conta', '1'));
     await page.goto('/auth.html');
-    const tabReg = page.locator('[data-aba="registro"]');
-    if (await tabReg.isVisible()) await tabReg.click();
-
-    const stringLonga = 'A'.repeat(500);
-    await page.fill('#reg-nome', stringLonga);
-
-    const valorAtual = await page.locator('#reg-nome').inputValue();
-    expect(valorAtual.length).toBeLessThanOrEqual(45);
+    await page.fill('#login-email', 'a'.repeat(80));
+    await page.fill('#login-senha', 'b'.repeat(80));
+    expect((await page.inputValue('#login-email')).length).toBeLessThanOrEqual(45);
+    expect((await page.inputValue('#login-senha')).length).toBeLessThanOrEqual(20);
   });
-
-  test('Campo email no cadastro respeita maxlength="45"', async ({ page }) => {
-    await page.goto('/auth.html');
-    const tabReg = page.locator('[data-aba="registro"]');
-    if (await tabReg.isVisible()) await tabReg.click();
-
-    const stringLonga = 'a'.repeat(200) + '@exemplo.com';
-    await page.fill('#reg-email', stringLonga);
-
-    const valorAtual = await page.locator('#reg-email').inputValue();
-    expect(valorAtual.length).toBeLessThanOrEqual(45);
-  });
-
-  test('Campo senha respeita maxlength="20"', async ({ page }) => {
-    await page.addInitScript(() => {
-      window.localStorage.setItem('jurosa_tem_conta', '1');
-    });
-    await page.goto('/auth.html');
-    await expect(page.locator('#campos-login')).not.toHaveClass(/hidden/, { timeout: 5000 });
-
-    // pressSequentially simula teclas reais — respeita o atributo maxlength
-    // page.fill() injetaria valor via JS, ignorando maxlength
-    await page.locator('#login-senha').pressSequentially('S'.repeat(500));
-
-    const valorAtual = await page.locator('#login-senha').inputValue();
-    expect(valorAtual.length).toBeLessThanOrEqual(20);
-  });
-
-  test('Campo motivo de bloqueio aceita strings longas (sem maxlength — BUG-09)', async ({ page }) => {
-    await page.goto('/painel.html');
-
-    const campoMotivo = page.locator('#bloquear-motivo');
-    if (await campoMotivo.isVisible()) {
-      const stringLonga = 'X'.repeat(600);
-      await campoMotivo.fill(stringLonga);
-      const valorAtual = await campoMotivo.inputValue();
-      // Documenta: campo sem maxlength permite strings longas
-      console.warn(`[BUG-09] Campo #bloquear-motivo aceitou ${valorAtual.length} caracteres (sem maxlength)`);
-      expect(valorAtual.length).toBeGreaterThan(100); // confirma que NÃO há limite
-    }
-  });
-
 });
 
-test.describe('Verificação de chaves no código fonte', () => {
+test.describe('Segredos no código', () => {
+  const arquivosDoSite = () => execSync('git ls-files', { encoding: 'utf8' }).split('\n')
+    .filter(f => /\.(html|js|css|json|md)$/.test(f) && !f.startsWith('tests/') && !f.startsWith('supabase/'));
 
-  test('A service_role key NÃO deve aparecer no source de nenhuma página', async ({ page }) => {
-    // meus-agendamentos.html faz redirect JS imediato (sem sessão), o que pode
-    // tornar o objeto response inválido — verificada separadamente via fetch
-    const paginas = ['/index.html', '/auth.html', '/painel.html'];
-
-    for (const pagina of paginas) {
-      const response = await page.goto(pagina);
-      if (!response) {
-        console.warn(`[AVISO] Resposta nula ao carregar: ${pagina} — pulando`);
-        continue;
-      }
-
-      const conteudo = await response.text();
-      // Verifica apenas a string literal — o JWT da service_role contém "service_role" no payload
-      const temServiceRole = conteudo.includes('service_role');
-
-      if (temServiceRole) {
-        console.error(`[CRÍTICO] service_role encontrada em: ${pagina}`);
-      }
-      expect(temServiceRole).toBe(false);
-    }
-
-    // Verifica meus-agendamentos.html separadamente via fetch direto (evita problema de redirect JS)
-    const conteudoMA = await page.evaluate(async () => {
-      const r = await fetch('/meus-agendamentos.html');
-      return r.text();
-    });
-    expect(conteudoMA.includes('service_role')).toBe(false);
-  });
-
-  test('A anon key está presente mas é aceitável em projetos frontend', async ({ page }) => {
-    const response = await page.goto('/index.html');
-    const conteudo = await response.text();
-
-    // A anon key é esperada no supabase.js — isso é aceitável
-    // Apenas documentamos sua presença
-    const temAnonKey = conteudo.includes('eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9');
-    console.log(`[INFO] Anon key presente no source de index.html: ${temAnonKey} (aceitável com RLS ativo)`);
-    // Não falhamos este teste — anon key em frontend é padrão Supabase
-    expect(true).toBe(true);
-  });
-
-  test('Verificar que nenhum arquivo .env ou credencial sensível é servido', async ({ page }) => {
-    // Tenta acessar arquivos sensíveis diretamente
-    const arquivosSensiveis = ['/.env', '/config.js', '/secrets.js', '/.git/config'];
-
-    for (const arquivo of arquivosSensiveis) {
-      try {
-        const response = await page.goto(arquivo);
-        if (response && response.status() === 200) {
-          const conteudo = await response.text();
-          // Verifica se contém padrões de credenciais
-          const temCredenciais = conteudo.includes('password') ||
-                                 conteudo.includes('secret') ||
-                                 conteudo.includes('SUPABASE_SERVICE');
-          if (temCredenciais) {
-            console.error(`[CRÍTICO] Arquivo sensível acessível: ${arquivo}`);
-          }
-        }
-      } catch {
-        // 404 é o comportamento esperado — sem problema
+  test('nenhuma chave service_role no código publicado', () => {
+    const achados = [];
+    for (const f of arquivosDoSite()) {
+      const txt = fs.readFileSync(f, 'utf8');
+      if (/service_role/i.test(txt) && !f.endsWith('.md')) achados.push(`${f}: menciona service_role`);
+      for (const jwt of txt.match(/eyJ[\w-]+\.eyJ[\w-]+\.[\w-]+/g) || []) {
+        const dados = JSON.parse(Buffer.from(jwt.split('.')[1], 'base64url').toString());
+        if (dados.role !== 'anon') achados.push(`${f}: JWT com role "${dados.role}"`);
       }
     }
+    expect(achados).toEqual([]);
   });
 
+  test('arquivos .env não estão no git e .env.teste está no .gitignore', () => {
+    const versionados = execSync('git ls-files', { encoding: 'utf8' }).split('\n');
+    expect(versionados.filter(f => /(^|\/)\.env/.test(f))).toEqual([]);
+    expect(fs.readFileSync('.gitignore', 'utf8')).toContain('.env.teste');
+  });
+
+  test('o site não chama o banco direto: só pelo cliente do Supabase', () => {
+    const chamadas = arquivosDoSite().filter(f => f.endsWith('.js'))
+      .filter(f => /fetch\(\s*['"`]https:\/\/[^'"`]*supabase\.co/.test(fs.readFileSync(f, 'utf8')));
+    expect(chamadas).toEqual([]);
+  });
 });

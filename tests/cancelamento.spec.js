@@ -1,134 +1,69 @@
-// tests/cancelamento.spec.js — Testes de cancelamento de agendamentos
-// Seletores reais do meus-agendamentos.html:
-//   #lista-proximos, .btn-cancelar, .btn-reagendar
-//   #modal-cancelar, #btn-confirmar-cancelar, #canc-servico, #canc-data, #canc-horario
-//   #modal-reagendamento, #btn-confirmar-reag
+// tests/cancelamento.spec.js — Meus agendamentos: listar, cancelar e reagendar
+// (Supabase simulado: ver tests/apoio/supabase-falso.js)
+import { test, expect, logadaComo, banco, datas } from './apoio/teste.js';
 
-import { test, expect } from '@playwright/test';
+test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
 
-const EMAIL_VALIDO = 'testecliente@exemplo.com';
-const SENHA_VALIDA = 'senha123';
+test.beforeEach(async ({ page }) => {
+  await logadaComo(page, 'maria');
+});
 
-async function fazerLogin(page) {
-  await page.addInitScript(() => {
-    window.localStorage.setItem('jurosa_tem_conta', '1');
+test('lista só os próximos agendamentos da própria cliente', async ({ page }) => {
+  await page.goto('/meus-agendamentos.html');
+  const cards = page.locator('#lista-proximos .card-meu-ag');
+  await expect(cards).toHaveCount(1);                                   // só o futuro da Maria
+  await expect(cards.first()).toHaveAttribute('data-ag-id', 'a-maria-1');
+  await expect(page.locator('#lista-proximos')).not.toContainText('Ana');
+  expect(page.errosJS).toEqual([]);
+});
+
+test('cancelar pede confirmação, grava e tira o card dos próximos', async ({ page }) => {
+  await page.goto('/meus-agendamentos.html');
+  await page.locator('.card-meu-ag .btn-cancelar').first().click();
+  await expect(page.locator('#btn-confirmar-cancelar')).toBeVisible();
+  await page.click('#btn-confirmar-cancelar');
+  await expect(page.locator('#lista-proximos .card-meu-ag')).toHaveCount(0);
+  const ag = (await banco(page)).agendamentos.find(a => a.id === 'a-maria-1');
+  expect(ag.status).toBe('cancelado');
+});
+
+test('depois de cancelar, o horário volta a ficar livre no Agendar', async ({ page }) => {
+  await page.goto('/meus-agendamentos.html');
+  const { util } = await datas(page);                                   // a-maria-1: util[1] às 10:00 (Corte)
+  await page.locator('.card-meu-ag .btn-cancelar').first().click();
+  await page.click('#btn-confirmar-cancelar');
+  await expect(page.locator('#lista-proximos .card-meu-ag')).toHaveCount(0);
+
+  await page.goto('/agendar.html');
+  await page.locator('.ag-item', { has: page.locator('.ag-item-nome', { hasText: /^Corte$/ }) }).first().locator('.ag-item-btn').click();
+  await page.locator('#ag-barra-acao').click();
+  await page.locator(`.ag-dia[data-iso="${util[1]}"]`).click();
+  await page.locator('#ag-barra-acao').click();
+  await expect(page.locator('.ag-hora', { hasText: '10:00' })).toBeVisible();
+});
+
+test('reagendar grava a nova data e guarda a original', async ({ page }) => {
+  await page.goto('/meus-agendamentos.html');
+  const { util } = await datas(page);
+  await page.locator('.card-meu-ag .btn-reagendar').first().click();
+  await page.evaluate(d => selecionarDataReag(d), util[3]);
+  await page.locator('#horarios-reag .btn-horario').first().click();
+  await page.click('#btn-confirmar-reag');
+  await expect(page.locator('#horarios-reag')).toBeHidden();
+  const ag = (await banco(page)).agendamentos.find(a => a.id === 'a-maria-1');
+  expect(ag.data).toBe(util[3]);
+  expect(ag.data_original).toBe(util[1]);
+  expect(ag.horario_original).toBe('10:00:00');
+});
+
+test('não consegue cancelar agendamento de outra cliente, nem forçando pelo console', async ({ page }) => {
+  await page.goto('/meus-agendamentos.html');
+  await expect(page.locator('#lista-proximos .card-meu-ag')).toHaveCount(1);
+  const r = await page.evaluate(async () => {
+    const { data, error } = await db.from('agendamentos').update({ status: 'cancelado' }).eq('id', 'a-ana-1').select();
+    return { linhas: data?.length ?? 0, error };
   });
-  await page.goto('/auth.html');
-  await expect(page.locator('#campos-login')).not.toHaveClass(/hidden/, { timeout: 5000 });
-  await page.fill('#login-email', EMAIL_VALIDO);
-  await page.fill('#login-senha', SENHA_VALIDA);
-  await page.click('#btn-login');
-  await page.waitForURL('**/index.html', { timeout: 10000 });
-}
-
-test.describe('Cancelamento de agendamento', () => {
-
-  test('Cancelar agendamento futuro exibe modal e conclui cancelamento', async ({ page }) => {
-    await fazerLogin(page);
-    await page.goto('/meus-agendamentos.html');
-
-    // Aguarda a lista carregar
-    await expect(page.locator('#lista-proximos')).not.toContainText('Carregando', { timeout: 10000 });
-
-    // Verifica se há algum agendamento futuro
-    const cards = page.locator('.card-meu-ag');
-    const count = await cards.count();
-
-    if (count === 0) {
-      test.skip(true, 'Nenhum agendamento futuro disponível para cancelar. Crie um primeiro.');
-      return;
-    }
-
-    // Clica no botão cancelar do primeiro card
-    const btnCancelar = page.locator('.btn-cancelar').first();
-    await expect(btnCancelar).toBeVisible();
-    await btnCancelar.click();
-
-    // Modal de cancelamento deve aparecer
-    await expect(page.locator('#modal-cancelar')).not.toHaveClass(/hidden/, { timeout: 5000 });
-
-    // Verifica que o modal exibe os detalhes do agendamento
-    await expect(page.locator('#canc-servico')).not.toBeEmpty();
-    await expect(page.locator('#canc-data')).not.toBeEmpty();
-    await expect(page.locator('#canc-horario')).not.toBeEmpty();
-
-    // Confirma o cancelamento
-    await page.click('#btn-confirmar-cancelar');
-
-    // Aguarda o toast de confirmação ou recarregamento da lista
-    await page.waitForTimeout(4000);
-
-    // O modal deve ter fechado
-    await expect(page.locator('#modal-cancelar')).toHaveClass(/hidden/);
-  });
-
-  test('Após cancelar, o card não aparece mais na lista de próximos', async ({ page }) => {
-    await fazerLogin(page);
-    await page.goto('/meus-agendamentos.html');
-
-    await expect(page.locator('#lista-proximos')).not.toContainText('Carregando', { timeout: 10000 });
-
-    const cards = page.locator('.card-meu-ag');
-    const countAntes = await cards.count();
-
-    if (countAntes === 0) {
-      test.skip(true, 'Nenhum agendamento para cancelar.');
-      return;
-    }
-
-    // Obtém o ID do primeiro agendamento
-    const primeiroCard = cards.first();
-    const agId = await primeiroCard.getAttribute('data-ag-id');
-
-    // Cancela o agendamento
-    await primeiroCard.locator('.btn-cancelar').click();
-    await expect(page.locator('#modal-cancelar')).not.toHaveClass(/hidden/);
-    await page.click('#btn-confirmar-cancelar');
-    await page.waitForTimeout(4000);
-
-    // Recarrega a lista
-    await page.reload();
-    await expect(page.locator('#lista-proximos')).not.toContainText('Carregando', { timeout: 10000 });
-
-    // O card cancelado não deve mais aparecer na lista de próximos
-    const cardCancelado = page.locator(`.card-meu-ag[data-ag-id="${agId}"]`);
-    await expect(cardCancelado).toHaveCount(0);
-  });
-
-  test('Verificar que o horário volta a ficar disponível após cancelamento', async ({ page }) => {
-    // Este teste verifica indiretamente: após cancelar, ao tentar agendar o mesmo
-    // dia/horário, o slot deve aparecer como disponível novamente.
-    await fazerLogin(page);
-    await page.goto('/meus-agendamentos.html');
-
-    await expect(page.locator('#lista-proximos')).not.toContainText('Carregando', { timeout: 10000 });
-
-    const cards = page.locator('.card-meu-ag');
-    if (await cards.count() === 0) {
-      test.skip(true, 'Nenhum agendamento para verificar.');
-      return;
-    }
-
-    // Guarda data e horário do agendamento
-    const primeiroCard = cards.first();
-    await primeiroCard.click();
-
-    const servicoAgendado = await page.locator('#det-servico').textContent();
-    const dataAgendada    = await page.locator('#det-data').textContent();
-
-    // Fecha modal de detalhes e cancela via botão
-    await page.click('button.modal-fechar');
-    await primeiroCard.locator('.btn-cancelar').click();
-    await page.click('#btn-confirmar-cancelar');
-    await page.waitForTimeout(3000);
-
-    // Navega para o agendamento e verifica que o horário voltou
-    await page.goto('/index.html#agendar');
-    await expect(page.locator('#secao-form')).not.toHaveClass(/hidden/, { timeout: 8000 });
-
-    // Observação: verificação completa exigiria selecionar a mesma data e confirmar que
-    // o slot aparece — o teste documenta o fluxo esperado
-    expect(true).toBe(true); // placeholder — ajustar com data/horário real
-  });
-
+  expect(r.linhas).toBe(0);                                              // a regra de acesso não deixa ver nem alterar
+  const ag = (await banco(page)).agendamentos.find(a => a.id === 'a-ana-1');
+  expect(ag.status).toBe('confirmado');
 });

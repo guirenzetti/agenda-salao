@@ -1,212 +1,162 @@
-// tests/agendamento.spec.js — Testes do fluxo de agendamento
-// Seletores reais do index.html:
-//   #servico, #data, #horario-selecionado, #form-agendamento, #btn-agendar
-//   .btn-servico, .btn-horario, #modal-confirmar-ag, #btn-confirmar-final
-//   #conf-servico, #conf-data, #conf-horario, #confirmacao
+// tests/agendamento.spec.js — Página Agendar (/agendar)
+// (Supabase simulado: ver tests/apoio/supabase-falso.js)
+import { test, expect, logadaComo, simulado, banco, datas } from './apoio/teste.js';
 
-import { test, expect } from '@playwright/test';
+// Botão "escolher" de um serviço na etapa 1
+const servico = (page, nome, tamanho) => page.locator('.ag-item', { has: page.locator('.ag-item-nome', { hasText: nome }) })
+  .filter(tamanho ? { has: page.locator('.ag-item-tamanho', { hasText: tamanho }) } : {}).first().locator('.ag-item-btn');
 
-const EMAIL_VALIDO = 'testecliente@exemplo.com';
-const SENHA_VALIDA = 'senha123';
+test.describe('No celular', () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
 
-// Helper: faz login e aguarda o formulário de agendamento ficar visível.
-// NÃO navega para /index.html#agendar separadamente — esse goto extra pode
-// interromper o verificarAuth() que ainda está aguardando db.auth.getSession().
-async function logarENavegar(page) {
-  await page.addInitScript(() => {
-    window.localStorage.setItem('jurosa_tem_conta', '1');
-  });
-  await page.goto('/auth.html');
-  await expect(page.locator('#campos-login')).not.toHaveClass(/hidden/, { timeout: 5000 });
-  await page.fill('#login-email', EMAIL_VALIDO);
-  await page.fill('#login-senha', SENHA_VALIDA);
-  await page.click('#btn-login');
-  await page.waitForURL('**/index.html', { timeout: 10000 });
-  // Aguarda verificarAuth() completar — não navegar de novo, isso interfere no getSession()
-  await expect(page.locator('#secao-form')).not.toHaveClass(/hidden/, { timeout: 15000 });
-}
-
-// Helper: calcula a próxima terça e adiciona semanas extras para evitar conflitos
-function calcularProximaTerca(semanasExtras = 0) {
-  return async (page) => page.evaluate((extras) => {
-    const hoje = new Date();
-    const diasAte = (2 - hoje.getDay() + 7) % 7 || 7;
-    const data = new Date(hoje);
-    data.setDate(hoje.getDate() + diasAte + extras * 7);
-    return data.toISOString().split('T')[0];
-  }, semanasExtras);
-}
-
-test.describe('Fluxo de agendamento', () => {
-
-  // Cancela todos os agendamentos do usuário de teste antes da suite rodar,
-  // evitando que runs anteriores bloqueiem slots e causem falhas por conflito.
-  test.beforeAll(async ({ browser }) => {
-    const ctx = await browser.newContext({ baseURL: 'http://127.0.0.1:5500' });
-    const page = await ctx.newPage();
-    await page.addInitScript(() => {
-      window.localStorage.setItem('jurosa_tem_conta', '1');
-    });
-    await page.goto('/auth.html');
-    await page.fill('#login-email', EMAIL_VALIDO);
-    await page.fill('#login-senha', SENHA_VALIDA);
-    await page.click('#btn-login');
-    await page.waitForURL('**/index.html', { timeout: 15000 });
-
-    const removidos = await page.evaluate(async () => {
-      const { data: { session } } = await db.auth.getSession();
-      if (!session) return 0;
-      // Deleta (não apenas cancela) para liberar slots mesmo com unique constraint completo
-      const { data } = await db
-        .from('agendamentos')
-        .delete()
-        .eq('cliente_id', session.user.id)
-        .select();
-      return data?.length ?? 0;
-    });
-
-    console.log(`[SETUP] ${removidos} agendamento(s) do usuário de teste removidos antes da suite`);
-    await ctx.close();
+  test.beforeEach(async ({ page }) => {
+    await logadaComo(page, 'maria');
   });
 
-  test('Fluxo completo: selecionar serviço, data, horário e confirmar', async ({ page }) => {
-    // Captura erros de console (inclui console.error do confirmarAgendamentoFinal)
-    const errosConsole = [];
-    page.on('console', msg => {
-      if (msg.type() === 'error') errosConsole.push(msg.text());
-    });
-
-    await logarENavegar(page);
-
-    // Seleciona o serviço "Corte" (60 min — sem horário limite)
-    await page.locator('.btn-servico', { hasText: 'Corte' }).first().click();
-    // Aguarda o botão ficar marcado como selecionado antes de continuar
-    await expect(page.locator('.btn-servico.selecionado').first()).toBeVisible({ timeout: 3000 });
-
-    // Calcula a próxima terça-feira e clica no dia pelo atributo onclick (mais preciso que filtrar por texto)
-    const proximaTerca = await calcularProximaTerca(0)(page);
-    await page.locator(`.cal-dia[onclick*="${proximaTerca}"]`).click();
-
-    // Aguarda horários disponíveis renderizarem
-    await expect(page.locator('.btn-horario.disponivel').first()).toBeVisible({ timeout: 10000 });
-
-    // Seleciona o primeiro horário disponível
-    await page.locator('.btn-horario.disponivel').first().click();
-
-    // Abre modal de confirmação
-    await page.click('#btn-agendar');
-    await expect(page.locator('#modal-confirmar-ag')).not.toHaveClass(/hidden/, { timeout: 5000 });
-    await expect(page.locator('#conf-servico')).toContainText('Corte');
-
-    // Confirma o agendamento
-    await page.click('#btn-confirmar-final');
-
-    // Tela de confirmação deve aparecer
-    await expect(page.locator('#confirmacao')).not.toHaveClass(/hidden/, { timeout: 10000 })
-      .catch(async (e) => {
-        const erroVisivel = await page.locator('.alerta-erro').textContent().catch(() => '(nenhum)');
-        throw new Error(
-          `#confirmacao ficou oculto após confirmar.\n` +
-          `Erro visível na tela: "${erroVisivel}"\n` +
-          `Console errors: ${JSON.stringify(errosConsole)}`
-        );
-      });
+  test('fluxo completo: serviço, dia, horário, revisão e confirmação', async ({ page }) => {
+    await page.goto('/agendar');                              // rota igual à do Cloudflare
+    const { util } = await datas(page);
+    const continuar = page.locator('#ag-barra-acao');
+    await expect(continuar).toBeDisabled();                   // sem serviço não avança
+    await servico(page, /^Corte$/).click();
+    await continuar.click();
+    await expect(page.locator('#ag-etapa-dia')).toBeVisible();
+    await page.locator(`.ag-dia[data-iso="${util[0]}"]`).click();
+    await continuar.click();
+    await page.locator('.ag-hora', { hasText: '09:00' }).click();
+    await continuar.click();
+    await expect(page.locator('#ag-revisao')).toContainText('09:00');
+    await expect(continuar).toHaveText(/Confirmar/);
+    await continuar.click();
     await expect(page.locator('.confirmacao-titulo')).toBeVisible();
+
+    const novo = (await banco(page)).agendamentos.find(a => a.cliente_id === 'u-maria' && a.data === util[0]);
+    expect(novo).toMatchObject({ servico_nome: 'Corte', horario: '09:00:00', status: 'confirmado', nome_cliente: 'Maria Silva' });
+    expect(page.errosJS).toEqual([]);
   });
 
-  test('Agendar horário já ocupado exibe mensagem de erro de conflito', async ({ page }) => {
-    await logarENavegar(page);
-
-    await page.locator('.btn-servico', { hasText: 'Corte' }).first().click();
-    await expect(page.locator('.btn-servico.selecionado').first()).toBeVisible({ timeout: 3000 });
-
-    const proximaTerca = await calcularProximaTerca(0)(page);
-    await page.locator(`.cal-dia[onclick*="${proximaTerca}"]`).click();
-    await expect(page.locator('.btn-horario.disponivel').first()).toBeVisible({ timeout: 10000 });
-    await page.locator('.btn-horario.disponivel').first().click();
-
-    // Força o horário para 09:00 — tenta criar conflito com agendamento do teste anterior
-    await page.evaluate(() => {
-      document.getElementById('horario-selecionado').value = '09:00';
-    });
-
-    await page.click('#btn-agendar');
-    await expect(page.locator('#modal-confirmar-ag')).not.toHaveClass(/hidden/, { timeout: 5000 });
-    await page.click('#btn-confirmar-final');
-
-    await page.waitForTimeout(4000);
-    const confirmacaoVisivel = await page.locator('#confirmacao').evaluate(el => !el.classList.contains('hidden'));
-    const erroVisivel        = await page.locator('.alerta-erro').isVisible().catch(() => false);
-    expect(confirmacaoVisivel || erroVisivel).toBe(true);
+  test('horário de outra cliente aparece como ocupado (sem ver os dados dela)', async ({ page }) => {
+    await page.goto('/agendar.html');
+    const { util } = await datas(page);
+    // util[2]: Ana tem Corte às 09:00 → 09:00, 09:30 e 10:00 (intervalo) ficam ocupados
+    await servico(page, /^Corte$/).click();
+    await page.locator('#ag-barra-acao').click();
+    await page.locator(`.ag-dia[data-iso="${util[2]}"]`).click();
+    await page.locator('#ag-barra-acao').click();
+    await expect(page.locator('.ag-hora').first()).toBeVisible();
+    const horas = await page.locator('.ag-hora').allTextContents();
+    expect(horas.map(h => h.trim())).not.toContain('09:00');
+    expect(horas.map(h => h.trim())).not.toContain('09:30');
+    expect(horas.map(h => h.trim())).not.toContain('10:00');
+    expect(horas.map(h => h.trim())).toContain('10:30');
+    // Pelas regras de acesso, Maria não consegue ler o agendamento da Ana
+    const visiveis = await page.evaluate(async () => (await db.from('agendamentos').select('*')).data);
+    expect(visiveis.every(a => a.cliente_id === 'u-maria')).toBe(true);
   });
 
-  test('Tentar agendar data no passado via page.evaluate (remover atributo min)', async ({ page }) => {
-    await logarENavegar(page);
-
-    await page.locator('.btn-servico', { hasText: 'Corte' }).first().click();
-    await expect(page.locator('.btn-servico.selecionado').first()).toBeVisible({ timeout: 3000 });
-
-    await page.evaluate(() => {
-      document.getElementById('data').removeAttribute('min');
-      document.getElementById('data').value = '2020-01-01';
-      document.getElementById('data').dispatchEvent(new Event('change'));
-    });
-
-    await page.waitForTimeout(3000);
-
-    await page.evaluate(() => {
-      document.getElementById('horario-selecionado').value = '09:00';
-    });
-
-    await page.click('#btn-agendar');
-
-    if (await page.locator('#modal-confirmar-ag').evaluate(el => !el.classList.contains('hidden'))) {
-      await page.click('#btn-confirmar-final');
-      await page.waitForTimeout(4000);
-      console.warn('[FALHA DE SEGURANÇA] Agendamento com data passada foi aceito pelo frontend!');
-    }
+  test('dia bloqueado pela Ju não oferece horários', async ({ page }) => {
+    await page.goto('/agendar.html');
+    const { util } = await datas(page);
+    await servico(page, /^Corte$/).click();
+    await page.locator('#ag-barra-acao').click();
+    await page.locator(`.ag-dia[data-iso="${util[4]}"]`).click();      // util[4]: dia inteiro bloqueado
+    await page.locator('#ag-barra-acao').click();
+    await expect(page.locator('#ag-horarios')).toContainText(/.+/);
+    await expect(page.locator('.ag-hora')).toHaveCount(0);
   });
 
-  test('Duplo clique no botão confirmar não duplica o agendamento', async ({ page }) => {
-    await logarENavegar(page);
-
-    await page.locator('.btn-servico', { hasText: 'Corte' }).first().click();
-    await expect(page.locator('.btn-servico.selecionado').first()).toBeVisible({ timeout: 3000 });
-
-    // Usa 2 semanas de distância para evitar conflito com o teste anterior (que usa semana 0)
-    const dataFutura = await calcularProximaTerca(2)(page);
-    await page.locator(`.cal-dia[onclick*="${dataFutura}"]`).click();
-    await expect(page.locator('.btn-horario.disponivel').first()).toBeVisible({ timeout: 10000 });
-    await page.locator('.btn-horario.disponivel').first().click();
-
-    await page.click('#btn-agendar');
-    await expect(page.locator('#modal-confirmar-ag')).not.toHaveClass(/hidden/, { timeout: 5000 });
-
-    // Dois cliques no mesmo tick JS — antes do confirmarAgendamentoFinal() chegar no primeiro await
-    await page.evaluate(() => {
-      const btn = document.getElementById('btn-confirmar-final');
-      btn.click();
-      btn.click();
-    });
-
-    await page.waitForTimeout(6000);
-
-    // Deve haver no máximo uma tela de confirmação mesmo com dois cliques
-    const confirmacoes = await page.locator('.confirmacao-titulo').count();
-    expect(confirmacoes).toBeLessThanOrEqual(1);
+  test('duplo clique em Confirmar grava um agendamento só', async ({ page }) => {
+    await page.goto('/agendar.html');
+    const { util } = await datas(page);
+    await servico(page, /^Corte$/).click();
+    await page.locator('#ag-barra-acao').click();
+    await page.locator(`.ag-dia[data-iso="${util[0]}"]`).click();
+    await page.locator('#ag-barra-acao').click();
+    await page.locator('.ag-hora').first().click();
+    await page.locator('#ag-barra-acao').click();
+    await page.evaluate(() => { const b = document.getElementById('ag-barra-acao'); b.click(); b.click(); });
+    await expect(page.locator('.confirmacao-titulo')).toBeVisible();
+    const daMaria = (await banco(page)).agendamentos.filter(a => a.cliente_id === 'u-maria' && a.data === util[0]);
+    expect(daMaria).toHaveLength(1);
   });
 
-  test('Agendar sem estar logado exibe prompt de login', async ({ page }) => {
-    await page.goto('/auth.html');
-    await page.evaluate(() => {
-      localStorage.clear();
-      sessionStorage.clear();
-    });
-
-    await page.goto('/index.html');
-
-    await expect(page.locator('#prompt-login')).not.toHaveClass(/hidden/, { timeout: 8000 });
-    await expect(page.locator('#secao-form')).toHaveClass(/hidden/);
+  test('se outra cliente pegar o horário antes, avisa e não grava', async ({ page }) => {
+    await page.goto('/agendar.html');
+    const { util } = await datas(page);
+    await servico(page, /^Corte$/).click();
+    await page.locator('#ag-barra-acao').click();
+    await page.locator(`.ag-dia[data-iso="${util[0]}"]`).click();
+    await page.locator('#ag-barra-acao').click();
+    await page.locator('.ag-hora', { hasText: '09:00' }).click();
+    await page.locator('#ag-barra-acao').click();
+    // Enquanto Maria revisa, Ana marca o mesmo horário
+    await page.evaluate(dia => {
+      const db = JSON.parse(localStorage.__falso_db);
+      db.agendamentos.push({ id: 'corrida', cliente_id: 'u-ana', nome_cliente: 'Ana Ribeiro', whatsapp: '', servico_nome: 'Corte', data: dia, horario: '09:00:00', status: 'confirmado' });
+      localStorage.__falso_db = JSON.stringify(db);
+    }, util[0]);
+    await page.locator('#ag-barra-acao').click();
+    await expect(page.locator('#ag-alerta')).toBeVisible();
+    const daMaria = (await banco(page)).agendamentos.filter(a => a.cliente_id === 'u-maria' && a.data === util[0]);
+    expect(daMaria).toHaveLength(0);
   });
 
+  test('data no passado é recusada antes de gravar', async ({ page }) => {
+    await page.goto('/agendar.html');
+    await expect(page.locator('#secao-form')).toBeVisible();
+    const r = await page.evaluate(() => criarAgendamento({ servicoNome: 'Corte', data: '2020-01-07', horario: '09:00' }));
+    expect(r).toEqual({ ok: false, erro: 'passado' });
+  });
+
+  test('erro de rede ao buscar horários mostra "Tentar de novo"', async ({ page }) => {
+    await simulado(page, { __FALSO_ERRO: 'horarios_bloqueados' });
+    await page.goto('/agendar.html');
+    const { util } = await datas(page);
+    await servico(page, /^Corte$/).click();
+    await page.locator('#ag-barra-acao').click();
+    await page.locator(`.ag-dia[data-iso="${util[0]}"]`).click();
+    await page.locator('#ag-barra-acao').click();
+    await expect(page.locator('[data-acao="recarregar"]')).toBeVisible();
+  });
+});
+
+test.describe('Sem login e atalhos', () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
+
+  test('mostra o convite para entrar no lugar do formulário', async ({ page }) => {
+    await page.goto('/agendar.html');
+    await expect(page.locator('#prompt-login')).toBeVisible();
+    await expect(page.locator('#secao-form')).toBeHidden();
+  });
+
+  test('"Agendar este serviço" na seção Serviços abre o Agendar com o serviço', async ({ page }) => {
+    await logadaComo(page, 'maria');
+    await page.goto('/index.html#servicos');
+    await page.locator('.sv-obra', { hasText: 'Coloração' }).locator('.sv-agendar').click();
+    await page.waitForURL(/agendar/);
+    await expect(page.locator('#servico')).toHaveValue('Coloração');
+  });
+
+  test('"E muito mais" também abre o Agendar com o serviço', async ({ page }) => {
+    await logadaComo(page, 'maria');
+    await page.goto('/index.html#servicos');
+    await page.locator('.sv-mais-item', { hasText: 'Hidratação' }).click();
+    await page.waitForURL(/agendar/);
+    await expect(page.locator('#servico')).toHaveValue('Hidratação');
+  });
+});
+
+test.describe('No computador', () => {
+  test('agenda pela coluna lateral', async ({ page }) => {
+    await logadaComo(page, 'maria');
+    await page.goto('/agendar.html');
+    const { util } = await datas(page);
+    await servico(page, 'Coloração').click();
+    await page.locator(`.ag-dia[data-iso="${util[0]}"]`).click();
+    await page.locator('.ag-hora').first().click();
+    await expect(page.locator('#btn-agendar')).toBeEnabled();
+    await page.locator('#btn-agendar').click();
+    await expect(page.locator('.confirmacao-titulo')).toBeVisible();
+    expect((await banco(page)).agendamentos.some(a => a.cliente_id === 'u-maria' && a.servico_nome === 'Coloração' && a.data === util[0])).toBe(true);
+  });
 });
