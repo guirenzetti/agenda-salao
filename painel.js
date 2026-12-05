@@ -289,6 +289,93 @@
     });
   }
 
+  // ─── Calendário próprio (o do navegador não aceita estilo) ─────────
+  // escolherData({ valor, min, max, fechado(iso), titulo }) → Promise<iso | null>
+  function escolherData({ valor, min = null, max = null, fechado = null, titulo = 'Escolher data' } = {}) {
+    return new Promise(resolve => {
+      const caixa = $('#pn-cal'), grade = $('#pn-cal-grade');
+      const antes = document.activeElement;
+      const h = hoje();
+      let foco = valor || h;
+      if (min && foco < min) foco = min;
+      if (max && foco > max) foco = max;
+      let ano = +foco.slice(0, 4), mes = +foco.slice(5, 7) - 1;
+      const pode = iso => !(min && iso < min) && !(max && iso > max) && !(fechado && fechado(iso));
+      const isoDe = (a, m, d) => `${a}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+      $('#pn-cal-pre').textContent = titulo;
+
+      function desenhar(focar) {
+        $('#pn-cal-titulo').textContent = cap(MESES[mes]) + ' ' + ano;
+        const pri = new Date(Date.UTC(ano, mes, 1)).getUTCDay();
+        const qtd = new Date(Date.UTC(ano, mes + 1, 0)).getUTCDate();
+        let s = '<span></span>'.repeat(pri);
+        for (let d = 1; d <= qtd; d++) {
+          const iso = isoDe(ano, mes, d), ok = pode(iso);
+          const cls = ['pn-cal-dia'];
+          if (iso === h) cls.push('hoje');
+          if (iso === valor) cls.push('sel');
+          if (!ok) cls.push('fora');
+          s += `<button type="button" class="${cls.join(' ')}" data-cal-dia="${iso}" tabindex="${iso === foco ? 0 : -1}" aria-pressed="${iso === valor}" aria-label="${esc(cap(extenso(iso)))}${iso === h ? ' (hoje)' : ''}${ok ? '' : ' — indisponível'}" ${ok ? '' : 'aria-disabled="true"'}>${d}</button>`;
+        }
+        grade.innerHTML = s;
+        const [ma, mm] = min ? [+min.slice(0, 4), +min.slice(5, 7) - 1] : [-Infinity, 0];
+        const [xa, xm] = max ? [+max.slice(0, 4), +max.slice(5, 7) - 1] : [Infinity, 0];
+        $('[data-cal-mes="-1"]', caixa).disabled = ano * 12 + mes <= ma * 12 + mm;
+        $('[data-cal-mes="1"]', caixa).disabled = ano * 12 + mes >= xa * 12 + xm;
+        if (focar) $(`[data-cal-dia="${foco}"]`, grade)?.focus();
+      }
+      function irPara(iso, focar = true) {
+        if (min && iso < min) iso = min;
+        if (max && iso > max) iso = max;
+        foco = iso; ano = +iso.slice(0, 4); mes = +iso.slice(5, 7) - 1;
+        desenhar(focar);
+      }
+      function mudarMes(n) {
+        const dia = Math.min(+foco.slice(8, 10), new Date(Date.UTC(ano, mes + n + 1, 0)).getUTCDate());
+        const d = new Date(Date.UTC(ano, mes + n, dia));
+        irPara(d.toISOString().slice(0, 10), false);
+      }
+      function escolher(iso) {
+        if (!pode(iso)) return;
+        fim(iso);
+      }
+      const fim = v => {
+        caixa.classList.remove('aberto');
+        caixa.hidden = true;
+        caixa.removeEventListener('click', clique);
+        document.removeEventListener('keydown', tecla, true);
+        if (antes && document.contains(antes)) antes.focus();
+        resolve(v);
+      };
+      const clique = e => {
+        const d = e.target.closest('[data-cal-dia]');
+        if (d) return escolher(d.dataset.calDia);
+        const m = e.target.closest('[data-cal-mes]');
+        if (m) return mudarMes(+m.dataset.calMes);
+        const a = e.target.closest('[data-cal]');
+        if (a?.dataset.cal === 'fechar') return fim(null);
+        if (a?.dataset.cal === 'hoje') return pode(h) ? escolher(h) : irPara(h);
+      };
+      const tecla = e => {
+        if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); return fim(null); }
+        if (e.key === 'Tab') { e.stopPropagation(); return prenderFoco(e, $('.pn-cal-caixa', caixa)); }
+        if (!e.target.closest || !e.target.closest('#pn-cal-grade')) return;
+        const passos = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 };
+        if (e.key in passos) { e.preventDefault(); e.stopPropagation(); return irPara(somaDias(foco, passos[e.key])); }
+        if (e.key === 'PageUp' || e.key === 'PageDown') { e.preventDefault(); e.stopPropagation(); mudarMes(e.key === 'PageUp' ? -1 : 1); return $(`[data-cal-dia="${foco}"]`, grade)?.focus(); }
+        if (e.key === 'Home') { e.preventDefault(); return irPara(somaDias(foco, -diaSemana(foco))); }
+        if (e.key === 'End') { e.preventDefault(); return irPara(somaDias(foco, 6 - diaSemana(foco))); }
+      };
+      desenhar(false);
+      caixa.hidden = false;
+      requestAnimationFrame(() => caixa.classList.add('aberto'));
+      $(`[data-cal-dia="${foco}"]`, grade)?.focus();
+      caixa.addEventListener('click', clique);
+      document.addEventListener('keydown', tecla, true);
+    });
+  }
+  const dataCurta = iso => iso ? `${dUTC(iso).getUTCDate()} ${MESES_C[dUTC(iso).getUTCMonth()]} ${iso.slice(0, 4)}` : '—';
+
   function prenderFoco(e, raiz) {
     const f = $$('button:not([disabled]), a[href], input:not([disabled]), [tabindex]:not([tabindex="-1"])', raiz).filter(x => x.offsetParent !== null);
     if (!f.length) return;
@@ -355,7 +442,6 @@
 
   function entrarNoPainel() {
     mostrar('painel');
-    atualizarTemaTexto();
     rotear();
   }
 
@@ -560,8 +646,7 @@
           Hoje marcado: <strong>${esc(curto(ag.data))} às ${hm(ag.horario)}</strong></p>
         <h3 class="pn-det-sub">Novo dia</h3>
         <div class="pn-faixa pn-faixa--compacta" role="group" aria-label="Dias">${dias}</div>
-        <label class="pn-link pn-data-escolher"><i class="ti ti-calendar" aria-hidden="true"></i><span>Outra data</span>
-          <input type="date" class="pn-data-input" data-remarcar-data min="${h}" value="${r.dia}" /></label>
+        <button type="button" class="pn-link pn-data-escolher" data-acao="remarcar-data"><i class="ti ti-calendar" aria-hidden="true"></i><span>Outra data</span></button>
         <h3 class="pn-det-sub">Novo horário · ${esc(curto(r.dia))}</h3>
         ${horas}
         <div class="pn-det-acoes pn-det-acoes--fixas">
@@ -871,7 +956,6 @@
       titulo = (agenda.dia === hoje() ? 'Hoje · ' : agenda.dia === somaDias(hoje(), 1) ? 'Amanhã · ' : '') + cap(extenso(agenda.dia));
     }
     $('#agenda-titulo').textContent = titulo;
-    $('#agenda-data').value = agenda.dia;
     $$('#tela-agenda [data-mover]').forEach(b => b.setAttribute('aria-label', agenda.visao === 'semana'
       ? (b.dataset.mover === '-1' ? 'Semana anterior' : 'Próxima semana')
       : (b.dataset.mover === '-1' ? 'Dia anterior' : 'Próximo dia')));
@@ -971,7 +1055,6 @@
   async function carregarBloquear() {
     const h = hoje();
     if (!bloq.dia || bloq.dia < h) bloq.dia = aberto(h) ? h : proximoDiaAberto(h);
-    $('#bloquear-data').min = h;
     desenharFaixaBloq();
     carregarDiaBloq();
     carregarProximosBloq();
@@ -989,7 +1072,6 @@
     f.innerHTML = html;
     const alvo = $(`[data-bloq-dia="${bloq.dia}"]`, f);
     if (alvo) f.scrollLeft = Math.max(0, alvo.offsetLeft - f.clientWidth / 2 + alvo.offsetWidth / 2);
-    $('#bloquear-data').value = bloq.dia;
     $('#bloq-dia-texto').textContent = cap(extenso(bloq.dia));
   }
 
@@ -1176,17 +1258,20 @@
     if (!cli.carregado) el.innerHTML = esqueleto(5);
     if (mqLado.matches && !cli.sel) $('#clientes-lado').innerHTML = `<div class="pn-lado-vazio"><i class="ti ti-user" aria-hidden="true"></i><p>Escolha uma cliente para ver o histórico.</p></div>`;
     try {
-      const [rc, ra] = await Promise.all([
+      const [rc, ra, rs] = await Promise.all([
         db.from('clientes').select('id, nome, whatsapp, created_at').order('nome', { ascending: true }),
         db.from('agendamentos').select('*').order('data', { ascending: false }).order('horario', { ascending: false }),
+        db.auth.getSession(),
       ]);
       if (rc.error) throw rc.error;
+      // A conta da própria Ju pode ter um perfil antigo em "clientes": não entra na lista
+      const idDaJu = rs?.data?.session?.user?.id;
       if (ra.error) throw ra.error;
       const ags = guardar(ra.data);
       const porId = new Map();
-      (rc.data || []).forEach(c => porId.set(c.id, { ...c, ags: [] }));
+      (rc.data || []).filter(c => c.id !== idDaJu).forEach(c => porId.set(c.id, { ...c, ags: [] }));
       ags.forEach(ag => {
-        if (!ag.cliente_id) return;
+        if (!ag.cliente_id || ag.cliente_id === idDaJu) return;
         if (!porId.has(ag.cliente_id)) porId.set(ag.cliente_id, { id: ag.cliente_id, nome: ag.nome_cliente, whatsapp: ag.whatsapp, created_at: null, ags: [] });
         porId.get(ag.cliente_id).ags.push(ag);
       });
@@ -1239,7 +1324,7 @@
     const html = `
       <div class="pn-det">
         <h2 class="pn-det-nome" id="${idTitulo}" tabindex="-1">${esc(c.nome)}</h2>
-        <p class="pn-det-quando">${esc(foneBonito(c.whatsapp))}${c.created_at ? ` · cliente desde ${esc(MESES[new Date(c.created_at).getMonth()])} de ${new Date(c.created_at).getFullYear()}` : ''}</p>
+        <p class="pn-det-quando">${[c.whatsapp ? esc(foneBonito(c.whatsapp)) : '', c.created_at ? `cliente desde ${esc(MESES[new Date(c.created_at).getMonth()])} de ${new Date(c.created_at).getFullYear()}` : ''].filter(Boolean).join(' · ')}</p>
         ${wa ? `<a class="pn-btn pn-btn--whats pn-btn--bloco" href="${wa}" target="_blank" rel="noopener noreferrer"><i class="ti ti-brand-whatsapp" aria-hidden="true"></i>Conversar no WhatsApp<span class="pn-sr"> (abre em outra aba)</span></a>` : ''}
         <dl class="pn-det-dados pn-det-dados--3">
           <div><dt>Atendimentos</dt><dd>${r.feitos}</dd></div>
@@ -1365,7 +1450,7 @@
     $('#hist-periodos').innerHTML = PERIODOS.map(([k, r]) => `<button type="button" class="pn-chip" data-periodo="${k}" aria-pressed="${hist.periodo === k}">${r}</button>`).join('');
     const [de, ate] = intervaloHist();
     $('#hist-livre').hidden = hist.periodo !== 'livre';
-    if (hist.periodo === 'livre') { $('#hist-de').value = de; $('#hist-ate').value = ate; }
+    if (hist.periodo === 'livre') { hist.de = de; hist.ate = ate; $('#hist-de span').textContent = dataCurta(de); $('#hist-ate span').textContent = dataCurta(ate); }
     if (!det.id || det.alvo !== $('#hist-lado')) $('#hist-lado').innerHTML = htmlLadoVazio();
     $('#hist-lista').innerHTML = esqueleto(5);
     const pedido = `${de}|${ate}`;
@@ -1405,13 +1490,6 @@
   }
 
   // ═════════════════════════ EVENTOS ════════════════════════════════════
-  function atualizarTemaTexto() {
-    const escuro = document.documentElement.getAttribute('data-theme') === 'dark';
-    const t = $('#tema-texto');
-    if (t) t.textContent = escuro ? 'Ligado' : 'Desligado';
-    const b = $('[data-acao="tema"]');
-    if (b) { b.setAttribute('role', 'switch'); b.setAttribute('aria-checked', String(escuro)); }
-  }
 
   // Setas do teclado nos grupos de opção (Dia/Semana, Alguns horários/Dia inteiro)
   function setasRadio(e) {
@@ -1452,11 +1530,15 @@
       if (acao) {
         switch (acao) {
           case 'sair': return sair();
-          case 'tema': alternarTema(); return atualizarTemaTexto();
           case 'recarregar': return recarregar();
           case 'remarcar': return iniciarRemarcar();
           case 'remarcar-voltar': det.modo = 'detalhe'; det.remarcar = null; return desenharDetalhe();
           case 'remarcar-salvar': return salvarRemarcacao();
+          case 'remarcar-data': return escolherData({ valor: det.remarcar?.dia, min: hoje(), fechado: d => !aberto(d), titulo: 'Novo dia' }).then(v => {
+            if (!v || !det.remarcar) return;
+            Object.assign(det.remarcar, { dia: v, hora: null, carregado: false, res: null });
+            desenharDetalhe();
+          });
           case 'cancelar': return cancelarAg();
           case 'excluir': return excluirAg();
           case 'det-voltar': { const c = det.voltar?.cliente; det.voltar = null; det.id = null; if (c) abrirCliente(c); return; }
@@ -1541,30 +1623,30 @@
       if (hs) { hist.status = hs.dataset.hstatus; return desenharHistorico(); }
     });
 
-    // Datas escolhidas no calendário do aparelho
-    $('#agenda-data').addEventListener('change', e => { if (e.target.value) mudarDiaAgenda(e.target.value); });
-    $('#bloquear-data').addEventListener('change', e => {
-      const v = e.target.value;
-      if (!v) return;
-      if (v < hoje()) { toast('Escolha hoje ou uma data futura.', 'erro'); e.target.value = bloq.dia; return; }
-      bloq.dia = v; bloq.modo = 'horarios'; desenharFaixaBloq(); carregarDiaBloq();
+    // Datas: calendário próprio do painel
+    $('#agenda-data').addEventListener('click', async () => {
+      const v = await escolherData({ valor: agenda.dia, titulo: 'Ir para o dia' });
+      if (v) mudarDiaAgenda(v);
     });
-    document.addEventListener('change', e => {
-      if (e.target.matches('[data-remarcar-data]') && det.remarcar && e.target.value) {
-        if (e.target.value < hoje()) return toast('Escolha hoje ou uma data futura.', 'erro');
-        Object.assign(det.remarcar, { dia: e.target.value, hora: null, carregado: false, res: null });
-        desenharDetalhe();
-      }
+    $('#bloquear-data').addEventListener('click', async () => {
+      const v = await escolherData({ valor: bloq.dia, min: hoje(), fechado: d => !aberto(d), titulo: 'Dia para bloquear' });
+      if (v) { bloq.dia = v; bloq.modo = 'horarios'; desenharFaixaBloq(); carregarDiaBloq(); }
     });
-    $('#hist-de').addEventListener('change', e => { hist.de = e.target.value; carregarHistorico(); });
-    $('#hist-ate').addEventListener('change', e => { hist.ate = e.target.value; carregarHistorico(); });
+    $('#hist-de').addEventListener('click', async () => {
+      const v = await escolherData({ valor: hist.de, max: hist.ate, titulo: 'Histórico a partir de' });
+      if (v) { hist.de = v; carregarHistorico(); }
+    });
+    $('#hist-ate').addEventListener('click', async () => {
+      const v = await escolherData({ valor: hist.ate, min: hist.de, titulo: 'Histórico até' });
+      if (v) { hist.ate = v; carregarHistorico(); }
+    });
     $('#form-bloquear').addEventListener('submit', salvarBloqueio);
     $('#clientes-busca').addEventListener('input', () => { if (cli.carregado) desenharClientes(); });
     $('#hist-busca').addEventListener('input', () => { if (hist.ags) desenharHistorico(); });
 
     // Painel deslizante: Esc fecha, Tab fica dentro
     document.addEventListener('keydown', e => {
-      if (!folhaAberta || !$('#pn-confirma').hidden) return;
+      if (!folhaAberta || !$('#pn-confirma').hidden || !$('#pn-cal').hidden) return;
       if (e.key === 'Escape') { e.preventDefault(); fecharFolha(); }
       if (e.key === 'Tab') prenderFoco(e, $('.pn-folha-caixa'));
     });

@@ -89,7 +89,7 @@
         <div id="hoje-proximo"></div>
         <div class="pn-bloco pn-bloco--linha">
           <div class="pn-bloco-cab">
-            <h2 class="pn-bloco-titulo">Linha do tempo</h2>
+            <h2 class="pn-bloco-titulo">Agenda</h2>
             <a href="#bloquear" class="pn-btn pn-btn--fantasma pn-btn--pequeno"><i class="ti ti-lock" aria-hidden="true"></i>Bloquear</a>
           </div>
           <div id="hoje-linha" class="pn-linha"></div>
@@ -120,10 +120,9 @@
             <p class="pn-dianav-titulo" id="agenda-titulo" aria-live="polite"></p>
             <div class="pn-dianav-acoes">
               <button type="button" class="pn-link" id="agenda-hoje">Hoje</button>
-              <label class="pn-link pn-data-escolher">
-                <i class="ti ti-calendar" aria-hidden="true"></i><span class="pn-sr">Escolher data</span>
-                <input type="date" id="agenda-data" class="pn-data-input" />
-              </label>
+              <button type="button" class="pn-link pn-data-escolher" id="agenda-data">
+                <i class="ti ti-calendar" aria-hidden="true"></i><span>Escolher data</span>
+              </button>
             </div>
           </div>
           <button type="button" class="pn-icone-btn" data-mover="1" aria-label="Próximo"><i class="ti ti-chevron-right" aria-hidden="true"></i></button>
@@ -151,10 +150,9 @@
             <fieldset class="pn-fieldset">
               <legend class="pn-passo"><span>1</span>Escolha o dia</legend>
               <div class="pn-faixa pn-faixa--compacta" id="bloq-faixa" role="group" aria-label="Dias"></div>
-              <label class="pn-link pn-data-escolher">
+              <button type="button" class="pn-link pn-data-escolher" id="bloquear-data">
                 <i class="ti ti-calendar" aria-hidden="true"></i><span>Outra data</span>
-                <input type="date" id="bloquear-data" class="pn-data-input" />
-              </label>
+              </button>
               <p class="pn-dia-escolhido" id="bloq-dia-texto"></p>
               <div id="bloq-aviso"></div>
             </fieldset>
@@ -241,8 +239,10 @@
         </div>
         <div class="pn-filtros" id="hist-periodos" role="group" aria-label="Período"></div>
         <div class="pn-periodo-livre" id="hist-livre" hidden>
-          <div class="pn-campo"><label for="hist-de">De</label><input type="date" id="hist-de" /></div>
-          <div class="pn-campo"><label for="hist-ate">Até</label><input type="date" id="hist-ate" /></div>
+          <div class="pn-campo"><span class="pn-campo-rotulo" id="hist-de-rot">De</span>
+            <button type="button" class="pn-campo-data" id="hist-de" aria-labelledby="hist-de-rot hist-de"><i class="ti ti-calendar" aria-hidden="true"></i><span></span></button></div>
+          <div class="pn-campo"><span class="pn-campo-rotulo" id="hist-ate-rot">Até</span>
+            <button type="button" class="pn-campo-data" id="hist-ate" aria-labelledby="hist-ate-rot hist-ate"><i class="ti ti-calendar" aria-hidden="true"></i><span></span></button></div>
         </div>
         <div class="pn-filtros" id="hist-status" role="group" aria-label="Status"></div>
         <div class="pn-divide">
@@ -260,7 +260,6 @@
           <li><a href="#resumo" class="pn-menu-item"><i class="ti ti-chart-bar" aria-hidden="true"></i><span><strong>Resumo do mês</strong><small>Atendimentos, clientes e serviços mais pedidos</small></span><i class="ti ti-chevron-right" aria-hidden="true"></i></a></li>
           <li><a href="#historico" class="pn-menu-item"><i class="ti ti-history" aria-hidden="true"></i><span><strong>Histórico</strong><small>Buscar agendamentos por período e status</small></span><i class="ti ti-chevron-right" aria-hidden="true"></i></a></li>
           <li><a href="index.html" class="pn-menu-item"><i class="ti ti-world" aria-hidden="true"></i><span><strong>Voltar ao site</strong><small>Ver o site como as clientes veem</small></span><i class="ti ti-chevron-right" aria-hidden="true"></i></a></li>
-          <li><button type="button" class="pn-menu-item" data-acao="tema"><i class="ti ti-moon" aria-hidden="true"></i><span><strong>Tema escuro</strong><small id="tema-texto">Desligado</small></span></button></li>
           <li><button type="button" class="pn-menu-item pn-menu-item--perigo" data-acao="sair"><i class="ti ti-logout" aria-hidden="true"></i><span><strong>Sair</strong><small>Encerrar a sessão neste aparelho</small></span></button></li>
         </ul>
       </section>
@@ -286,6 +285,25 @@
       <div class="pn-confirma-acoes">
         <button type="button" class="pn-btn pn-btn--fantasma" data-confirma="nao">Voltar</button>
         <button type="button" class="pn-btn pn-btn--perigo" data-confirma="sim" id="pn-confirma-sim"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Calendário (escolher uma data) -->
+  <div class="pn-confirma pn-cal" id="pn-cal" hidden>
+    <div class="pn-folha-fundo" data-cal="fechar"></div>
+    <div class="pn-confirma-caixa pn-cal-caixa" role="dialog" aria-modal="true" aria-labelledby="pn-cal-pre pn-cal-titulo">
+      <p class="pn-cal-pre" id="pn-cal-pre"></p>
+      <div class="pn-cal-cab">
+        <button type="button" class="pn-icone-btn" data-cal-mes="-1" aria-label="Mês anterior"><i class="ti ti-chevron-left" aria-hidden="true"></i></button>
+        <h2 class="pn-cal-titulo" id="pn-cal-titulo" aria-live="polite"></h2>
+        <button type="button" class="pn-icone-btn" data-cal-mes="1" aria-label="Próximo mês"><i class="ti ti-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <div class="pn-cal-semana" aria-hidden="true"><span>D</span><span>S</span><span>T</span><span>Q</span><span>Q</span><span>S</span><span>S</span></div>
+      <div class="pn-cal-grade" id="pn-cal-grade" role="group"></div>
+      <div class="pn-cal-rodape">
+        <button type="button" class="pn-link" data-cal="hoje">Hoje</button>
+        <button type="button" class="pn-btn pn-btn--fantasma pn-btn--pequeno" data-cal="fechar">Cancelar</button>
       </div>
     </div>
   </div>

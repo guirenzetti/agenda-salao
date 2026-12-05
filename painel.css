@@ -1331,3 +1331,86 @@ button.pn-metrica:hover { border-color: var(--primary-mid); }
 .pn-data-escolher .pn-data-input { min-height: 44px; }
 .pn-toast-acao { min-height: 44px; }
 .pn-link { min-width: 44px; justify-content: center; }
+
+/* ─── Calendário próprio ─── */
+.pn-cal { z-index: 125; }
+.pn-cal-caixa { max-width: 380px; padding: 1.1rem 1rem 0.75rem; }
+.pn-cal-pre {
+  margin: 0 0 0.25rem;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-align: center;
+  color: var(--accent);
+}
+.pn-cal-cab { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.5rem; }
+.pn .pn-cal-titulo { font-family: var(--font-display); font-size: 1.35rem; font-weight: 400; letter-spacing: -0.01em; }
+.pn-cal-cab .pn-icone-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+.pn-cal-semana, .pn-cal-grade { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.pn-cal-semana span {
+  padding: 0.25rem 0;
+  font-size: 0.75rem;
+  font-weight: 800;
+  text-align: center;
+  color: var(--text-muted);
+}
+.pn-cal-dia {
+  position: relative;
+  aspect-ratio: 1;
+  min-height: 44px;
+  border: 1.5px solid transparent;
+  border-radius: 12px;
+  background: transparent;
+  font-size: 1rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  transition: background-color var(--pn-t) ease, border-color var(--pn-t) ease, color var(--pn-t) ease;
+}
+.pn-cal-dia:hover:not(.fora) { background: var(--primary-xlight); border-color: var(--primary-mid); }
+.pn-cal-dia.hoje { border-color: var(--primary); color: var(--primary-dark); }
+[data-theme="dark"] .pn-cal-dia.hoje { color: var(--primary); }
+.pn-cal-dia.hoje::after {
+  content: '';
+  position: absolute;
+  left: 50%; bottom: 6px;
+  width: 4px; height: 4px;
+  margin-left: -2px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.pn-cal-dia.sel,
+.pn-cal-dia.sel:hover { background: var(--ink); border-color: var(--ink); color: var(--on-ink); }
+[data-theme="dark"] .pn-cal-dia.sel,
+[data-theme="dark"] .pn-cal-dia.sel:hover { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+.pn-cal-dia.fora { color: var(--text-muted); opacity: 0.4; font-weight: 500; cursor: not-allowed; text-decoration: line-through; text-decoration-thickness: 1px; }
+.pn-cal-dia:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
+.pn-cal-rodape {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 0.6rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--border);
+}
+
+/* Campos de data do Histórico (abrem o calendário) */
+.pn-campo-rotulo { font-size: 0.88rem; font-weight: 700; }
+.pn-campo-data {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 0.9rem;
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  background: var(--field);
+  font-size: 1rem;
+  font-weight: 600;
+  text-align: left;
+  transition: border-color var(--pn-t) ease;
+}
+.pn-campo-data:hover { border-color: var(--primary-mid); }
+.pn-campo-data .ti { color: var(--primary); font-size: 1.15rem; }
+.pn-data-escolher span { white-space: nowrap; }
