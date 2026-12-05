@@ -1,0 +1,16 @@
+{
+  "name": "Ju Rosa Hair",
+  "short_name": "Ju Rosa",
+  "description": "Agende seu horário no Ju Rosa Hair, salão de beleza em Hortolândia - SP.",
+  "lang": "pt-BR",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#2A1820",
+  "theme_color": "#2A1820",
+  "icons": [
+    { "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
